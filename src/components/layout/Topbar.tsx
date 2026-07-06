@@ -1,0 +1,76 @@
+import { Bell, Menu, MessageSquare, Search, X } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+type TopbarProps = {
+  sidebarOpen: boolean
+  onSidebarToggle: () => void
+}
+
+export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
+  const MenuIcon = sidebarOpen ? X : Menu
+
+  return (
+    <header className="sticky top-0 z-30 grid h-16 grid-cols-[auto_1fr_auto] items-center gap-4 bg-orange-500 px-4 text-white shadow-[0px_2px_12px_#f973162e] lg:grid-cols-[240px_minmax(280px,1fr)_auto] lg:gap-6 lg:px-11">
+      <div className="flex items-center gap-3">
+        <button
+          className="rounded-lg p-2 text-white transition-colors hover:bg-white/20 lg:hidden"
+          type="button"
+          aria-label={sidebarOpen ? 'Đóng menu' : 'Mở menu'}
+          onClick={onSidebarToggle}
+        >
+          <MenuIcon className="h-5 w-5" />
+        </button>
+
+        <a className="inline-flex w-fit items-center gap-3" href="/dashboard" aria-label="CodeGym dashboard">
+          <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] bg-white">
+            <img className="h-7 w-7 object-contain" src="/favicon.svg" alt="" />
+          </span>
+          <span className="text-[17px] font-bold tracking-[-0.30px] text-white max-sm:hidden">codegym</span>
+        </a>
+      </div>
+
+      <div
+        className="ml-auto hidden h-10 w-full max-w-[452px] items-center gap-2.5 rounded-[20px] border border-[#ffffff47] bg-[#ffffff2e] px-4 text-white md:flex"
+        role="search"
+      >
+        <Search size={16} aria-hidden="true" />
+        <input
+          className="w-full border-0 bg-transparent text-[13px] text-white outline-0 placeholder:text-[#ffffff99]"
+          type="search"
+          placeholder="Tìm khóa học, bài viết..."
+        />
+      </div>
+
+      <div className="flex items-center justify-end gap-3">
+        <IconBadge count={3} label="Tin nhắn">
+          <MessageSquare size={18} />
+        </IconBadge>
+        <IconBadge count={5} label="Thông báo">
+          <Bell size={18} />
+        </IconBadge>
+        <button
+          className="grid h-9 w-9 place-items-center rounded-[18px] border-2 border-[#ffffff80] bg-orange-200 text-[13px] font-bold text-orange-700"
+          type="button"
+          aria-label="Tài khoản HV"
+        >
+          HV
+        </button>
+      </div>
+    </header>
+  )
+}
+
+function IconBadge({ children, count, label }: { children: ReactNode; count: number; label: string }) {
+  return (
+    <button
+      className="relative grid h-9 w-9 place-items-center rounded-[18px] bg-[#ffffff2e] text-white"
+      type="button"
+      aria-label={label}
+    >
+      {children}
+      <span className="absolute -right-0.5 -top-1 grid h-4 w-4 place-items-center rounded-lg border border-orange-500 bg-red-500 text-[9px] font-bold text-white">
+        {count}
+      </span>
+    </button>
+  )
+}
