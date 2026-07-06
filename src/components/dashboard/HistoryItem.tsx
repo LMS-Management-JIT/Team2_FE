@@ -12,11 +12,11 @@ export function HistoryItem({ item, onClick }: HistoryItemProps) {
 
   return (
     <button
-      className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-[#f0f0f0] px-0 py-4 text-left transition-colors last:border-b-0 hover:bg-orange-50/50 max-sm:grid-cols-[auto_1fr]"
+      className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-[#f0f0f0] px-0 py-4 text-left transition-all duration-150 last:border-b-0 hover:bg-orange-50/60 active:scale-[0.995] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 max-sm:grid-cols-[auto_1fr]"
       type="button"
       onClick={() => onClick(item)}
     >
-      <span className="grid h-9 w-9 place-items-center rounded-[18px] bg-orange-100 text-orange-500" aria-hidden="true">
+      <span className="grid h-9 w-9 place-items-center rounded-[18px] bg-orange-100 text-orange-500 transition-colors duration-150" aria-hidden="true">
         <Icon size={16} />
       </span>
 

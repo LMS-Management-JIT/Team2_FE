@@ -42,7 +42,12 @@ function HistoryDetailModal({ item, onClose }: { item: HistoryResponse; onClose:
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center px-4">
-      <button className="absolute inset-0 bg-black/35" type="button" aria-label="Đóng chi tiết lịch sử" onClick={onClose} />
+      <button
+        className="absolute inset-0 bg-black/35 transition-colors duration-150 hover:bg-black/40"
+        type="button"
+        aria-label="Đóng chi tiết lịch sử"
+        onClick={onClose}
+      />
 
       <section className="relative z-10 w-full max-w-[560px] rounded-xl bg-white p-5 shadow-[0px_12px_32px_#00000026]">
         <div className="mb-4 flex items-start justify-between gap-4">
@@ -54,7 +59,7 @@ function HistoryDetailModal({ item, onClose }: { item: HistoryResponse; onClose:
           </div>
 
           <button
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange-50 text-orange-600 hover:bg-orange-100"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange-50 text-orange-600 transition-all duration-150 hover:bg-orange-100 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
             type="button"
             aria-label="Đóng popup"
             onClick={onClose}
