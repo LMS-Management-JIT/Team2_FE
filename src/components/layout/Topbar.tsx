@@ -13,7 +13,7 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
     <header className="sticky top-0 z-30 grid h-16 grid-cols-[auto_1fr_auto] items-center gap-4 bg-orange-500 px-4 text-white shadow-[0px_2px_12px_#f973162e] lg:grid-cols-[240px_minmax(280px,1fr)_auto] lg:gap-6 lg:px-11">
       <div className="flex items-center gap-3">
         <button
-          className="rounded-lg p-2 text-white transition-colors hover:bg-white/20 lg:hidden"
+          className="rounded-lg p-2 text-white transition-all duration-150 hover:bg-white/20 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200 lg:hidden"
           type="button"
           aria-label={sidebarOpen ? 'Đóng menu' : 'Mở menu'}
           onClick={onSidebarToggle}
@@ -21,7 +21,11 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
           <MenuIcon className="h-5 w-5" />
         </button>
 
-        <a className="inline-flex w-fit items-center gap-3" href="/dashboard" aria-label="CodeGym dashboard">
+        <a
+          className="inline-flex w-fit items-center gap-3 rounded-xl transition-all duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200"
+          href="/dashboard"
+          aria-label="CodeGym dashboard"
+        >
           <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] bg-white">
             <img className="h-7 w-7 object-contain" src="/favicon.svg" alt="" />
           </span>
@@ -49,7 +53,7 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
           <Bell size={18} />
         </IconBadge>
         <button
-          className="grid h-9 w-9 place-items-center rounded-[18px] border-2 border-[#ffffff80] bg-orange-200 text-[13px] font-bold text-orange-700"
+          className="grid h-9 w-9 place-items-center rounded-[18px] border-2 border-[#ffffff80] bg-orange-200 text-[13px] font-bold text-orange-700 transition-all duration-150 hover:bg-orange-100 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200"
           type="button"
           aria-label="Tài khoản HV"
         >
@@ -63,7 +67,7 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
 function IconBadge({ children, count, label }: { children: ReactNode; count: number; label: string }) {
   return (
     <button
-      className="relative grid h-9 w-9 place-items-center rounded-[18px] bg-[#ffffff2e] text-white"
+      className="relative grid h-9 w-9 place-items-center rounded-[18px] bg-[#ffffff2e] text-white transition-all duration-150 hover:bg-white/25 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200"
       type="button"
       aria-label={label}
     >
