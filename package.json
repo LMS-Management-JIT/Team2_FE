@@ -15,13 +15,15 @@
     "@tanstack/react-query": "^5.101.2",
     "axios": "^1.18.1",
     "clsx": "^2.1.1",
+    "formik": "^2.4.9",
     "lucide-react": "^1.23.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-hook-form": "^7.80.0",
+    "react-hook-form": "^7.81.0",
     "react-router-dom": "^7.18.1",
     "sonner": "^2.0.7",
     "tailwindcss": "^4.3.2",
+    "yup": "^1.7.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
