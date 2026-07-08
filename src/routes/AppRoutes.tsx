@@ -1,17 +1,44 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import DashboardPage from '../feature/dashboard/DashboardPage'
-import StudentPage from '../feature/student/StudentPage'
 import MainLayout from '../layouts/MainLayout'
+import LoginPage from '../feature/login/LoginPage'
+import DashboardPage from '../feature/dashboard/DashboardPage'
+import { ProtectedRoute } from '../components/auth/PrivateRoute'
+import { PublicRoute } from '../components/auth/PublicRoute'
+
+import StudentPage from '../feature/student/StudentPage'
 
 
 export function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
+
         <Route element={<MainLayout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/students" element={<StudentPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/students"
+            element={
+              <ProtectedRoute>
+                <StudentPage />
+              </ProtectedRoute>
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>

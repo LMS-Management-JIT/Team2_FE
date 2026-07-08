@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { DashboardPage } from './feature/dashboard/DashboardPage'
 import { MainLayout } from './layouts/MainLayout'
 import './App.css'
+import LoginPage from './feature/login/LoginPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,7 +20,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<MainLayout />}>
-            <Route index element={<DashboardPage />} />
+            <Route index element={<LoginPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
           </Route>
         </Routes>

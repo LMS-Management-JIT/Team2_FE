@@ -1,5 +1,57 @@
 @import "tailwindcss";
 
+@theme {
+  --animate-float-slow: float-slow 7s ease-in-out infinite;
+  --animate-float-medium: float-medium 6s ease-in-out infinite;
+  --animate-drift: drift 9s ease-in-out infinite;
+  --animate-fade-in-up: fade-in-up 700ms ease-out both;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(8px, -18px, 0); }
+  50% { transform: translate3d(-4px, -8px, 0); }
+  75% { transform: translate3d(12px, -22px, 0); }
+}
+
+@keyframes float-medium {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(-12px, 14px, 0); }
+  66% { transform: translate3d(6px, -10px, 0); }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33% { transform: translate3d(14px, -12px, 0) rotate(3deg); }
+  66% { transform: translate3d(-8px, 6px, 0) rotate(-4deg); }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-150%); }
+  20% { transform: translateX(300%); }
+  100% { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-medium,
+  .animate-drift,
+  .animate-fade-in-up {
+    animation: none !important;
+  }
+}
+
 :root {
   color: #262124;
   background: #f7f7f7;
@@ -18,8 +70,9 @@
 
 body {
   min-width: 320px;
-  min-height: 100vh;
+  height: 100vh;
   margin: 0;
+  overflow: hidden;
 }
 
 button,

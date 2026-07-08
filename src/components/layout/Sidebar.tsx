@@ -32,7 +32,7 @@ export function Sidebar({ collapsed, items, setCollapsed, sidebarOpen, setSideba
 
       <aside
         className={[
-          'fixed left-0 top-16 z-20 flex h-[calc(100vh-4rem)] w-60 flex-col border-r border-[#ededed] bg-orange-50/40 px-4 py-6 transition-all duration-300 ease-in-out lg:sticky lg:z-auto lg:translate-x-0',
+          'fixed left-0 top-16 z-20 flex h-[calc(100vh-4rem)] w-60 flex-col border-r border-[#ededed] bg-orange-50/40 px-4 py-6 transition-all duration-300 ease-in-out lg:sticky lg:z-auto lg:translate-x-0 overflow-hidden',
           collapsed ? 'lg:w-[60px] lg:px-2' : 'lg:w-60',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
