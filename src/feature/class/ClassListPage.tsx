@@ -9,7 +9,7 @@ import ClassFormModal from '../../components/class/ClassFormModal';
 import NotificationModal from '../../components/class/NotificationModal';
 import type { NotificationProps } from '../../components/class/NotificationModal';
 import { useClass } from '../../hooks/useClass';
-import { classService } from '../../services/classService'; // <-- Import classService để gọi API lấy courses
+import { classService } from '../../services/classService';
 
 interface FilterState {
   name: string;
