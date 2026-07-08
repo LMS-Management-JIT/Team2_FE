@@ -46,7 +46,45 @@ const ModuleTable = ({
   return (
     <div className="w-full">
       <div className="overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm">
-        <div className="overflow-x-auto">
+        <div className="grid gap-3 p-3 md:hidden">
+          {modules.map((module, index) => (
+            <article key={module.id} className="rounded-lg border border-orange-100 bg-white p-4 shadow-sm">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase text-orange-500">
+                    #{page * size + index + 1} · {module.code}
+                  </p>
+                  <h3 className="mt-1 break-words text-base font-semibold text-gray-900">{module.name}</h3>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Cập nhật module"
+                    onClick={() => onEdit(module)}
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-orange-500 transition-colors hover:bg-orange-100 hover:text-orange-600"
+                  >
+                    <Pencil size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Xóa module"
+                    onClick={() => onDelete(module)}
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-red-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </div>
+
+              <p className="break-words text-sm leading-6 text-gray-500">
+                {module.description || 'Chưa có mô tả'}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-orange-500 text-white">
               <tr>
@@ -99,8 +137,8 @@ const ModuleTable = ({
         )}
       </div>
 
-      <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-5 lg:flex-row">
-        <div className="text-sm text-gray-500">
+      <div className="mt-5 flex flex-col items-stretch justify-between gap-4 border-t border-gray-200 pt-5 lg:flex-row lg:items-center">
+        <div className="text-center text-sm text-gray-500 lg:text-left">
           Hiển thị {startIndex}-{endIndex} / {totalElements} bản ghi
         </div>
 
@@ -143,7 +181,7 @@ const ModuleTable = ({
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-sm text-gray-500">
+        <div className="flex flex-col items-center gap-3 text-sm text-gray-500 sm:flex-row sm:justify-center">
           <span>
             Trang {totalPages === 0 ? 0 : page + 1} / {totalPages}
           </span>

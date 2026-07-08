@@ -146,8 +146,8 @@ const ModuleListPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="min-h-screen bg-gray-50 p-3 sm:p-6">
+      <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Danh sách module</h1>
           <p className="mt-1 text-sm text-gray-500">Quản lý mã module, tên học phần và mô tả chương trình.</p>
@@ -222,7 +222,7 @@ const ModuleListPage = () => {
         </div>
       )}
 
-      <div className="rounded-lg bg-white p-3 shadow-sm sm:p-5">
+      <div className="rounded-lg bg-white p-2 shadow-sm sm:p-5">
         {isLoading ? (
           <div className="flex min-h-[260px] items-center justify-center text-sm text-gray-500">
             Đang tải danh sách module...
