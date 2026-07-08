@@ -1,18 +1,24 @@
 import { useState, useCallback } from 'react';
 import { classService, type ClassItem } from '../services/classService';
+
 export const useClass = () => {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [classDetail, setClassDetail] = useState<ClassItem | null>(null);
 
+  // CẬP NHẬT: Thêm state quản lý tổng số trang
+  const [totalPages, setTotalPages] = useState<number>(0);
+
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchClasses = useCallback(async () => {
+  // CẬP NHẬT: Nhận params truyền vào
+  const fetchClasses = useCallback(async (params?: Record<string, any>) => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await classService.getAllClasses();
-      setClasses(data);
+      const response = await classService.getAllClasses(params);
+      setClasses(response.items); // Mảng 7 data row từ Backend
+      setTotalPages(response.totalPages); // Tổng số trang từ Backend
     } catch (err: any) {
       setError(err.message || 'Không thể tải danh sách lớp học');
       console.error(err);
@@ -40,7 +46,6 @@ export const useClass = () => {
     setError(null);
     try {
       await classService.createClass(classData);
-      await fetchClasses();
       return true;
     } catch (err: any) {
       setError(err.message || 'Lỗi khi tạo lớp học mới');
@@ -50,12 +55,11 @@ export const useClass = () => {
     }
   };
 
-  const removeClass = async (id: string) => {
+  const removeClass = async (id: string, deletedBy: string = 'admin') => {
     setIsLoading(true);
     setError(null);
     try {
-      await classService.deleteClass(id);
-      setClasses((prev) => prev.filter((c) => c.id !== id));
+      await classService.deleteClass(id, deletedBy);
       return true;
     } catch (err: any) {
       setError(err.message || 'Lỗi khi xóa lớp học');
@@ -67,6 +71,7 @@ export const useClass = () => {
 
   return {
     classes,
+    totalPages,
     classDetail,
     isLoading,
     error,

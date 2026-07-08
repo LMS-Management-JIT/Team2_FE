@@ -40,8 +40,8 @@ export function MainLayout() {
           setSidebarOpen={setSidebarOpen}
           sidebarOpen={sidebarOpen}
         />
-        <main className="bg-neutral-50 p-3 transition-all duration-300 sm:p-6">
-          <Outlet />
+        <main className="bg-neutral-50 p-3 transition-all duration-300 sm:p-6 overflow-y-auto relative h-full">
+            <Outlet />
         </main>
       </div>
     </div>
