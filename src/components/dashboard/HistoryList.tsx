@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useState } from 'react'
-import type { HistoryChangeDetail, HistoryResponse } from '../../services/dashboardService'
+import type { HistoryChangeDetail, HistoryResponse } from '../../services/DashboardService'
 import { HistoryItem } from './HistoryItem'
 
 type HistoryListProps = {
