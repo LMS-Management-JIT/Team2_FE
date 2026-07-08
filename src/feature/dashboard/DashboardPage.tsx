@@ -2,7 +2,7 @@ import { BookOpen, GraduationCap, School, Users } from 'lucide-react'
 import { HistoryList } from '../../components/dashboard/HistoryList'
 import { StatCard } from '../../components/dashboard/StatCard'
 import { useDashboard } from '../../hooks/useDashboard'
-import type { DashboardResponse } from '../../services/dashboardService'
+import type { DashboardResponse } from '../../services/DashboardService'
 
 const fallbackDashboard: DashboardResponse = {
   totalClasses: 24,
@@ -63,11 +63,11 @@ export function DashboardPage() {
   const { data, error, isLoading } = useDashboard()
 
   if (isLoading) {
-    return <p className="grid min-h-80 place-items-center text-[#5f5e5a]">Đang tải...</p>
+    return <p className="grid min-h-80 place-items-center text-[#5f5e5a]">Đang tải dữ liệu...</p>
   }
 
   if (error) {
-    return <p className="grid min-h-80 place-items-center text-red-500">Không thể tải dữ liệu dashboard</p>
+    return <p className="grid min-h-80 place-items-center text-red-500">Không thể tải dữ liệu dashboard (401 Unauthorized)</p>
   }
 
   const dashboard = data ?? fallbackDashboard
