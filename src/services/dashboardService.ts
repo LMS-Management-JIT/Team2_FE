@@ -1,4 +1,4 @@
-import axios from 'axios'
+import { authClient, getAuthConfig } from './authService'
 
 export type DashboardResponse = {
   totalModules: number
@@ -31,17 +31,9 @@ export type HistoryResponse = {
   entityType: HistoryEntityType
 }
 
-const dashboardClient = axios.create({
-  baseURL: 'http://localhost:1010/api',
-  timeout: 8000,
-  headers: {
-    Authorization:
-      'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBsbXMuY29tIiwiaWF0IjoxNzgzMzA4MDAyLCJleHAiOjE3ODMzMTE2MDJ9.W25vhwZWCctq7v82SKszxr3LWoXpaMkdQQhMSnj2CIt-Y-SIlOnxrPaMGlWLmT53_iP-Fb5qePL6isTllPwa0Q',
-  },
-})
 
 export async function getDashboardData(): Promise<DashboardResponse> {
-  const response = await dashboardClient.get<DashboardResponse>('/dashboard')
-
+    const config = getAuthConfig();
+  const response = await authClient.get<DashboardResponse>('/dashboard', config)
   return response.data
 }
