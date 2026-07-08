@@ -6,6 +6,12 @@ export type StudentClassRequest = {
   status: string;
 };
 
+export type StudentClassResponse = {
+  classId: string;
+  className: string;
+  status: string;
+};
+
 export type StudentRequest = {
   email: string;
   fullName: string;
@@ -41,7 +47,7 @@ export type StudentResponse = {
   description?: string;
   admissionResult: string;
   status: string;
-  classNames: string[];
+  classes: StudentClassResponse[];
 };
 
 

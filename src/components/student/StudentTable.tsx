@@ -34,12 +34,16 @@ StudentTableProps) {
 
         <tbody>
           {students.map((student) => (
-            <tr key={student.id} className="cursor-pointer transition-colors duration-200 hover:bg-orange-100">
-
-              <td
-                onClick={() => onView(student)}
-                className="cursor-pointer px-4 py-3 text-blue-600 hover:underline"
-              >
+            <tr 
+              key={student.id} 
+              className="transition-colors duration-200 hover:bg-orange-100"
+              onClick={(e) => {
+                // Nếu click vào button thì không trigger onView
+                if ((e.target as HTMLElement).closest('button')) return;
+                onView(student);
+              }}
+            >
+              <td className="px-4 py-3 font-medium">
                 {student.fullName}
               </td>
 
@@ -52,7 +56,7 @@ StudentTableProps) {
               </td>
 
               <td className="px-4 py-3">
-                {student.classNames?.join(", ") || "-"}
+                {student.classes?.map(c => c.className).join(", ")}
               </td>
 
               <td className="px-4 py-3">
@@ -61,16 +65,26 @@ StudentTableProps) {
 
               <td className="px-4 py-3">
                 <div className="flex justify-center gap-3">
-                  <button onClick={()=>onEdit(student)}>
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(student);
+                    }}
+                    className="p-1 hover:bg-orange-100 rounded"
+                  >
                     <Pencil
                       size={18}
                       className="text-orange-500"
                     />
-                  
                   </button>
-                  
 
-                  <button onClick={() => onDelete(student)}>
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDelete(student);
+                    }}
+                    className="p-1 hover:bg-red-100 rounded"
+                  >
                     <Trash2
                       size={18}
                       className="text-red-500"

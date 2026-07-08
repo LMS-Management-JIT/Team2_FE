@@ -1,34 +1,33 @@
 import { useForm } from "react-hook-form";
-import { useEffect } from "react";
-import type { StudentRequest, StudentResponse } from "../../services/studentService";
+import { useEffect, useState } from "react";
+import type { StudentRequest, StudentResponse, StudentClassRequest } from "../../services/studentService";
 import { useCreateStudent } from "../../hooks/student/useCreateStudent";
 import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
+import { useClass } from "../../hooks/useClass";
 
-    type StudentFormProps = {
-    student?: StudentResponse | null;
-    onSuccess: () => void;
-    };
+type StudentFormProps = {
+  student?: StudentResponse | null;
+  isLoading?: boolean;
+  onSuccess: () => void;
+};
 
-
-
-    export default function StudentForm({
-    onSuccess,
-    student,
-    }: 
-
-    StudentFormProps) {
-    const {
-        register,
-        handleSubmit,
-        reset,
-    } = useForm<StudentRequest>();
+export default function StudentForm({ onSuccess, student, isLoading = false }: StudentFormProps) {
+  const {
+    register,
+    handleSubmit,
+    reset,
+  } = useForm<StudentRequest>();
 
   const createStudentMutation = useCreateStudent();
   const updateStudentMutation = useUpdateStudent();
 
-    useEffect(() => {
+  const { classes, fetchClasses } = useClass();
+
+  const [studentClasses, setStudentClasses] = useState<StudentClassRequest[]>([]);
+
+  useEffect(() => {
     if (student) {
-        reset({
+      reset({
         email: student.email,
         fullName: student.fullName,
         phoneNumber: student.phoneNumber,
@@ -37,58 +36,65 @@ import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
         identityNumber: student.identityNumber,
         educationLevel: student.educationLevel,
         admissionResult: student.admissionResult,
-
         status: student.status,
-        classes: [],
+        issuePlace: student.issuePlace,
+        interviewContent: student.interviewContent,
+        description: student.description,
+        dayOfBirth: student.dayOfBirth ? student.dayOfBirth.split("T")[0] : "",
+        issueDate: student.issueDate ? student.issueDate.split("T")[0] : "",
+      });
 
-        dayOfBirth: student.dayOfBirth
-            ? student.dayOfBirth.split("T")[0]
-            : "",
-
-        issueDate: student.issueDate
-            ? student.issueDate.split("T")[0]
-            : "",
-        });
+      setStudentClasses(
+        student.classes && student.classes.length > 0
+          ? student.classes.map((c: any) => ({
+              classId: c.classId || "",
+              status: c.status || "WAITING",
+            }))
+          : [{ classId: "", status: "WAITING" }]
+      );
     } else {
-        reset();
+      reset();
+      setStudentClasses([]);
     }
-    }, [student, reset]);
+  }, [student, reset]);
 
 
-    const onSubmit = (data: StudentRequest) => {
-    const request = {
-    ...data,
-    dayOfBirth: data.dayOfBirth
-        ? `${data.dayOfBirth}T00:00:00`
-        : undefined,
+  useEffect(() => {
+    fetchClasses();
+  }, [fetchClasses]);
 
-    issueDate: data.issueDate
-        ? `${data.issueDate}T00:00:00`
-        : undefined,
+  const onSubmit = (data: StudentRequest) => {
+    const request: StudentRequest = {
+      ...data,
+      classes: studentClasses.filter(c => c.classId !== ""), // only send classes with selected classId
+      dayOfBirth: data.dayOfBirth ? `${data.dayOfBirth}T00:00:00` : undefined,
+      issueDate: data.issueDate ? `${data.issueDate}T00:00:00` : undefined,
     };
 
     if (student) {
-    updateStudentMutation.mutate(
+      updateStudentMutation.mutate(
         {
-        id: student.id,
-        student: request,
+          id: student.id,
+          student: request,
         },
         {
-        onSuccess: () => {
+          onSuccess: () => {
             reset();
+            setStudentClasses([]);
             onSuccess();
-        },
+          },
         }
-    );
+      );
     } else {
-    createStudentMutation.mutate(request, {
+      createStudentMutation.mutate(request, {
         onSuccess: () => {
-        reset();
-        onSuccess();
+          reset();
+          setStudentClasses([]);
+          onSuccess();
         },
-    });
+      });
     }
-    };
+  };
 
   const inputClass =
     "flex-1 rounded-lg border-2 border-orange-500 px-3 py-2 outline-none focus:ring-2 focus:ring-orange-200";
@@ -255,6 +261,80 @@ import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
         />
       </div>
 
+      {/* Lớp học */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold">Lớp học</h3>
+          <button
+            type="button"
+            onClick={() =>
+              setStudentClasses([
+                ...studentClasses,
+                { classId: "", status: "WAITING" },
+              ])
+            }
+            className="rounded bg-orange-500 px-3 py-1 text-white hover:bg-orange-600"
+          >
+            + Thêm lớp
+          </button>
+        </div>
+
+        {studentClasses.map((item, index) => (
+          <div key={index} className="rounded-lg border p-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="mb-1 block font-medium">Lớp</label>
+                <select
+                  className={inputClass}
+                  value={item.classId}
+                  onChange={(e) => {
+                    const temp = [...studentClasses];
+                    temp[index].classId = e.target.value;
+                    setStudentClasses(temp);
+                  }}
+                >
+                  <option value="">-- Chọn lớp --</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block font-medium">Trạng thái</label>
+                <select
+                  className={inputClass}
+                  value={item.status}
+                  onChange={(e) => {
+                    const temp = [...studentClasses];
+                    temp[index].status = e.target.value;
+                    setStudentClasses(temp);
+                  }}
+                >
+                  <option value="WAITING">WAITING</option>
+                  <option value="STUDYING">STUDYING</option>
+                  <option value="FINISHED">FINISHED</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  setStudentClasses(studentClasses.filter((_, i) => i !== index))
+                }
+                className="text-red-500 hover:text-red-700"
+              >
+                Xóa
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
       {/* Button */}
       <div className="flex justify-end gap-4">
         <button
@@ -271,8 +351,9 @@ import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
         <button
             type="submit"
             disabled={
-            createStudentMutation.isPending ||
-            updateStudentMutation.isPending
+              createStudentMutation.isPending ||
+              updateStudentMutation.isPending ||
+              isLoading
             }
             className="rounded-lg bg-orange-500 px-5 py-2 text-white hover:bg-orange-600 disabled:opacity-50"
         >

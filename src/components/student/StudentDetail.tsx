@@ -1,14 +1,31 @@
 import type { StudentResponse } from "../../services/studentService";
 
 type StudentDetailProps = {
-  student: StudentResponse;
+  studentId?: string | null;
+  student?: StudentResponse | null;
+  isLoading?: boolean;
+  error?: any;
 };
 
 const labelClass = "w-40 font-medium text-gray-700";
 
 export default function StudentDetail({
   student,
+  isLoading,
+  error,
 }: StudentDetailProps) {
+  if (isLoading) {
+    return <div className="py-20 text-center text-gray-500">Đang tải thông tin học viên...</div>;
+  }
+
+  if (error) {
+    return <div className="py-20 text-center text-red-500">Không thể tải thông tin học viên</div>;
+  }
+
+  if (!student) {
+    return <div className="py-20 text-center text-red-500">Không tìm thấy thông tin học viên!</div>;
+  }
+
   return (
     <div className="space-y-5">
 
@@ -90,6 +107,41 @@ export default function StudentDetail({
           : {student.description || "-"}
         </span>
       </div>
+
+      {/* Trạng thái học viên */}
+      <div className="flex">
+        <span className={labelClass}>Trạng thái học viên</span>
+        <span className={`font-medium ${
+          student.status === 'ACTIVE' ? 'text-green-600' : 'text-red-600'
+        }`}>
+          : {student.status}
+        </span>
+      </div>
+
+      {/* Danh sách lớp học */}
+      {student.classes && student.classes.length > 0 && (
+        <div className="mt-6">
+          <h3 className="text-lg font-semibold mb-3 text-gray-800">Lớp học đã đăng ký</h3>
+          <div className="space-y-3">
+            {student.classes.map((cls, index) => (
+              <div key={index} className="border border-orange-200 rounded-lg p-4 bg-orange-50">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <div className="font-medium text-gray-800">{cls.className}</div>
+                  </div>
+                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    cls.status === 'STUDYING' ? 'bg-blue-100 text-blue-700' :
+                    cls.status === 'WAITING' ? 'bg-yellow-100 text-yellow-700' :
+                    'bg-green-100 text-green-700'
+                  }`}>
+                    {cls.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
