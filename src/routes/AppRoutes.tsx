@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout'
-import ClassListPage from '../feature/class/ClassListPage'
 import ModuleListPage from '../feature/module/ModuleListPage'
 import LoginPage from '../feature/login/LoginPage'
 import DashboardPage from '../feature/dashboard/DashboardPage'
