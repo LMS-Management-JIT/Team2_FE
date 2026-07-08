@@ -4,6 +4,7 @@ import ClassListPage from '../feature/class/ClassListPage'
 import ModuleListPage from '../feature/module/ModuleListPage'
 import LoginPage from '../feature/login/LoginPage'
 import DashboardPage from '../feature/dashboard/DashboardPage'
+import ClassListPage from '../feature/class/ClassListPage'
 import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
 
@@ -12,6 +13,7 @@ export function AppRoutes() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
+
         <Route
           path="/login"
           element={
@@ -30,6 +32,16 @@ export function AppRoutes() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+            path="/classes"
+            element={
+              <ProtectedRoute>
+                <ClassListPage />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="/classes" element={<ClassListPage />} />
           <Route path="/modules" element={<ModuleListPage />} />
         </Route>
