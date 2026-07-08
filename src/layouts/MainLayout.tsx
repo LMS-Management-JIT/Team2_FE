@@ -24,12 +24,12 @@ export function MainLayout() {
   }, [location.pathname])
 
   return (
-    <div className="min-h-screen bg-neutral-100 font-[Inter,Helvetica,sans-serif] text-[#1f1315]">
+    <div className="h-screen overflow-hidden bg-neutral-100 font-[Inter,Helvetica,sans-serif] text-[#1f1315]">
       <Topbar sidebarOpen={sidebarOpen} onSidebarToggle={() => setSidebarOpen((isOpen) => !isOpen)} />
 
       <div
         className={[
-          'grid min-h-[calc(100vh-4rem)] transition-all duration-300',
+          'grid h-[calc(100vh-4rem)] overflow-hidden transition-all duration-300',
           collapsed ? 'lg:grid-cols-[60px_1fr]' : 'lg:grid-cols-[240px_1fr]',
         ].join(' ')}
       >

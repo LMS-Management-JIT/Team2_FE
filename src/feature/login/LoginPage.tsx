@@ -1,117 +1,119 @@
 import { useMemo, useState } from 'react'
-import { Eye, EyeOff, ArrowRight, Mail, Lock, Sparkles } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff, ArrowRight, Mail, Lock } from 'lucide-react'
 import { ErrorMessage, Field, Form, Formik } from 'formik'
+import { useNavigate, useLocation } from 'react-router-dom'
 import * as Yup from 'yup'
+import { useAuth } from '../../services/authService'
 import heroImage from '../../assets/login_page_img.png'
 
 type LoginFormValues = {
   email: string
   password: string
-  remember: boolean
 }
 
 const loginSchema = Yup.object({
-  email: Yup.string().email('Enter a valid email address').required('Email is required'),
-  password: Yup.string().min(6, 'Password must be at least 6 characters').required('Password is required'),
-  remember: Yup.boolean(),
+  email: Yup.string().email('Vui lòng nhập địa chỉ email hợp lệ').required('Email là bắt buộc'),
+  password: Yup.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự').required('Mật khẩu là bắt buộc'),
 })
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
+  const { login, isLoggingIn } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const from = location.state?.from?.pathname || '/dashboard'
 
   const floatingOrbs = useMemo(
     () => [
-      'top-8 left-10 h-20 w-20 animate-float-slow',
-      'bottom-12 right-10 h-16 w-16 animate-float-medium',
-      'top-1/2 right-1/3 h-10 w-10 animate-drift',
+      'top-12 left-12 h-28 w-28 animate-float-slow bg-gradient-to-br from-orange-400/20 to-amber-400/10',
+      'bottom-20 right-16 h-20 w-20 animate-float-medium bg-gradient-to-br from-amber-400/25 to-orange-300/10',
+      'top-1/3 right-1/4 h-16 w-16 animate-drift bg-gradient-to-br from-orange-300/20 to-yellow-300/10',
     ],
     [],
   )
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(255,153,61,0.12),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(255,153,61,0.10),transparent_22%),linear-gradient(180deg,#fff,#fffaf5)]">
+    <div className="relative h-screen w-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-amber-50">
       <div className="pointer-events-none absolute inset-0">
         {floatingOrbs.map((className, index) => (
           <span
             key={className}
-            className={`absolute rounded-full bg-orange-300/30 blur-3xl ${className}`}
-            style={{ animationDelay: `${index * 0.7}s` }}
+            className={`absolute rounded-full blur-[90px] ${className}`}
+            style={{ animationDelay: `${index * 1.1}s` }}
           />
         ))}
       </div>
 
-      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid w-full grid-cols-1 overflow-hidden rounded-4xl border border-white/70 bg-white/85 shadow-[0_25px_80px_rgba(249,115,22,0.12)] backdrop-blur-xl lg:grid-cols-2">
-          <div className="relative px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16">
-            <div className="mb-10 flex items-center gap-3 animate-fade-in-up">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-lg shadow-slate-950/20 transition-transform duration-300 hover:rotate-6 hover:scale-105">
-                <Sparkles size={18} />
-              </div>
+      <div className="relative mx-auto flex h-full w-full max-w-7xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8 overflow-hidden">
+        <div className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-white/80 bg-white/95 shadow-2xl shadow-orange-950/5 backdrop-blur-2xl lg:grid-cols-2">
+          <div className="relative px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+            <div className="mb-12 flex items-center gap-4 animate-fade-in-up">
+              <img
+                src="/src/assets/codegym_logo.jpg"
+                alt="CodeGym Logo"
+                className="h-12 w-auto"
+              />
               <div>
-                <p className="text-sm font-medium tracking-[0.28em] text-slate-400 uppercase">Logo name</p>
-                <p className="text-2xl font-semibold tracking-tight text-slate-900">Welcome back</p>
+                <p className="text-xs font-semibold tracking-[0.125em] text-orange-600 uppercase font-inter">CODEGYM</p>
+                <p className="text-3xl font-semibold tracking-tighter text-slate-950 font-inter">Chào mừng trở lại</p>
               </div>
             </div>
-
-            <div className="max-w-md animate-fade-in-up [animation-delay:120ms]">
-              <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">Sign in</h1>
-              <p className="mt-4 text-sm leading-6 text-slate-500 sm:text-base">
-                Access your account with a smoother, friendlier login flow.
+            <div className="max-w-md animate-fade-in-up [animation-delay:160ms]">
+              <h1 className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 bg-clip-text text-5xl font-semibold tracking-tighter text-transparent sm:text-6xl">Đăng nhập</h1>
+              <p className="mt-3 text-base text-slate-500">
+                Nhập thông tin đăng nhập để truy cập vào bảng điều khiển học tập
               </p>
 
-              <Formik<LoginFormValues>
-                initialValues={{ email: '', password: '', remember: false }}
+               <Formik<LoginFormValues>
+                initialValues={{ email: '', password: '' }}
                 validationSchema={loginSchema}
-                onSubmit={async (_, { setSubmitting }) => {
-                  setSubmitting(true)
+                onSubmit={async (values, { setSubmitting }) => {
                   try {
-                    navigate('/dashboard')
+                    await login({ email: values.email, password: values.password })
+                    // After successful login, accessToken is saved to cookie + /auth/me is called
+                    navigate(from, { replace: true })
+                  } catch (error: any) {
+                    console.error('Login failed:', error.response?.data || error)
                   } finally {
                     setSubmitting(false)
                   }
                 }}
               >
-                {({ isSubmitting, values, setFieldValue, touched, errors }) => (
+
+
+                {({ isSubmitting, touched, errors }) => (
                   <Form className="mt-8 space-y-5">
                     <div className="group">
                       <label className="mb-2 block text-sm font-medium text-slate-600" htmlFor="email">
-                        E-mail
+                        Email
                       </label>
-                      <div className="relative transition-transform duration-300 group-focus-within:-translate-y-0.5">
-                        <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 transition-colors duration-300 group-focus-within:text-orange-400" size={18} />
+
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-all group-focus-within:text-orange-500" size={19} />
                         <Field
                           id="email"
                           name="email"
-                          className={`w-full rounded-2xl border bg-white px-11 py-3.5 text-sm text-slate-900 shadow-sm outline-none transition-all duration-300 placeholder:text-slate-400 focus:ring-4 ${touched.email && errors.email ? 'border-rose-300 focus:border-rose-300 focus:ring-rose-100' : 'border-slate-200 focus:border-orange-300 focus:ring-orange-100'}`}
-                          placeholder="example@gmail.com"
+                          className={`w-full rounded-2xl border bg-white px-11 py-4 text-base text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-200/70 ${touched.email && errors.email ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-200' : 'border-slate-200'}`}
+                          placeholder="ban@email.com"
                           type="email"
                           autoComplete="email"
                         />
                       </div>
-                      <ErrorMessage name="email" component="p" className="mt-2 text-sm text-rose-500" />
+                      <ErrorMessage name="email" component="p" className="mt-1.5 text-xs text-rose-500" />
                     </div>
 
-                    <div className="group">
-                      <div className="mb-2 flex items-center justify-between gap-3">
-                        <label className="block text-sm font-medium text-slate-600" htmlFor="password">
-                          Password
-                        </label>
-                        <Link
-                          to="/forgot-password"
-                          className="text-sm font-medium text-orange-500 transition-all duration-300 hover:-translate-y-0.5 hover:text-orange-600 hover:underline"
-                        >
-                          Forgot password?
-                        </Link>
-                      </div>
 
-                      <div className="relative transition-transform duration-300 group-focus-within:-translate-y-0.5">
-                        <Lock className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 transition-colors duration-300 group-focus-within:text-orange-400" size={18} />
+                    <div className="group">
+                      <label className="mb-2 block text-sm font-medium text-slate-600" htmlFor="password">
+                        Mật khẩu
+                      </label>
+
+                      <div className="relative">
+                        <Lock className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-all group-focus-within:text-orange-500" size={19} />
                         <Field
                           id="password"
                           name="password"
-                          className={`w-full rounded-2xl border bg-white px-11 py-3.5 pr-12 text-sm text-slate-900 shadow-sm outline-none transition-all duration-300 placeholder:text-slate-400 focus:ring-4 ${touched.password && errors.password ? 'border-rose-300 focus:border-rose-300 focus:ring-rose-100' : 'border-slate-200 focus:border-orange-300 focus:ring-orange-100'}`}
+                          className={`w-full rounded-2xl border bg-white px-11 py-4 pr-12 text-base text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-200/70 ${touched.password && errors.password ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-200' : 'border-slate-200'}`}
                           placeholder="••••••••"
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
@@ -119,78 +121,63 @@ export default function LoginPage() {
                         <button
                           type="button"
                           onClick={() => setShowPassword((current) => !current)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-400 transition-all duration-300 hover:bg-orange-50 hover:text-orange-500"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-400 transition-all hover:bg-orange-50 hover:text-orange-500 active:scale-90"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
-                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                          {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                         </button>
                       </div>
+
                       <ErrorMessage name="password" component="p" className="mt-2 text-sm text-rose-500" />
                     </div>
 
-                    <div className="flex items-center justify-between gap-4 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => setFieldValue('remember', !values.remember)}
-                        className="group inline-flex items-center gap-3"
-                        aria-pressed={values.remember}
-                      >
-                        <span
-                          className={`flex h-7 w-12 items-center rounded-full border p-1 transition-all duration-300 ${values.remember ? 'border-orange-400 bg-orange-400/20' : 'border-slate-300 bg-slate-100'}`}
-                        >
-                          <span
-                            className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-300 ${values.remember ? 'translate-x-5' : 'translate-x-0'}`}
-                          />
-                        </span>
-                        <span className="text-sm text-slate-600 transition-colors duration-300 group-hover:text-slate-900">Remember me</span>
-                      </button>
-
-                      <Link
-                        to="/register"
-                        className="text-sm font-medium text-slate-500 transition-all duration-300 hover:-translate-y-0.5 hover:text-slate-900 hover:underline"
-                      >
-                        Create an account
-                      </Link>
-                    </div>
-
                     <button
+
                       type="submit"
-                      disabled={isSubmitting}
-                      className="group inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-linear-to-r from-orange-400 to-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-200 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+                      disabled={isSubmitting || isLoggingIn}
+                      className="group relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 px-8 py-4 text-base font-semibold text-white shadow-xl shadow-orange-500/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-orange-500/40 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-75"
                     >
-                      <span>{isSubmitting ? 'Signing in...' : 'Sign in'}</span>
-                      <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
+                      <span className="relative z-10">{(isSubmitting || isLoggingIn) ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
+
+                      <ArrowRight size={20} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 opacity-0 transition-opacity group-hover:opacity-30" style={{ animation: 'shine 1.5s linear infinite' }} />
                     </button>
+
+
                   </Form>
                 )}
               </Formik>
 
-              <div className="mt-6 flex items-center gap-3 text-xs text-slate-400">
-                <span className="h-px flex-1 bg-slate-200" />
-                <span>Secure login experience</span>
-                <span className="h-px flex-1 bg-slate-200" />
-              </div>
+
             </div>
           </div>
 
-          <div className="relative hidden overflow-hidden bg-linear-to-br from-orange-50 via-white to-orange-100/60 p-6 lg:flex lg:min-h-180 lg:items-center lg:justify-center">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.14),transparent_45%)]" />
-            <div className="absolute -left-8 top-8 h-24 w-24 rounded-3xl border border-orange-200 bg-white/70 shadow-xl shadow-orange-100/60 animate-float-medium" />
-            <div className="absolute right-8 top-12 h-16 w-16 rounded-full border border-orange-200 bg-white/70 shadow-xl shadow-orange-100/60 animate-float-slow" />
-            <div className="absolute bottom-10 left-12 h-14 w-14 rounded-2xl border border-orange-200 bg-white/70 shadow-xl shadow-orange-100/60 animate-drift" />
+          <div className="relative hidden overflow-hidden bg-gradient-to-br from-amber-50 via-white to-orange-50/70 p-8 lg:flex lg:items-center lg:justify-center">
+            <div className="absolute inset-0 bg-[radial-gradient(at_40%_30%,rgba(251,146,60,0.18),transparent_50%)]" />
 
-            <div className="relative flex w-full max-w-145 items-center justify-center animate-fade-in-up">
-              <div className="absolute -left-6 top-8 hidden rounded-3xl border border-sky-100 bg-white/95 p-4 shadow-xl shadow-orange-100/40 animate-float-slow xl:block">
-                <div className="h-16 w-20 rounded-2xl bg-linear-to-br from-orange-200 to-orange-400" />
+            {/* Decorative floating cards */}
+            <div className="absolute -left-6 top-12 h-32 w-32 rounded-3xl border border-orange-100/70 bg-white/80 shadow-2xl shadow-orange-200/40 animate-float-medium" />
+            <div className="absolute right-12 top-24 h-20 w-20 rounded-2xl border border-amber-100 bg-white/80 shadow-xl shadow-orange-200/30 animate-float-slow" />
+            <div className="absolute bottom-16 left-20 h-24 w-24 rounded-3xl border border-orange-100 bg-white/75 shadow-2xl shadow-orange-200/50 animate-drift" />
+
+            <div className="relative z-10 flex w-full max-w-md flex-col items-center justify-center animate-fade-in-up">
+              <div className="mb-6 hidden rounded-3xl border border-white bg-white/90 p-5 shadow-2xl shadow-orange-100/60 xl:block animate-float-slow">
+                <div className="h-14 w-28 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500" />
               </div>
 
-              <div className="relative w-full rounded-[2.5rem] border border-orange-100 bg-white/90 p-5 shadow-[0_30px_90px_rgba(249,115,22,0.15)] backdrop-blur">
-                <div className="absolute -top-4 left-1/2 h-8 w-24 -translate-x-1/2 rounded-full bg-orange-500/10 blur-2xl" />
+              <div className="relative w-full rounded-3xl border border-white/80 bg-white p-6 shadow-2xl shadow-orange-500/10 backdrop-blur-md">
+                <div className="absolute -top-3 left-1/2 h-6 w-28 -translate-x-1/2 rounded-full bg-gradient-to-r from-orange-400/30 to-transparent blur-xl" />
                 <img
                   src={heroImage}
-                  alt="Team collaboration illustration"
-                  className="mx-auto w-full max-w-135 select-none object-contain drop-shadow-[0_22px_38px_rgba(249,115,22,0.22)] animate-float-slow"
+                  alt="Nền tảng học tập hợp tác"
+                  className="mx-auto w-full max-w-[260px] select-none object-contain drop-shadow-[0_25px_45px_rgba(249,115,22,0.25)] transition-transform duration-700 hover:scale-[1.03]"
                 />
+              </div>
+
+              <div className="mt-8 flex gap-2">
+                <div className="h-1.5 w-8 rounded-full bg-orange-400/70" />
+                <div className="h-1.5 w-2 rounded-full bg-orange-400/40" />
+                <div className="h-1.5 w-2 rounded-full bg-orange-400/40" />
               </div>
             </div>
           </div>
