@@ -1,4 +1,4 @@
-import axios from "axios";
+import { authClient, getAuthConfig } from "./authService";
 
 
 export type StudentClassRequest = {
@@ -44,20 +44,21 @@ export type StudentResponse = {
   classNames: string[];
 };
 
-const studentClient = axios.create({
-  baseURL: "http://localhost:1010/api",
-  timeout: 8000,
-  headers: {
-    Authorization:
-      "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBsbXMuY29tIiwiaWF0IjoxNzgzNTA1MTI4LCJleHAiOjE3ODM1NDExMjh9.W4C3t0rEPu_VY4jnZCUbXE0Y7iJgWNwlTyd4k0ngMln7D-SBNQI_snRj5rt5Qi2TDqIgAO3txg_hPDYg3XM_Xg",
-  },
-});
+
+
+
 
 /**
  * GET /api/students
  */
 export async function getAllStudents(): Promise<StudentResponse[]> {
-  const response = await studentClient.get<StudentResponse[]>("/students");
+  const config = getAuthConfig();
+
+  const response = await authClient.get<StudentResponse[]>(
+    "/students",
+    config
+  );
+
   return response.data;
 }
 
@@ -67,9 +68,13 @@ export async function getAllStudents(): Promise<StudentResponse[]> {
 export async function getStudentDetail(
   id: string
 ): Promise<StudentResponse> {
-  const response = await studentClient.get<StudentResponse>(
-    `/students/${id}`
+  const config = getAuthConfig();
+
+  const response = await authClient.get<StudentResponse>(
+    `/students/${id}`,
+    config
   );
+
   return response.data;
 }
 
@@ -81,10 +86,14 @@ export async function getStudentDetail(
 export async function createStudent(
   request: StudentRequest
 ): Promise<string> {
-  const response = await studentClient.post<string>(
+  const config = getAuthConfig();
+
+  const response = await authClient.post<string>(
     "/students",
-    request
+    request,
+    config
   );
+
   return response.data;
 }
 
@@ -95,10 +104,14 @@ export async function updateStudent(
   id: string,
   request: StudentRequest
 ): Promise<string> {
-  const response = await studentClient.put<string>(
+  const config = getAuthConfig();
+
+  const response = await authClient.put<string>(
     `/students/${id}`,
-    request
+    request,
+    config
   );
+
   return response.data;
 }
 
@@ -109,9 +122,12 @@ export async function deleteStudent(
   id: string,
   deletedBy: string
 ): Promise<string> {
-  const response = await studentClient.delete<string>(
+  const config = getAuthConfig();
+
+  const response = await authClient.delete<string>(
     `/students/${id}`,
     {
+      ...config,
       params: {
         deletedBy,
       },
