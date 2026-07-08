@@ -36,7 +36,7 @@ const dashboardClient = axios.create({
   timeout: 8000,
   headers: {
     Authorization:
-      'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBsbXMuY29tIiwiaWF0IjoxNzgzMzA4MDAyLCJleHAiOjE3ODMzMTE2MDJ9.W25vhwZWCctq7v82SKszxr3LWoXpaMkdQQhMSnj2CIt-Y-SIlOnxrPaMGlWLmT53_iP-Fb5qePL6isTllPwa0Q',
+      'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBsbXMuY29tIiwiaWF0IjoxNzgzNDcxNTQ4LCJleHAiOjE3ODM0NzUxNDh9.L4ntso4PGIrmEQwN9JssQ-_DHrnJRX0otSDd67h_m5ljB0VFfLG8XXSLj1nO0BlsWmln5TMkEhNmPjhC_WW0XQ',
   },
 })
 
