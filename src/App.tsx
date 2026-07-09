@@ -21,8 +21,9 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<MainLayout />}>
-            <Route index element={<LoginPage />} />
+            <Route index element={<DashboardPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="login" element={<LoginPage />} />
             <Route path="classes" element={<ClassListPage />} />
           </Route>
         </Routes>
