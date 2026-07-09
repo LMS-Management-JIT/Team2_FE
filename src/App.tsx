@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { DashboardPage } from './feature/dashboard/DashboardPage'
-import ClassListPage from './feature/classes/ClassListPage'
+import ClassListPage from './feature/class/ClassListPage.tsx'
 import { MainLayout } from './layouts/MainLayout'
 import './App.css'
 import LoginPage from './feature/login/LoginPage'
