@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Filter, Plus, ChevronLeft, ChevronRight, X, Search } from 'lucide-react';
+import { Filter, Plus, X, Search } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+
+// Import component phân trang bạn vừa tạo (Nhớ kiểm tra lại đường dẫn)
+import { Pagination } from '../../components/common/Pagination';
+
 import ClassTable from '../../components/class/ClassTable';
 import ClassDeleteModal from '../../components/class/ClassDeleteModal';
 import ClassDetailModal from '../../components/class/ClassDetailModal';
@@ -19,10 +23,9 @@ interface FilterState {
   endDate: Date | null;
 }
 
-const ITEMS_PER_PAGE = 7; // Cố định 1 trang có 7 dòng
+const ITEMS_PER_PAGE = 7;
 
 const ClassListPage: React.FC = () => {
-  // LƯU Ý: Hook useClass giờ đây cần trả về thêm `totalPages`
   const { classes, totalPages, isLoading, error, fetchClasses, removeClass } = useClass();
 
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -40,7 +43,6 @@ const ClassListPage: React.FC = () => {
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [jumpPageInput, setJumpPageInput] = useState('');
 
   const [tempFilters, setTempFilters] = useState<FilterState>({
     name: '', program: '', status: '', startDate: null, endDate: null
@@ -50,7 +52,6 @@ const ClassListPage: React.FC = () => {
     name: '', program: '', status: '', startDate: null, endDate: null
   });
 
-  // Fetch danh sách khóa học cho dropdown
   useEffect(() => {
     const fetchCourses = async () => {
       try {
@@ -63,9 +64,7 @@ const ClassListPage: React.FC = () => {
     fetchCourses();
   }, []);
 
-  // --- LOGIC FETCH DỮ LIỆU TỪ BACKEND KHI PAGE HOẶC FILTER THAY ĐỔI ---
   useEffect(() => {
-    // Format Date sang dạng chuỗi YYYY-MM-DD để gửi lên Backend
     const formatDateForBE = (date: Date | null) => {
       if (!date) return undefined;
       const year = date.getFullYear();
@@ -94,14 +93,12 @@ const ClassListPage: React.FC = () => {
     setTempFilters(prev => ({ ...prev, [name]: date }));
   };
 
-  // Áp dụng bộ lọc -> Reset về trang 1
   const applyFilters = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setCurrentPage(1);
     setActiveFilters(tempFilters);
   };
 
-  // Xóa bộ lọc -> Reset về trang 1
   const clearFilters = () => {
     const resetValues = { name: '', program: '', status: '', startDate: null, endDate: null };
     setTempFilters(resetValues);
@@ -111,50 +108,10 @@ const ClassListPage: React.FC = () => {
 
   const isFiltering = activeFilters.name || activeFilters.program || activeFilters.status || activeFilters.startDate !== null || activeFilters.endDate !== null;
 
-  // --- LOGIC PHÂN TRANG GIAO DIỆN ---
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
-      setJumpPageInput('');
     }
-  };
-
-  const handleJumpPage = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const pageNumber = parseInt(jumpPageInput, 10);
-      if (!isNaN(pageNumber) && pageNumber >= 1 && pageNumber <= totalPages) {
-        handlePageChange(pageNumber);
-      } else {
-        alert(`Vui lòng nhập trang từ 1 đến ${totalPages}`);
-      }
-    }
-  };
-
-  const getPaginationGroup = () => {
-    const delta = 1;
-    const range = [];
-    const rangeWithDots = [];
-    let l;
-
-    for (let i = 1; i <= totalPages; i++) {
-      if (i === 1 || i === totalPages || (i >= currentPage - delta && i <= currentPage + delta)) {
-        range.push(i);
-      }
-    }
-
-    for (let i of range) {
-      if (l) {
-        if (i - l === 2) {
-          rangeWithDots.push(l + 1);
-        } else if (i - l !== 1) {
-          rangeWithDots.push('...');
-        }
-      }
-      rangeWithDots.push(i);
-      l = i;
-    }
-    return rangeWithDots;
   };
 
   const handleViewDetail = (id: string) => setDetailModalId(id);
@@ -171,11 +128,10 @@ const ClassListPage: React.FC = () => {
 
   const confirmDelete = async () => {
     if (selectedClass) {
-      const isSuccess = await removeClass(selectedClass.id, 'admin'); // Sẽ sửa sau nếu cần lấy từ token
+      const isSuccess = await removeClass(selectedClass.id, 'admin');
       setDeleteModalOpen(false);
       if (isSuccess) {
         setNotify({ isOpen: true, type: 'success', title: 'Đã xóa thành công', message: `Lớp học "${selectedClass.name}" đã được xóa.` });
-        // Gọi lại fetch để load lại list sau khi xóa
         fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE });
       } else {
         setNotify({ isOpen: true, type: 'error', title: 'Xóa thất bại', message: "Có lỗi xảy ra khi xóa lớp học!" });
@@ -210,6 +166,7 @@ const ClassListPage: React.FC = () => {
 
       {isFilterOpen && (
         <form onSubmit={applyFilters} className="bg-white p-5 rounded-xl shadow-sm border border-orange-200 mb-6 flex flex-wrap gap-4 items-end animate-in fade-in slide-in-from-top-4 duration-200">
+          {/* ... Phần form input của bạn giữ nguyên ... */}
           <div className="flex-1 min-w-[180px]">
             <label className="block text-sm font-medium text-gray-700 mb-1">Tên lớp</label>
             <input type="text" name="name" value={tempFilters.name} onChange={handleFilterChange} placeholder="Nhập tên lớp..." className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" />
@@ -252,46 +209,24 @@ const ClassListPage: React.FC = () => {
         </form>
       )}
 
-      {error && (
-        <div className="text-red-500 mb-4 p-3 bg-red-50 rounded-md border border-red-200">{error}</div>
-      )}
+      {error && <div className="text-red-500 mb-4 p-3 bg-red-50 rounded-md border border-red-200">{error}</div>}
 
       {isLoading ? (
         <div className="flex justify-center p-10 text-gray-500">Đang tải dữ liệu từ máy chủ...</div>
       ) : (
         <>
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            {/* Truyền trực tiếp danh sách classes (đã được BE cắt 7 dòng) vào Table */}
             <ClassTable data={classes} onEdit={handleEdit} onDelete={handleDeleteClick} onRowClick={handleViewDetail} />
             {classes.length === 0 && (
               <div className="p-8 text-center text-gray-500">Không tìm thấy lớp học nào phù hợp với điều kiện lọc.</div>
             )}
           </div>
 
-          {totalPages > 0 && (
-            <div className="flex items-center justify-center gap-12 pt-6 pb-2 mt-2">
-              <div className="flex items-center gap-2">
-                <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 transition-colors bg-white">
-                  <ChevronLeft size={16} />
-                </button>
-                {getPaginationGroup().map((item, index) => (
-                  <button key={index} onClick={() => typeof item === 'number' && handlePageChange(item)} disabled={item === '...'} className={`w-9 h-9 flex items-center justify-center rounded-lg border font-medium transition-colors ${item === currentPage ? 'bg-orange-500 text-white border-orange-500 shadow-sm' : item === '...' ? 'border-transparent text-gray-500 cursor-default bg-transparent' : 'border-gray-200 text-gray-600 hover:bg-gray-50 bg-white'}`}>
-                    {item}
-                  </button>
-                ))}
-                <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 transition-colors bg-white">
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-              <div className="flex items-center gap-4 text-sm text-gray-500 font-medium">
-                <span>Trang {currentPage} / {totalPages}</span>
-                <div className="flex items-center gap-2">
-                  <span>Đến trang:</span>
-                  <input type="text" value={jumpPageInput} onChange={(e) => setJumpPageInput(e.target.value.replace(/[^0-9]/g, ''))} onKeyDown={handleJumpPage} placeholder="VD: 5" className="w-16 px-2 py-1.5 border border-gray-300 rounded-lg outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 text-center text-gray-700 transition-shadow" />
-                </div>
-              </div>
-            </div>
-          )}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
         </>
       )}
 
