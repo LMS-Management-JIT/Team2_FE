@@ -1,5 +1,8 @@
-import { Bell, Menu, MessageSquare, Search, X } from 'lucide-react'
+import { Bell, Menu, MessageSquare, Search, X, LogOut, User } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../services/authService'
 
 type TopbarProps = {
   sidebarOpen: boolean
@@ -8,6 +11,20 @@ type TopbarProps = {
 
 export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
   const MenuIcon = sidebarOpen ? X : Menu
+  const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const navigate = useNavigate()
+  const { logout } = useAuth()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+    } catch (error) {
+      console.error('Logout failed', error)
+    } finally {
+      navigate('/login', { replace: true })
+      setShowProfileMenu(false)
+    }
+  }
 
   return (
     <header className="sticky top-0 z-30 grid h-16 grid-cols-[auto_1fr_auto] items-center gap-4 bg-orange-500 px-4 text-white shadow-[0px_2px_12px_#f973162e] lg:grid-cols-[240px_minmax(280px,1fr)_auto] lg:gap-6 lg:px-11">
@@ -29,7 +46,7 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
           <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] bg-white">
             <img className="h-7 w-7 object-contain" src="/favicon.svg" alt="" />
           </span>
-          <span className="text-[17px] font-bold tracking-[-0.30px] text-white max-sm:hidden">codegym</span>
+          <span className="text-[17px] font-bold tracking-[-0.30px] text-white max-sm:hidden">Trang chủ</span>
         </a>
       </div>
 
@@ -52,13 +69,30 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
         <IconBadge count={5} label="Thông báo">
           <Bell size={18} />
         </IconBadge>
-        <button
-          className="grid h-9 w-9 place-items-center rounded-[18px] border-2 border-[#ffffff80] bg-orange-200 text-[13px] font-bold text-orange-700 transition-all duration-150 hover:bg-orange-100 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200"
-          type="button"
-          aria-label="Tài khoản HV"
-        >
-          HV
-        </button>
+
+        {/* Avatar + Dropdown Menu */}
+        <div className="relative">
+          <button
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
+            className="grid h-9 w-9 place-items-center rounded-[18px] border-2 border-[#ffffff80] bg-orange-200 text-[13px] font-bold text-orange-700 transition-all duration-150 hover:bg-orange-100 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200"
+            aria-label="Tài khoản"
+          >
+            HV
+          </button>
+
+          {showProfileMenu && (
+            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white py-2 shadow-xl ring-1 ring-black/5 z-50">
+
+              <button
+                onClick={handleLogout}
+                className="flex w-full items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 border-t border-gray-100 mt-1"
+              >
+                <LogOut size={18} />
+                Đăng xuất
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )
