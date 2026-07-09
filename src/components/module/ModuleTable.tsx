@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-react';
-import type { ModuleResponse } from '../../services/ModuleService';
+import type { ModuleResponse } from '../../services/moduleService';
 
 interface ModuleTableProps {
   modules: ModuleResponse[];

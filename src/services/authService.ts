@@ -11,7 +11,7 @@ export type User = {
 }
 
 export const authClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:1010/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL ,
   withCredentials: true,
   timeout: 15000,
 })

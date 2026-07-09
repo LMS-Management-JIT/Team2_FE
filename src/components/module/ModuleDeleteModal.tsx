@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import type { ModuleResponse } from '../../services/ModuleService';
+import type { ModuleResponse } from '../../services/moduleService';
 
 interface ModuleDeleteModalProps {
   isOpen: boolean;

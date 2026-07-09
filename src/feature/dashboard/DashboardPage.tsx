@@ -2,7 +2,7 @@ import { BookOpen, GraduationCap, School, Users } from 'lucide-react'
 import { HistoryList } from '../../components/dashboard/HistoryList'
 import { StatCard } from '../../components/dashboard/StatCard'
 import { useDashboard } from '../../hooks/useDashboard'
-import type { DashboardResponse } from '../../services/DashboardService'
+import type { DashboardResponse } from '../../services/dashboardService'
 
 const fallbackDashboard: DashboardResponse = {
   totalClasses: 24,
