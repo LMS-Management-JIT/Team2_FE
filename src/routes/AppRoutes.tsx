@@ -7,6 +7,9 @@ import ClassListPage from '../feature/class/ClassListPage'
 import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
 
+import StudentPage from '../feature/student/StudentPage'
+
+
 export function AppRoutes() {
   return (
     <BrowserRouter>
@@ -37,6 +40,15 @@ export function AppRoutes() {
             element={
               <ProtectedRoute>
                 <ClassListPage />
+              </ProtectedRoute>
+            }
+          />
+
+                    <Route
+            path="/students"
+            element={
+              <ProtectedRoute>
+                <StudentPage />
               </ProtectedRoute>
             }
           />
