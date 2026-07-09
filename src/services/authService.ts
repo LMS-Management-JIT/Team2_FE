@@ -62,7 +62,7 @@ export function useAuth() {
 
   const loginMutation = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
-      login(email, password),
+        login(email, password),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['auth', 'me'] });
     },
