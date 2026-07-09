@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
+import * as yup from 'yup';
 import ClassForm from './ClassForm';
 import { useClass } from '../../hooks/useClass';
 import { classService } from '../../services/classService';
@@ -39,7 +40,79 @@ const ClassFormModal: React.FC<ClassFormModalProps> = ({ isOpen, classId, onClos
 
   const isEditMode = !!classId;
 
+const classSchema = yup.object().shape({
+    name: yup.string()
+      .trim()
+      .min(3, 'Tên lớp không được để trống và phải có ít nhất 3 ký tự!'),
+
+    startDate: yup.date().required('Vui lòng chọn ngày bắt đầu')
+      .test('is-not-past', 'Lớp học tạo mới không thể bắt đầu từ trong quá khứ!', function (value) {
+        if (isEditMode || !value) return true; // Bỏ qua nếu là sửa, hoặc chưa nhập
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return value >= today;
+      }),
+
+    endDate: yup.date().required('Vui lòng chọn ngày kết thúc')
+      .test('is-after-start', 'Ngày kết thúc không thể diễn ra trước ngày bắt đầu!', function (value) {
+        const { startDate } = this.parent; // Lấy giá trị startDate cùng form
+        if (!startDate || !value) return true;
+        return value >= startDate;
+      })
+      .test('min-duration', 'Thời lượng lớp học quá ngắn. Tối thiểu phải là 7 ngày!', function (value) {
+        const { startDate } = this.parent;
+        if (!startDate || !value) return true;
+        const diffTime = value.getTime() - startDate.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays >= 7;
+      }),
+
+    status: yup.string()
+        .oneOf(['ACTIVE', 'INACTIVE', 'COMPLETED', 'CANCELLED'], 'Trạng thái không hợp lệ!')
+        .test('valid-active', 'Không thể set ACTIVE khi hiện tại không nằm trong khoảng thời gian diễn ra lớp học!', function (value) {
+          if (value !== 'ACTIVE') return true; // Bỏ qua nếu không phải ACTIVE
+          const { startDate, endDate } = this.parent;
+          if (!startDate || !endDate) return true;
+
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          // Ngày hiện tại phải >= khai giảng VÀ <= bế giảng
+          return today >= startDate && today <= endDate;
+        })
+        .test('valid-completed', 'Lớp học chưa đến ngày kết thúc, không thể set trạng thái COMPLETED!', function (value) {
+          if (value !== 'COMPLETED') return true; // Bỏ qua nếu không phải COMPLETED
+          const { endDate } = this.parent;
+          if (!endDate) return true;
+
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          // Ngày kết thúc phải diễn ra rồi (<= hôm nay) thì mới được hoàn thành
+          return endDate <= today;
+        })
+    });
+
   const handleSubmit = async (data: any) => {
+      try {
+        const dataToValidate = {
+          ...data,
+          startDate: data.startDate ? new Date(data.startDate) : undefined,
+          endDate: data.endDate ? new Date(data.endDate) : undefined,
+        };
+
+        await classSchema.validate(dataToValidate);
+
+        data.name = data.name.trim();
+
+      } catch (validationError: any) {
+        // Bắt lỗi từ Yup và ném ra Notification
+        setNotify({
+          isOpen: true,
+          type: 'error',
+          title: 'Dữ liệu không hợp lệ',
+          message: validationError.message
+        });
+        return;
+      }
     setIsSubmitting(true);
     try {
       if (isEditMode) {
@@ -60,19 +133,26 @@ const ClassFormModal: React.FC<ClassFormModalProps> = ({ isOpen, classId, onClos
         });
       }
     } catch (error: any) {
-      console.error("Lỗi:", error);
-      const backendError = error.response?.data?.message || error.response?.data || "Dữ liệu không hợp lệ hoặc lỗi kết nối!";
+          console.error("Lỗi:", error);
+          const status = error.response?.status;
+          const backendError = error.response?.data?.message || error.response?.data || "Dữ liệu không hợp lệ hoặc lỗi kết nối!";
 
-      setNotify({
-        isOpen: true,
-        type: 'error',
-        title: 'Thao tác thất bại',
-        message: backendError
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+          if (status === 404 || (status === 400 && backendError.includes("không tồn tại"))) {
+            setNotify({
+              isOpen: true, type: 'error', title: 'Dữ liệu không tồn tại',
+              message: 'Lớp học này đã bị xóa hoặc không còn tồn tại trên hệ thống!'
+            });
+            onSuccess();
+          } else {
+            setNotify({
+              isOpen: true, type: 'error', title: 'Thao tác thất bại',
+              message: backendError
+            });
+          }
+        } finally {
+          setIsSubmitting(false);
+        }
+        };
 
   const handleCloseNotification = () => {
     setNotify(prev => ({ ...prev, isOpen: false }));
@@ -93,21 +173,20 @@ const ClassFormModal: React.FC<ClassFormModalProps> = ({ isOpen, classId, onClos
           </button>
 
           {isLoading && isEditMode ? (
-            <div className="text-center p-10 text-gray-500">Đang tải dữ liệu cũ...</div>
-          ) : (
-            <div>
-              <ClassForm
-                isEditMode={isEditMode}
-                initialData={isEditMode && classDetail ? classDetail : undefined}
-                onSubmit={handleSubmit}
-              />
-              {isSubmitting && (
-                <div className="text-center mt-2 text-orange-600 font-medium animate-pulse">
-                  Đang lưu dữ liệu...
-                </div>
-              )}
-            </div>
-          )}
+                      <div className="flex flex-col items-center justify-center p-10 text-gray-500 gap-3">
+                         <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+                         <p>Đang tải dữ liệu cũ...</p>
+                      </div>
+                    ) : (
+                      <div>
+                        <ClassForm
+                          isEditMode={isEditMode}
+                          initialData={isEditMode && classDetail ? classDetail : undefined}
+                          isSubmitting={isSubmitting}
+                          onSubmit={handleSubmit}
+                        />
+                      </div>
+                    )}
         </div>
       </div>
 

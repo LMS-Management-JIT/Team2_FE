@@ -3,7 +3,6 @@ import { Filter, Plus, X, Search } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
-// Import component phân trang bạn vừa tạo (Nhớ kiểm tra lại đường dẫn)
 import { Pagination } from '../../components/common/Pagination';
 
 import ClassTable from '../../components/class/ClassTable';
@@ -23,7 +22,7 @@ interface FilterState {
   endDate: Date | null;
 }
 
-const ITEMS_PER_PAGE = 7;
+const ITEMS_PER_PAGE = 20;
 
 const ClassListPage: React.FC = () => {
   const { classes, totalPages, isLoading, error, fetchClasses, removeClass } = useClass();
@@ -99,6 +98,13 @@ const ClassListPage: React.FC = () => {
     setActiveFilters(tempFilters);
   };
 
+const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyFilters(e);
+    }
+  };
+
   const clearFilters = () => {
     const resetValues = { name: '', program: '', status: '', startDate: null, endDate: null };
     setTempFilters(resetValues);
@@ -127,17 +133,39 @@ const ClassListPage: React.FC = () => {
   };
 
   const confirmDelete = async () => {
-    if (selectedClass) {
-      const isSuccess = await removeClass(selectedClass.id, 'admin');
-      setDeleteModalOpen(false);
-      if (isSuccess) {
-        setNotify({ isOpen: true, type: 'success', title: 'Đã xóa thành công', message: `Lớp học "${selectedClass.name}" đã được xóa.` });
-        fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE });
-      } else {
-        setNotify({ isOpen: true, type: 'error', title: 'Xóa thất bại', message: "Có lỗi xảy ra khi xóa lớp học!" });
+      if (selectedClass) {
+        // Nhận về cục result chi tiết từ hook
+        const result = await removeClass(selectedClass.id, 'admin');
+        setDeleteModalOpen(false);
+
+        if (result.success) {
+          setNotify({
+            isOpen: true,
+            type: 'success',
+            title: 'Đã xóa thành công',
+            message: `Lớp học "${selectedClass.name}" đã được xóa.`
+          });
+          fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE });
+        } else {
+          if (result.status === 404 || (result.status === 400 && typeof result.message === 'string' && result.message.includes("không tồn tại"))) {
+            setNotify({
+              isOpen: true,
+              type: 'error',
+              title: 'Dữ liệu không tồn tại',
+              message: 'Lớp học này đã bị xóa hoặc không còn tồn tại trên hệ thống!'
+            });
+            fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE });
+          } else {
+            setNotify({
+              isOpen: true,
+              type: 'error',
+              title: 'Xóa thất bại',
+              message: result.message || "Có lỗi xảy ra khi xóa lớp học!"
+            });
+          }
+        }
       }
-    }
-  };
+    };
 
   const handleCloseNotification = () => setNotify(prev => ({ ...prev, isOpen: false }));
 
@@ -165,8 +193,7 @@ const ClassListPage: React.FC = () => {
       </div>
 
       {isFilterOpen && (
-        <form onSubmit={applyFilters} className="bg-white p-5 rounded-xl shadow-sm border border-orange-200 mb-6 flex flex-wrap gap-4 items-end animate-in fade-in slide-in-from-top-4 duration-200">
-          {/* ... Phần form input của bạn giữ nguyên ... */}
+        <form onSubmit={applyFilters} onKeyDown={handleKeyDown} className="bg-white p-5 rounded-xl shadow-sm border border-orange-200 mb-6 flex flex-wrap gap-4 items-end animate-in fade-in slide-in-from-top-4 duration-200">
           <div className="flex-1 min-w-[180px]">
             <label className="block text-sm font-medium text-gray-700 mb-1">Tên lớp</label>
             <input type="text" name="name" value={tempFilters.name} onChange={handleFilterChange} placeholder="Nhập tên lớp..." className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" />
@@ -182,10 +209,10 @@ const ClassListPage: React.FC = () => {
             <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
             <select name="status" value={tempFilters.status} onChange={handleFilterChange} className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white">
               <option value="">Tất cả</option>
-              <option value="ACTIVE">Hoạt động (ACTIVE)</option>
-              <option value="INACTIVE">Tạm dừng (INACTIVE)</option>
-              <option value="COMPLETED">Hoàn thành (COMPLETED)</option>
-              <option value="CANCELLED">Hủy bỏ (CANCELLED)</option>
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="INACTIVE">Tạm dừng</option>
+              <option value="COMPLETED">Hoàn thành</option>
+              <option value="CANCELLED">Hủy bỏ</option>
             </select>
           </div>
           <div className="flex-1 min-w-[140px]">
