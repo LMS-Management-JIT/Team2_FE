@@ -1,4 +1,4 @@
-import { authClient, getAuthConfig } from "./authService";
+import { apiClient } from "./apiClient";
 
 
 export type StudentClassRequest = {
@@ -22,12 +22,10 @@ export async function getAllStudents(
   size = 7
 ): Promise<StudentListResponse> {
 
-  const config = getAuthConfig();
 
-  const response = await authClient.get<StudentListResponse>(
+  const response = await apiClient.get<StudentListResponse>(
     "/students",
     {
-      ...config,
       params: {
         page,
         size,
@@ -102,11 +100,9 @@ export type StudentResponse = {
 export async function getStudentDetail(
   id: string
 ): Promise<StudentResponse> {
-  const config = getAuthConfig();
 
-  const response = await authClient.get<StudentResponse>(
+  const response = await apiClient.get<StudentResponse>(
     `/students/${id}`,
-    config
   );
 
   return response.data;
@@ -120,12 +116,12 @@ export async function getStudentDetail(
 export async function createStudent(
   request: StudentRequest
 ): Promise<string> {
-  const config = getAuthConfig();
+  // const config = getAuthConfig();
 
-  const response = await authClient.post<string>(
+  const response = await apiClient.post<string>(
     "/students",
     request,
-    config
+    // config
   );
 
   return response.data;
@@ -138,12 +134,12 @@ export async function updateStudent(
   id: string,
   request: StudentRequest
 ): Promise<string> {
-  const config = getAuthConfig();
+  // const config = getAuthConfig();
 
-  const response = await authClient.put<string>(
+  const response = await apiClient.put<string>(
     `/students/${id}`,
     request,
-    config
+    // config
   );
 
   return response.data;
@@ -156,12 +152,12 @@ export async function deleteStudent(
   id: string,
   deletedBy: string
 ): Promise<string> {
-  const config = getAuthConfig();
+  // const config = getAuthConfig();
 
-  const response = await authClient.delete<string>(
+  const response = await apiClient.delete<string>(
     `/students/${id}`,
     {
-      ...config,
+      // ...config,
       params: {
         deletedBy,
       },

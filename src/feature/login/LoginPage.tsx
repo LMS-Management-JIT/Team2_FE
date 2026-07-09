@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Eye, EyeOff, ArrowRight, Mail, Lock } from 'lucide-react'
 import { ErrorMessage, Field, Form, Formik } from 'formik'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
 import { useAuth } from '../../services/authService'
+import { toast } from 'sonner'
 import heroImage from '../../assets/login_page_img.png'
-
 type LoginFormValues = {
   email: string
   password: string
@@ -67,12 +67,15 @@ export default function LoginPage() {
                 validationSchema={loginSchema}
                 onSubmit={async (values, { setSubmitting }) => {
                   try {
-                    await login({ email: values.email, password: values.password });
-                    navigate('/dashboard', { replace: true });
+                    await login({ email: values.email, password: values.password })
+                    toast.success('Đăng nhập thành công')
+                    navigate('/dashboard', { replace: true })
                   } catch (error: any) {
-                    console.error('Login failed:', error.response?.data || error);
+                    const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.'
+                    toast.error(message)
+                    console.error('Login failed:', error.response?.data || error)
                   } finally {
-                    setSubmitting(false);
+                    setSubmitting(false)
                   }
                 }}
               >

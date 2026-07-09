@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { apiClient } from "./apiClient";
 
 export interface Instructor {
   id: string;
@@ -22,40 +22,50 @@ export interface ClassItem {
   instructors?: Instructor[];
 }
 
-const formatDateForBE = (dateStr?: string, isEnd = false): string | null =>
-  dateStr ? `${dateStr}${isEnd ? 'T17:00:00' : 'T00:00:00'}` : null;
 
-const formatDateForUI = (dateStr?: string): string =>
-  dateStr ? new Date(dateStr).toISOString().split('T')[0] : 'N/A';
 
-const normalizeClass = (item: any): ClassItem => ({
-  id: item.id || '',
-  name: item.className || 'Chưa có tên',
-  program: item.programe || 'Chưa có',
-  startDate: item.startDateClass
-    ? new Date(item.startDateClass).toLocaleDateString('vi-VN')
-    : 'N/A',
-  endDate: item.endDateClass
-    ? new Date(item.endDateClass).toLocaleDateString('vi-VN')
-    : 'N/A',
-  status: item.status || 'UNKNOWN',
-  courseId: item.course_id || item.courseId || 'N/A',
-  description: item.description || '',
-  note: item.note || '',
-  mailDate: item.mailDate || '',
-  mailTime: item.mailTime || '',
-  duration: item.duration || 0,
-  instructors: item.instructors || [],
+apiClient.interceptors.request.use((config) => {
+  const match = document.cookie.match(/(?:^|;\s*)accessToken=([^;]*)/);
+  const token = match ? match[1] : null;
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
-export const classService = {
-  getAllClasses: async (params?: Record<string, any>): Promise<{ items: ClassItem[]; totalPages: number }> => {
-    const { data } = await apiClient.get<any>('/classes', { params });
-    const rawData = data.items || data.content || data || [];
-    const items = Array.isArray(rawData) ? rawData.map(normalizeClass) : [];
-    return { items, totalPages: data.totalPages || 1 };
-  },
+const formatDateForBE = (dateStr: string, isEnd: boolean = false) =>
+  dateStr ? `${dateStr}${isEnd ? 'T17:00:00' : 'T00:00:00'}` : null;
 
+const formatDateForUI = (dateStr: string) =>
+  dateStr ? new Date(dateStr).toISOString().split('T')[0] : 'N/A';
+
+export const classService = {
+    getAllClasses: async (params?: Record<string, any>): Promise<{ items: ClassItem[], totalPages: number }> => {
+      const { data } = await apiClient.get<any>('/classes', { params });
+
+      const rawData = data.items || data.content || data || [];
+
+      const items = Array.isArray(rawData) ? rawData.map((item: any) => ({
+        id: item.id || '',
+        name: item.className || 'Chưa có tên',
+        program: item.programe || 'Chưa có',
+        startDate: item.startDateClass ? new Date(item.startDateClass).toLocaleDateString('vi-VN') : 'N/A',
+        endDate: item.endDateClass ? new Date(item.endDateClass).toLocaleDateString('vi-VN') : 'N/A',
+        status: item.status || 'UNKNOWN',
+        courseId: item.course_id || item.courseId || 'N/A',
+        description: item.description || '',
+        note: item.note || '',
+        mailDate: item.mailDate || '',
+        mailTime: item.mailTime || '',
+        duration: item.duration || 0,
+        instructors: item.instructors || []
+      })) : [];
+        return {
+        items,
+        totalPages: data.totalPages || 1
+      };
+    },
   getClassDetail: async (id: string): Promise<ClassItem> => {
     const { data } = await apiClient.get<any>(`/classes/${id}`);
     return {
@@ -66,19 +76,19 @@ export const classService = {
       startDate: formatDateForUI(data.startDateClass),
       endDate: formatDateForUI(data.endDateClass),
       courseId: data.course_id || data.courseId || 'N/A',
-      instructors: Array.isArray(data.teachers)
+      instructors: data.teachers && Array.isArray(data.teachers)
         ? data.teachers.map((t: any) => ({
             id: t.id,
             name: t.name || 'Chưa cập nhật tên',
-            avatarUrl: t.avatarUrl || 'https://via.placeholder.com/100',
+            avatarUrl: t.avatarUrl || 'https://via.placeholder.com/100'
           }))
-        : [],
+        : []
     };
   },
 
-  getAllCourses: async (): Promise<{ id: string; name: string }[]> => {
+  getAllCourses: async (): Promise<{id: string, name: string}[]> => {
     const { data } = await apiClient.get<any[]>('/classes/all-courses');
-    return Array.isArray(data) ? data.map((c) => ({ id: c.id, name: c.courseName })) : [];
+    return Array.isArray(data) ? data.map(c => ({ id: c.id, name: c.courseName })) : [];
   },
 
   createClass: async (data: Omit<ClassItem, 'id'>): Promise<string> => {
@@ -90,7 +100,7 @@ export const classService = {
       status: data.status,
       description: data.description,
       note: data.note,
-      courseId: data.courseId,
+      courseId: data.courseId
     });
     return response.data;
   },
@@ -104,7 +114,7 @@ export const classService = {
       status: data.status,
       description: data.description,
       note: data.note,
-      courseId: data.courseId,
+      courseId: data.courseId
     });
     return response.data;
   },
@@ -112,5 +122,5 @@ export const classService = {
   deleteClass: async (id: string, deletedBy: string): Promise<string> => {
     const { data } = await apiClient.delete<string>(`/classes/${id}`, { params: { deletedBy } });
     return data;
-  },
+  }
 };
