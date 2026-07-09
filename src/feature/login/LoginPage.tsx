@@ -20,8 +20,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const { login, isLoggingIn } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
-  const from = location.state?.from?.pathname || '/dashboard'
 
   const floatingOrbs = useMemo(
     () => [
@@ -64,23 +62,20 @@ export default function LoginPage() {
                 Nhập thông tin đăng nhập để truy cập vào bảng điều khiển học tập
               </p>
 
-               <Formik<LoginFormValues>
+              <Formik<LoginFormValues>
                 initialValues={{ email: '', password: '' }}
                 validationSchema={loginSchema}
                 onSubmit={async (values, { setSubmitting }) => {
                   try {
-                    await login({ email: values.email, password: values.password })
-                    // After successful login, accessToken is saved to cookie + /auth/me is called
-                    navigate(from, { replace: true })
+                    await login({ email: values.email, password: values.password });
+                    navigate('/dashboard', { replace: true });
                   } catch (error: any) {
-                    console.error('Login failed:', error.response?.data || error)
+                    console.error('Login failed:', error.response?.data || error);
                   } finally {
-                    setSubmitting(false)
+                    setSubmitting(false);
                   }
                 }}
               >
-
-
                 {({ isSubmitting, touched, errors }) => (
                   <Form className="mt-8 space-y-5">
                     <div className="group">

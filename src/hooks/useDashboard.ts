@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getDashboardData } from '../services/DashboardService'
+import { getDashboardData } from '../services/dashboardService'
 
 export function useDashboard() {
   return useQuery({

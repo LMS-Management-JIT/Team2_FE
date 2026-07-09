@@ -46,17 +46,18 @@ export const authService = {
   getCurrentUser,
   logout: logoutUser,
 };
-
 export function useAuth() {
   const qc = useQueryClient();
 
-  const { data: user, isLoading, error } = useQuery({
+  const { data: user, isLoading: queryIsLoading, error, isFetching } = useQuery({
     queryKey: ['auth', 'me'],
     queryFn: getCurrentUser,
     retry: false,
-    staleTime: 15 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
+    refetchOnMount: false, // changed: avoid loop on every render
+    refetchOnReconnect: false,
   });
 
   const loginMutation = useMutation({
@@ -77,8 +78,8 @@ export function useAuth() {
 
   return {
     user,
-    isAuthenticated: !!user,
-    isLoading,
+    isAuthenticated: !!user && !error,
+    isLoading: queryIsLoading || isFetching,
     error,
     login: loginMutation.mutateAsync,
     logout: logoutMutation.mutateAsync,
