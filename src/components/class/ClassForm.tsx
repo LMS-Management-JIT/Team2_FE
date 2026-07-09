@@ -2,14 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { classService, type ClassItem } from '../../services/classService';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-
+import { Loader2 } from 'lucide-react';
 interface ClassFormProps {
   isEditMode: boolean;
   initialData?: ClassItem;
+  isSubmitting?: boolean;
   onSubmit: (data: any) => void;
 }
 
-const ClassForm: React.FC<ClassFormProps> = ({ isEditMode = false, initialData, onSubmit }) => {
+const ClassForm: React.FC<ClassFormProps> = ({ isEditMode = false, initialData, isSubmitting = false, onSubmit }) => {
   const [courses, setCourses] = useState<{ id: string; name: string }[]>([]);
   const [formData, setFormData] = useState({
     name: initialData?.name || '',
@@ -155,10 +156,10 @@ const ClassForm: React.FC<ClassFormProps> = ({ isEditMode = false, initialData, 
               onChange={handleChange}
               className="col-span-9 border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500"
             >
-              <option value="ACTIVE">Hoạt động (ACTIVE)</option>
-              <option value="INACTIVE">Tạm dừng (INACTIVE)</option>
-              <option value="COMPLETED">Hoàn thành (COMPLETED)</option>
-              <option value="CANCELLED">Hủy bỏ (CANCELLED)</option>
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="INACTIVE">Tạm dừng</option>
+              <option value="COMPLETED">Hoàn thành</option>
+              <option value="CANCELLED">Hủy bỏ</option>
             </select>
           </div>
 
@@ -186,15 +187,19 @@ const ClassForm: React.FC<ClassFormProps> = ({ isEditMode = false, initialData, 
             ></textarea>
           </div>
 
-          <div className="flex justify-center mt-8">
-            <button
-              type="submit"
-              className="bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-8 rounded-md shadow-sm transition-colors"
-            >
-              {isEditMode ? 'Lưu cập nhật' : 'Tạo mới'}
-            </button>
-          </div>
-        </form>
+         <div className="flex justify-center mt-8">
+                     <button
+                       type="submit"
+                       disabled={isSubmitting}
+                       className="bg-orange-500 hover:bg-orange-600 disabled:bg-orange-400 disabled:cursor-not-allowed text-white font-medium py-2 px-8 rounded-md shadow-sm transition-colors flex items-center justify-center gap-2 min-w-[160px]"
+                     >
+                       {isSubmitting && <Loader2 className="w-5 h-5 animate-spin" />}
+                       {isSubmitting
+                         ? (isEditMode ? 'Đang cập nhật...' : 'Đang tạo...')
+                         : (isEditMode ? 'Lưu cập nhật' : 'Tạo mới')}
+                     </button>
+                   </div>
+                 </form>
       </div>
     </div>
   );
