@@ -58,7 +58,7 @@ export function StudentPage() {
       <StudentToolbar onAdd={() => setOpenModal(true)} />
 
     <StudentTable
-      students={data ?? []}
+      students={data?.items ?? []}
       onEdit={(student) => {
         setEditingStudentId(student.id);
         setOpenModal(true);

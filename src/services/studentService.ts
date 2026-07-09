@@ -12,6 +12,34 @@ export type StudentClassResponse = {
   status: string;
 };
 
+export type StudentListResponse = {
+  items: StudentResponse[];
+  totalPages: number;
+};
+
+export async function getAllStudents(
+  page = 1,
+  size = 7
+): Promise<StudentListResponse> {
+
+  const config = getAuthConfig();
+
+  const response = await authClient.get<StudentListResponse>(
+    "/students",
+    {
+      ...config,
+      params: {
+        page,
+        size,
+      },
+    }
+  );
+
+  return response.data;
+}
+
+
+
 export type StudentRequest = {
   email: string;
   fullName: string;
@@ -57,16 +85,16 @@ export type StudentResponse = {
 /**
  * GET /api/students
  */
-export async function getAllStudents(): Promise<StudentResponse[]> {
-  const config = getAuthConfig();
+// export async function getAllStudents(): Promise<StudentResponse[]> {
+//   const config = getAuthConfig();
 
-  const response = await authClient.get<StudentResponse[]>(
-    "/students",
-    config
-  );
+//   const response = await authClient.get<StudentResponse[]>(
+//     "/students",
+//     config
+//   );
 
-  return response.data;
-}
+//   return response.data;
+// }
 
 /**
  * GET /api/students/{id}
