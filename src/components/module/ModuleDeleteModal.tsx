@@ -1,59 +1,58 @@
-import { AlertTriangle } from 'lucide-react';
-import type { ModuleResponse } from '../../services/moduleService';
+import React from 'react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 
 interface ModuleDeleteModalProps {
   isOpen: boolean;
-  module?: ModuleResponse | null;
-  isDeleting?: boolean;
+  moduleName: string;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void> | void;
 }
 
-const ModuleDeleteModal = ({
-  isOpen,
-  module,
-  isDeleting = false,
-  onClose,
-  onConfirm,
-}: ModuleDeleteModalProps) => {
-  if (!isOpen || !module) return null;
+const ModuleDeleteModal: React.FC<ModuleDeleteModalProps> = ({ isOpen, moduleName, onClose, onConfirm }) => {
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
+  if (!isOpen) return null;
+
+  const handleConfirm = async () => {
+    setIsDeleting(true);
+    try {
+      await onConfirm();
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[1px]">
-      <div className="w-full max-w-md rounded-lg bg-white p-5 shadow-2xl">
-        <div className="flex gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-500">
-            <AlertTriangle size={22} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
+        <div className="flex gap-5">
+          <div className="shrink-0 w-12 h-12 bg-red-100 text-red-500 rounded-2xl flex items-center justify-center">
+            <AlertTriangle size={28} />
           </div>
-
-          <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-bold text-gray-900">Xóa module học phần</h3>
-            <p className="mt-2 text-sm leading-6 text-gray-600">
-              Bạn có chắc chắn muốn xóa module{' '}
-              <strong className="font-semibold text-gray-900">
-                "{module.code} {module.name}"
-              </strong>{' '}
-              không? Hành động này sẽ loại bỏ hoàn toàn dữ liệu và không thể hoàn tác.
+          <div>
+            <h3 className="text-2xl font-bold text-gray-900">Xác nhận xóa</h3>
+            <p className="mt-3 text-gray-600 leading-relaxed">
+              Bạn có chắc chắn muốn xóa module <strong>"{moduleName}"</strong> không?<br />
+              Hành động này <span className="font-semibold text-red-600">không thể hoàn tác</span>.
             </p>
           </div>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="flex justify-end gap-3 mt-10">
           <button
-            type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="rounded-md border border-orange-500 px-5 py-2.5 text-sm font-semibold text-orange-500 transition-colors hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="px-7 py-3 text-gray-700 font-medium border border-gray-300 rounded-2xl hover:bg-gray-50 transition-colors"
           >
-            Hủy bỏ
+            Hủy
           </button>
           <button
-            type="button"
-            onClick={onConfirm}
+            onClick={handleConfirm}
             disabled={isDeleting}
-            className="rounded-md bg-red-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="px-8 py-3 bg-red-500 hover:bg-red-600 disabled:bg-red-400 text-white font-medium rounded-2xl flex items-center gap-2 transition-all shadow-md shadow-red-200"
           >
-            {isDeleting ? 'Đang xóa...' : 'Xóa bản ghi'}
+            {isDeleting && <Loader2 className="animate-spin" size={18} />}
+            {isDeleting ? 'Đang xóa...' : 'Xóa module'}
           </button>
         </div>
       </div>

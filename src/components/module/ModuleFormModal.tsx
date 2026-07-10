@@ -1,170 +1,180 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import { RotateCcw, Save, X } from 'lucide-react';
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import type { ModuleRequest, ModuleResponse } from '../../services/moduleService';
+import React, { useEffect, useState } from 'react';
+import { X, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useModule } from '../../hooks/useModule';
+import type { ModuleRequest } from '../../services/moduleService';
 
 interface ModuleFormModalProps {
   isOpen: boolean;
-  initialData?: ModuleResponse | null;
-  isSubmitting?: boolean;
+  moduleId: string | null;
   onClose: () => void;
-  onSubmit: (payload: ModuleRequest) => Promise<void> | void;
+  onSuccess: () => void;
 }
 
-const moduleSchema: yup.ObjectSchema<ModuleRequest> = yup.object({
-  code: yup.string().trim().required('Vui lòng nhập mã module'),
-  name: yup.string().trim().required('Vui lòng nhập tên module'),
-  description: yup.string().trim().default('').defined(),
-});
 
-const defaultValues: ModuleRequest = {
-  code: '',
-  name: '',
-  description: '',
-};
-
-const ModuleFormModal = ({
-  isOpen,
-  initialData,
-  isSubmitting = false,
-  onClose,
-  onSubmit,
-}: ModuleFormModalProps) => {
-  const isEditMode = Boolean(initialData);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<ModuleRequest>({
-    resolver: yupResolver(moduleSchema),
-    defaultValues,
+const ModuleFormModal: React.FC<ModuleFormModalProps> = ({ isOpen, moduleId, onClose, onSuccess }) => {
+  const { moduleDetail, fetchModuleById, createModule, updateModule } = useModule();
+  const [formData, setFormData] = useState<ModuleRequest>({
+    code: '',
+    name: '',
+    description: '',
   });
+  const [originalData, setOriginalData] = useState<ModuleRequest>({
+    code: '',
+    name: '',
+    description: '',
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isEditMode = !!moduleId;
 
   useEffect(() => {
-    if (isOpen) {
-      reset(
-        initialData
-          ? {
-              code: initialData.code,
-              name: initialData.name,
-              description: initialData.description,
-            }
-          : defaultValues,
-      );
+    if (isOpen && moduleId) {
+      fetchModuleById(moduleId);
+    } else if (isOpen && !moduleId) {
+      setFormData({ code: '', name: '', description: '' });
     }
-  }, [initialData, isOpen, reset]);
+  }, [isOpen, moduleId, fetchModuleById]);
+
+  useEffect(() => {
+    if (moduleDetail && isEditMode) {
+      const data = {
+        code: moduleDetail.code,
+        name: moduleDetail.name,
+        description: moduleDetail.description || '',
+      };
+      setFormData(data);
+      setOriginalData(data);
+    }
+  }, [moduleDetail, isEditMode]);
+
 
   if (!isOpen) return null;
 
-  const handleReset = () => {
-    reset(
-      initialData
-        ? {
-            code: initialData.code,
-            name: initialData.name,
-            description: initialData.description,
-          }
-        : defaultValues,
-    );
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.code.trim() || !formData.name.trim()) {
+      toast.error('Mã module và Tên module là bắt buộc!');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      if (isEditMode && moduleId) {
+        const success = await updateModule(moduleId, formData);
+        if (success) {
+          toast.success('Cập nhật module thành công!');
+          onSuccess();
+          onClose();
+        }
+      } else {
+        const success = await createModule(formData);
+        if (success) {
+          toast.success('Tạo module mới thành công!');
+          onSuccess();
+          onClose();
+        }
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Có lỗi xảy ra khi lưu module');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const hasChanges = isEditMode && (
+    formData.code.trim() !== originalData.code.trim() ||
+    formData.name.trim() !== originalData.name.trim() ||
+    formData.description.trim() !== originalData.description.trim()
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-0 backdrop-blur-[1px] sm:p-4">
-      <div className="relative flex h-full w-full flex-col bg-white shadow-xl sm:h-auto sm:max-h-[92vh] sm:max-w-2xl sm:rounded-lg">
-        <button
-          type="button"
-          aria-label="Đóng modal"
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
-        >
-          <X size={18} />
-        </button>
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div className="bg-white rounded-xl shadow-lg w-full max-w-2xl relative">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10"
+          >
+            <X size={24} />
+          </button>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-          <div className="border-b border-gray-100 px-5 py-4 sm:px-6">
-            <h2 className="pr-8 text-lg font-semibold text-gray-800">
-              {isEditMode ? 'Cập nhật thông tin Module' : 'Thêm module'}
+          <div className="p-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-8">
+              {isEditMode ? 'Cập nhật Module' : 'Thêm Module Mới'}
             </h2>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Mã module <span className="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  name="code"
+                  value={formData.code}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 text-gray-800"
+                  placeholder="VD: MOD-001"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Tên module <span className="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 text-gray-800"
+                  placeholder="VD: Lập trình Web nâng cao"
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Mô tả</label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  rows={4}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 text-gray-800 resize-y"
+                  placeholder="Nhập mô tả chi tiết về module..."
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={isSubmitting}
+                  className="px-6 py-2.5 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || (isEditMode && !hasChanges)}
+                  className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-400 text-white rounded-xl font-medium flex items-center gap-2 transition-colors disabled:cursor-not-allowed"
+                >
+                  {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isSubmitting ? 'Đang lưu...' : isEditMode ? 'Cập nhật' : 'Tạo mới'}
+                </button>
+              </div>
+            </form>
           </div>
-
-          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-6 sm:px-6">
-            <div>
-              <label htmlFor="module-code" className="mb-2 block text-sm font-semibold text-gray-700">
-                Mã module <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="module-code"
-                type="text"
-                {...register('code')}
-                className={[
-                  'w-full rounded-md border px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:ring-1',
-                  errors.code
-                    ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
-                    : 'border-gray-300 focus:border-orange-500 focus:ring-orange-500',
-                ].join(' ')}
-                placeholder="VD: TNH-4"
-              />
-              {errors.code && <p className="mt-1.5 text-sm text-red-500">{errors.code.message}</p>}
-            </div>
-
-            <div>
-              <label htmlFor="module-name" className="mb-2 block text-sm font-semibold text-gray-700">
-                Tên module <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="module-name"
-                type="text"
-                {...register('name')}
-                className={[
-                  'w-full rounded-md border px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:ring-1',
-                  errors.name
-                    ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
-                    : 'border-gray-300 focus:border-orange-500 focus:ring-orange-500',
-                ].join(' ')}
-                placeholder="VD: Lập trình với C++"
-              />
-              {errors.name && <p className="mt-1.5 text-sm text-red-500">{errors.name.message}</p>}
-            </div>
-
-            <div>
-              <label htmlFor="module-description" className="mb-2 block text-sm font-semibold text-gray-700">
-                Mô tả
-              </label>
-              <textarea
-                id="module-description"
-                rows={5}
-                {...register('description')}
-                className="w-full resize-none rounded-md border border-gray-300 px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
-                placeholder="Nhập mô tả module..."
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-5 py-4 sm:px-6">
-            <button
-              type="button"
-              aria-label="Reset form"
-              onClick={handleReset}
-              disabled={isSubmitting}
-              className="flex h-10 w-12 items-center justify-center rounded-md border border-gray-300 bg-gray-50 text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <RotateCcw size={18} />
-            </button>
-            <button
-              type="submit"
-              aria-label="Lưu module"
-              disabled={isSubmitting}
-              className="flex h-10 w-12 items-center justify-center rounded-md bg-orange-500 text-white transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <Save size={18} />
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
-    </div>
+
+    </>
   );
 };
 

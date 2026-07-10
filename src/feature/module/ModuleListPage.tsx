@@ -1,148 +1,91 @@
+import React, { useEffect, useState } from 'react';
 import { Filter, Plus, Search, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
-import ModuleDeleteModal from '../../components/module/ModuleDeleteModal';
-import ModuleFormModal from '../../components/module/ModuleFormModal';
+import { toast } from 'sonner';
+import { Pagination } from '../../components/common/Pagination';
+import { useModule } from '../../hooks/useModule';
 import ModuleTable from '../../components/module/ModuleTable';
-import moduleService from '../../services/moduleService';
-import type { ModuleRequest, ModuleResponse } from '../../services/moduleService';
+import ModuleDetailModal from '../../components/module/ModuleDetailModal';
+import ModuleFormModal from '../../components/module/ModuleFormModal';
+import ModuleDeleteModal from '../../components/module/ModuleDeleteModal';
 
-const getApiErrorMessage = (error: unknown, fallback: string) => {
-  if (typeof error === 'object' && error !== null && 'response' in error) {
-    const response = (error as { response?: { data?: unknown; status?: number } }).response;
-    const data = response?.data;
 
-    if (typeof data === 'string') return data;
-    if (typeof data === 'object' && data !== null && 'message' in data) {
-      const message = (data as { message?: unknown }).message;
-      if (typeof message === 'string') return message;
-    }
-    if (response?.status) return `${fallback} (HTTP ${response.status})`;
-  }
+const ModuleListPage: React.FC = () => {
+  const { modules, totalPages, isLoading, error, fetchModules, removeModule } = useModule();
 
-  return fallback;
-};
+  const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [selectedModule, setSelectedModule] = useState<{ id: string; name: string; code: string } | null>(null);
 
-const ModuleListPage = () => {
-  const [modules, setModules] = useState<ModuleResponse[]>([]);
-  const [page, setPage] = useState(0);
-  const [size, setSize] = useState(5);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalElements, setTotalElements] = useState(0);
+  const [detailModalId, setDetailModalId] = useState<string | null>(null);
+  const [isFormModalOpen, setFormModalOpen] = useState(false);
+  const [formModalId, setFormModalId] = useState<string | null>(null);
+
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const [keyword, setKeyword] = useState('');
   const [searchInput, setSearchInput] = useState('');
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
-  const [formModule, setFormModule] = useState<ModuleResponse | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [deleteModule, setDeleteModule] = useState<ModuleResponse | null>(null);
-
-  const fetchModules = useCallback(async () => {
-    setIsLoading(true);
-    setError('');
-
-    try {
-      const response = await moduleService.getModules(page, size, keyword);
-      setModules(response.data);
-      setTotalPages(response.totalPages);
-      setTotalElements(response.totalElements);
-    } catch (fetchError) {
-      console.error('Lỗi tải danh sách module:', fetchError);
-      setError(getApiErrorMessage(fetchError, 'Không thể tải danh sách module. Vui lòng thử lại sau.'));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [keyword, page, size]);
 
   useEffect(() => {
-    fetchModules();
-  }, [fetchModules]);
+    fetchModules({
+      page: currentPage,
+      size: 10,
+      keyword: keyword || undefined,
+    });
+  }, [currentPage, keyword, fetchModules]);
 
-  useEffect(() => {
-    if (successMessage) {
-      const timer = window.setTimeout(() => setSuccessMessage(''), 2500);
-      return () => window.clearTimeout(timer);
-    }
-  }, [successMessage]);
 
-  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
     setKeyword(searchInput.trim());
-    setPage(0);
+    setCurrentPage(1);
   };
 
   const handleClearSearch = () => {
     setSearchInput('');
     setKeyword('');
-    setPage(0);
+    setCurrentPage(1);
   };
 
   const handleOpenCreate = () => {
-    setFormModule(null);
-    setIsFormOpen(true);
+    setFormModalId(null);
+    setFormModalOpen(true);
   };
 
-  const handleOpenEdit = (module: ModuleResponse) => {
-    setFormModule(module);
-    setIsFormOpen(true);
+  const handleEdit = (id: string) => {
+    setFormModalId(id);
+    setFormModalOpen(true);
   };
 
-  const handleSubmitForm = async (payload: ModuleRequest) => {
-    setIsSubmitting(true);
-    setError('');
+  const handleViewDetail = (id: string) => {
+    setDetailModalId(id);
+  };
 
-    try {
-      if (formModule) {
-        await moduleService.updateModule(formModule.id, payload);
-        setSuccessMessage('Cập nhật module thành công.');
-      } else {
-        await moduleService.createModule(payload);
-        setSuccessMessage('Thêm mới module thành công.');
-        setPage(0);
-      }
+  const handleDeleteClick = (id: string, name: string, code: string) => {
+    setSelectedModule({ id, name: `${code} - ${name}`, code });
+    setDeleteModalOpen(true);
+  };
 
-      setIsFormOpen(false);
-      setFormModule(null);
-      await fetchModules();
-    } catch (submitError) {
-      console.error('Lỗi lưu module:', submitError);
-      setError(getApiErrorMessage(submitError, 'Không thể lưu thông tin module. Vui lòng kiểm tra dữ liệu và thử lại.'));
-    } finally {
-      setIsSubmitting(false);
+  const confirmDelete = async () => {
+    if (!selectedModule) return;
+
+    const result = await removeModule(selectedModule.id);
+    if (result.success) {
+      toast.success('Xóa module thành công!');
+
+      // After delete, fetch 1 more time to update the list
+      await fetchModules({
+        page: currentPage,
+        size: 10,
+        keyword: keyword || undefined,
+      });
+    } else {
+      toast.error(result.message || 'Không thể xóa module');
     }
+    setDeleteModalOpen(false);
+    setSelectedModule(null);
   };
 
-  const handleConfirmDelete = async () => {
-    if (!deleteModule) return;
-
-    setIsDeleting(true);
-    setError('');
-
-    try {
-      await moduleService.deleteModule(deleteModule.id);
-      setSuccessMessage('Xóa module thành công.');
-      setDeleteModule(null);
-
-      if (modules.length === 1 && page > 0) {
-        setPage((currentPage) => currentPage - 1);
-      } else {
-        await fetchModules();
-      }
-    } catch (deleteError) {
-      console.error('Lỗi xóa module:', deleteError);
-      setError(getApiErrorMessage(deleteError, 'Không thể xóa module. Vui lòng thử lại sau.'));
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  const handleSizeChange = (nextSize: number) => {
-    setSize(nextSize);
-    setPage(0);
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
   };
 
   return (
@@ -179,83 +122,107 @@ const ModuleListPage = () => {
       {isFilterOpen && (
         <form
           onSubmit={handleSearch}
-          className="mb-5 flex flex-col gap-3 rounded-lg border border-orange-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+          className="mb-6 rounded-xl border border-orange-100 bg-white p-6 shadow-sm"
         >
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-            <input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              className="w-full rounded-md border border-gray-300 py-2.5 pl-10 pr-10 text-sm outline-none transition focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
-              placeholder="Tìm theo mã module, tên module..."
-            />
-            {searchInput && (
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+              <input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="w-full rounded-xl border border-gray-300 py-3 pl-11 pr-4 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+                placeholder="Tìm theo mã hoặc tên module..."
+              />
+            </div>
+            <div className="flex gap-3">
               <button
-                type="button"
-                onClick={handleClearSearch}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-                aria-label="Xóa tìm kiếm"
+                type="submit"
+                className="flex-1 sm:flex-none px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium flex items-center justify-center gap-2 transition-all active:scale-[0.985]"
               >
-                <X size={16} />
+                <Search size={18} /> Tìm kiếm
               </button>
-            )}
+              {keyword && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors"
+                >
+                  <X size={18} />
+                </button>
+              )}
+            </div>
           </div>
-
-          <button
-            type="submit"
-            className="rounded-md bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
-          >
-            Tìm kiếm
-          </button>
         </form>
       )}
 
       {error && (
-        <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700 text-sm">
           {error}
         </div>
       )}
 
-      {successMessage && (
-        <div className="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          {successMessage}
-        </div>
-      )}
-
-      <div className="rounded-lg bg-white p-2 shadow-sm sm:p-5">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {isLoading ? (
-          <div className="flex min-h-[260px] items-center justify-center text-sm text-gray-500">
-            Đang tải danh sách module...
+          <div className="p-8">
+            {/* Skeleton Header */}
+            <div className="hidden md:block mb-4">
+              <div className="h-10 bg-gray-100 rounded-xl animate-pulse mb-3"></div>
+            </div>
+
+            {/* Skeleton Rows */}
+            <div className="space-y-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl animate-pulse">
+                  <div className="w-10 h-5 bg-gray-200 rounded"></div>
+                  <div className="w-24 h-5 bg-gray-200 rounded"></div>
+                  <div className="flex-1 h-5 bg-gray-200 rounded"></div>
+                  <div className="w-48 h-5 bg-gray-200 rounded"></div>
+                  <div className="w-20 h-8 bg-gray-200 rounded-xl"></div>
+                </div>
+              ))}
+            </div>
+
+            {/* Loading text */}
+            <div className="flex justify-center mt-8 text-sm text-gray-500 items-center gap-2">
+              <div className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+              Đang tải danh sách module...
+            </div>
           </div>
         ) : (
-          <ModuleTable
-            modules={modules}
-            page={page}
-            size={size}
-            totalPages={totalPages}
-            totalElements={totalElements}
-            onPageChange={setPage}
-            onSizeChange={handleSizeChange}
-            onEdit={handleOpenEdit}
-            onDelete={setDeleteModule}
-          />
+          <>
+            <ModuleTable
+              data={modules}
+              onEdit={handleEdit}
+              onDelete={handleDeleteClick}
+              onRowClick={handleViewDetail}
+              currentPage={currentPage}
+              itemsPerPage={10}
+            />
+            {modules.length === 0 && (
+              <div className="p-12 text-center text-gray-500">Không tìm thấy module nào phù hợp.</div>
+            )}
+          </>
         )}
       </div>
 
-      <ModuleFormModal
-        isOpen={isFormOpen}
-        initialData={formModule}
-        isSubmitting={isSubmitting}
-        onClose={() => setIsFormOpen(false)}
-        onSubmit={handleSubmitForm}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
       />
 
-      <ModuleDeleteModal
-        isOpen={Boolean(deleteModule)}
-        module={deleteModule}
-        isDeleting={isDeleting}
-        onClose={() => setDeleteModule(null)}
-        onConfirm={handleConfirmDelete}
+      <ModuleDetailModal isOpen={detailModalId !== null} moduleId={detailModalId} onClose={() => setDetailModalId(null)} />
+      <ModuleFormModal 
+        isOpen={isFormModalOpen} 
+        moduleId={formModalId} 
+        onClose={() => setFormModalOpen(false)} 
+        onSuccess={() => fetchModules({ page: currentPage, size: 10, keyword })} 
+      />
+      <ModuleDeleteModal 
+        isOpen={isDeleteModalOpen} 
+        moduleName={selectedModule?.name || ''} 
+        onClose={() => { setDeleteModalOpen(false); setSelectedModule(null); }} 
+        onConfirm={confirmDelete} 
       />
     </div>
   );
