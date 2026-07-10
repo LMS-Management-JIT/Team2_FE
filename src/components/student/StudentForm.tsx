@@ -281,7 +281,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
 
         {studentClasses.map((item, index) => (
           <div key={index} className="rounded-lg border p-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className={`grid gap-4 ${student ? "grid-cols-2" : "grid-cols-1"}`}>
               <div>
                 <label className="mb-1 block font-medium">Lớp</label>
                 <select
@@ -303,20 +303,24 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               </div>
 
               <div>
-                <label className="mb-1 block font-medium">Trạng thái</label>
-                <select
-                  className={inputClass}
-                  value={item.status}
-                  onChange={(e) => {
-                    const temp = [...studentClasses];
-                    temp[index].status = e.target.value;
-                    setStudentClasses(temp);
-                  }}
-                >
-                  <option value="WAITING">WAITING</option>
-                  <option value="STUDYING">STUDYING</option>
-                  <option value="FINISHED">FINISHED</option>
-                </select>
+              {student && (
+                <div>
+                  <label className="mb-1 block font-medium">Trạng thái</label>
+                  <select
+                    className={inputClass}
+                    value={item.status}
+                    onChange={(e) => {
+                      const temp = [...studentClasses];
+                      temp[index].status = e.target.value;
+                      setStudentClasses(temp);
+                    }}
+                  >
+                    <option value="WAITING"></option>
+                    <option value="STUDYING">STUDYING</option>
+                    <option value="FINISHED">FINISHED</option>
+                  </select>
+                </div>
+              )}
               </div>
             </div>
 
