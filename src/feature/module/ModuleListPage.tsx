@@ -4,8 +4,8 @@ import type { FormEvent } from 'react';
 import ModuleDeleteModal from '../../components/module/ModuleDeleteModal';
 import ModuleFormModal from '../../components/module/ModuleFormModal';
 import ModuleTable from '../../components/module/ModuleTable';
-import moduleService from '../../services/ModuleService';
-import type { ModuleRequest, ModuleResponse } from '../../services/ModuleService';
+import moduleService from '../../services/moduleService';
+import type { ModuleRequest, ModuleResponse } from '../../services/moduleService';
 
 const getApiErrorMessage = (error: unknown, fallback: string) => {
   if (typeof error === 'object' && error !== null && 'response' in error) {

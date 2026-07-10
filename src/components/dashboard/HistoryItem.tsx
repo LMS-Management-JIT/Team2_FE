@@ -1,6 +1,6 @@
 import { BookOpen, ClipboardList, GraduationCap, School, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { HistoryResponse } from '../../services/DashboardService'
+import type { HistoryResponse } from '../../services/dashboardService'
 
 type HistoryItemProps = {
   item: HistoryResponse

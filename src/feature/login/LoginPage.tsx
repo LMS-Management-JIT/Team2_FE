@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Eye, EyeOff, ArrowRight, Mail, Lock } from 'lucide-react'
 import { ErrorMessage, Field, Form, Formik } from 'formik'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
 import { useAuth } from '../../services/authService'
+import { toast } from 'sonner'
 import heroImage from '../../assets/login_page_img.png'
-
 type LoginFormValues = {
   email: string
   password: string
@@ -20,8 +20,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const { login, isLoggingIn } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
-  const from = location.state?.from?.pathname || '/dashboard'
 
   const floatingOrbs = useMemo(
     () => [
@@ -64,23 +62,23 @@ export default function LoginPage() {
                 Nhập thông tin đăng nhập để truy cập vào bảng điều khiển học tập
               </p>
 
-               <Formik<LoginFormValues>
+              <Formik<LoginFormValues>
                 initialValues={{ email: '', password: '' }}
                 validationSchema={loginSchema}
                 onSubmit={async (values, { setSubmitting }) => {
                   try {
                     await login({ email: values.email, password: values.password })
-                    // After successful login, accessToken is saved to cookie + /auth/me is called
-                    navigate(from, { replace: true })
+                    toast.success('Đăng nhập thành công')
+                    navigate('/dashboard', { replace: true })
                   } catch (error: any) {
+                    const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.'
+                    toast.error(message)
                     console.error('Login failed:', error.response?.data || error)
                   } finally {
                     setSubmitting(false)
                   }
                 }}
               >
-
-
                 {({ isSubmitting, touched, errors }) => (
                   <Form className="mt-8 space-y-5">
                     <div className="group">

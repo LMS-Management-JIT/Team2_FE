@@ -1,5 +1,4 @@
-import axios from 'axios'
-import { getAuthConfig } from './authService'
+import { apiClient } from './apiClient'
 export type DashboardResponse = {
   totalModules: number
   totalClasses: number
@@ -31,15 +30,10 @@ export type HistoryResponse = {
   entityType: HistoryEntityType
 }
 
-const dashboardClient = axios.create({
-  baseURL: 'http://localhost:1010/api',
-  timeout: 8000,
-})
 
 export async function getDashboardData(): Promise<DashboardResponse> {
-  const response = await dashboardClient.get<DashboardResponse>(
+  const response = await apiClient.get<DashboardResponse>(
     '/dashboard',
-    getAuthConfig()
   )
 
   return response.data

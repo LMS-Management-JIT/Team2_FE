@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { DashboardPage } from './feature/dashboard/DashboardPage'
-import ClassListPage from './feature/classes/ClassListPage'
+import ClassListPage from './feature/class/ClassListPage.tsx'
 import { MainLayout } from './layouts/MainLayout'
 import './App.css'
 import LoginPage from './feature/login/LoginPage'
@@ -21,8 +21,9 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<MainLayout />}>
-            <Route index element={<LoginPage />} />
+            <Route index element={<DashboardPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="login" element={<LoginPage />} />
             <Route path="classes" element={<ClassListPage />} />
           </Route>
         </Routes>

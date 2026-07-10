@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { apiClient } from "./apiClient";
 
 export interface Instructor {
   id: string;
@@ -22,12 +22,7 @@ export interface ClassItem {
   instructors?: Instructor[];
 }
 
-const API_CONFIG = {
-  baseURL: 'http://localhost:1010/api',
-  timeout: 8000,
-};
 
-const apiClient = axios.create(API_CONFIG);
 
 apiClient.interceptors.request.use((config) => {
   const match = document.cookie.match(/(?:^|;\s*)accessToken=([^;]*)/);
