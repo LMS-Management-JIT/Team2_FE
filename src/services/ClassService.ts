@@ -87,7 +87,7 @@ export const classService = {
   },
 
   getAllCourses: async (): Promise<{id: string, name: string}[]> => {
-    const { data } = await apiClient.get<any[]>('/classes/all-courses');
+    const { data } = await apiClient.get<any[]>('/courses');
     return Array.isArray(data) ? data.map(c => ({ id: c.id, name: c.courseName })) : [];
   },
 
