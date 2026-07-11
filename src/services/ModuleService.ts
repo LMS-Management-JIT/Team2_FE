@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { apiClient } from './apiClient';
 
 export interface ModuleResponse {
   id: string;
@@ -60,18 +60,6 @@ interface BackendModuleRequest extends ModuleRequest {
   moduleDescription: string;
 }
 
-const apiClient = axios.create({
-  baseURL: 'http://localhost:1010/api/modules',
-  timeout: 8000,
-});
-
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
 
 const toBackendPayload = (payload: ModuleRequest): BackendModuleRequest => ({
   code: payload.code.trim(),
@@ -117,28 +105,45 @@ const normalizePage = (
 };
 
 export const moduleService = {
-  getModules: async (page = 0, size = 5, keyword = ''): Promise<ModulePageResponse> => {
-    const { data } = await apiClient.get<BackendPage<BackendModule> | BackendModule[]>('', {
-      params: { page, size, keyword: keyword.trim() },
+  getModules: async (
+    page = 0,
+    size = 10,
+    keyword = '',
+    name?: string,
+    status?: string
+  ): Promise<ModulePageResponse> => {
+    const params: Record<string, any> = { page, size };
+    if (keyword) params.keyword = keyword.trim();
+    if (name) params.name = name;
+    if (status) params.status = status;
+
+    const { data } = await apiClient.get<BackendPage<BackendModule> | BackendModule[]>('/modules', {
+      params,
     });
 
     return normalizePage(data, page, size);
   },
 
-  createModule: async (payload: ModuleRequest): Promise<ModuleResponse> => {
+  createModule: async (payload: ModuleRequest): Promise<string> => {
     const backendPayload = toBackendPayload(payload);
-    const { data } = await apiClient.post<BackendModule>('', backendPayload);
-    return normalizeModule({ ...backendPayload, ...data });
+    const { data } = await apiClient.post<string>('modules', backendPayload);
+    return data;
   },
 
-  updateModule: async (id: string, payload: ModuleRequest): Promise<ModuleResponse> => {
+  updateModule: async (id: string, payload: ModuleRequest): Promise<string> => {
     const backendPayload = toBackendPayload(payload);
-    const { data } = await apiClient.put<BackendModule>(`/${id}`, backendPayload);
-    return normalizeModule({ id, ...backendPayload, ...data });
+    const { data } = await apiClient.put<string>(`/modules/${id}`, backendPayload);
+    return data;
   },
 
-  deleteModule: async (id: string): Promise<void> => {
-    await apiClient.delete(`/${id}`);
+  deleteModule: async (id: string, deletedBy: string = 'admin'): Promise<string> => {
+    const { data } = await apiClient.delete<string>(`/modules/${id}`, { params: { deletedBy } });
+    return data;
+  },
+
+  getModuleById: async (id: string): Promise<ModuleResponse> => {
+    const { data } = await apiClient.get<BackendModule>(`/modules/${id}`);
+    return normalizeModule(data);
   },
 };
 
