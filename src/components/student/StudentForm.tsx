@@ -1,10 +1,12 @@
-import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useState, useMemo, useRef } from "react";
+import * as yup from "yup";
+import { yupResolver } from "@hookform/resolvers/yup";
 import type { StudentRequest, StudentResponse, StudentClassRequest } from "../../services/studentService";
 import { useCreateStudent } from "../../hooks/student/useCreateStudent";
 import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
 import { useClass } from "../../hooks/useClass";
-import { Loader2 } from "lucide-react";
+import { Loader2, ChevronDown, Check } from "lucide-react";
 
 type StudentFormProps = {
   student?: StudentResponse | null;
@@ -12,28 +14,87 @@ type StudentFormProps = {
   onSuccess: () => void;
 };
 
+const studentSchema = yup.object().shape({
+  fullName: yup
+    .string()
+    .trim()
+    .required("Họ và tên là bắt buộc")
+    .min(2, "Họ và tên phải có ít nhất 2 ký tự"),
+  email: yup
+    .string()
+    .trim()
+    .required("Email là bắt buộc")
+    .email("Email không hợp lệ"),
+  phoneNumber: yup
+    .string()
+    .trim()
+    .required("Số điện thoại là bắt buộc")
+    .matches(/^0[0-9]{9,10}$/, "Số điện thoại phải bắt đầu bằng 0 và có 10 hoặc 11 số"),
+  identityNumber: yup
+    .string()
+    .trim()
+    .required("CCCD/CMND là bắt buộc")
+    .matches(/^[0-9]{12}$/, "CCCD/CMND phải đúng 12 số"),
+  gender: yup
+    .string()
+    .required("Giới tính là bắt buộc")
+    .oneOf(["Nam", "Nữ", "Khác"], "Vui lòng chọn giới tính hợp lệ"),
+  dayOfBirth: yup.string().nullable().optional(),
+  address: yup.string().nullable().optional(),
+  issuePlace: yup.string().nullable().optional(),
+  educationLevel: yup.string().nullable().optional(),
+  admissionResult: yup.string().nullable().optional(),
+  interviewContent: yup.string().nullable().optional(),
+  description: yup.string().nullable().optional(),
+  status: yup.string().optional().default("ACTIVE"),
+  classes: yup.array().optional(),
+});
+
 export default function StudentForm({ onSuccess, student, isLoading = false }: StudentFormProps) {
   const {
     register,
     handleSubmit,
     reset,
-    setValue,
-  } = useForm<StudentRequest>();
+    watch,
+    formState: { errors, isDirty },
+  } = useForm<StudentRequest>({
+    resolver: yupResolver(studentSchema as any),
+    mode: "onBlur",
+    defaultValues: {
+      status: "ACTIVE",
+      gender: "",
+      fullName: "",
+      email: "",
+      phoneNumber: "",
+      identityNumber: "",
+      educationLevel: "",
+      admissionResult: "",
+    },
+  });
+
+  const watchedValues = watch();
+
+  // Custom dropdown state
+  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
+  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const createStudentMutation = useCreateStudent();
   const updateStudentMutation = useUpdateStudent();
   const { classes, fetchClasses } = useClass();
 
+  const [originalData, setOriginalData] = useState<StudentRequest | null>(null);
+  const [originalStudentClasses, setOriginalStudentClasses] = useState<StudentClassRequest[]>([]);
+
   const [studentClasses, setStudentClasses] = useState<StudentClassRequest[]>([]);
 
   useEffect(() => {
-    fetchClasses();
+    fetchClasses({ size: 100 }); // Lấy nhiều lớp hơn cho dropdown trong form
   }, [fetchClasses]);
 
   useEffect(() => {
     if (student) {
       // === EDIT MODE ===
-      reset({
+      const editData: StudentRequest = {
         fullName: student.fullName,
         phoneNumber: student.phoneNumber,
         email: student.email,
@@ -41,14 +102,24 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
         gender: student.gender,
         identityNumber: student.identityNumber,
         issueDate: student.issueDate ? student.issueDate.split("T")[0] : "",
-        issuePlace: student.issuePlace,
-        address: student.address,
-        educationLevel: student.educationLevel,
-        admissionResult: student.admissionResult,
+        issuePlace: student.issuePlace || "",
+        address: student.address || "",
+        educationLevel: student.educationLevel || "",
+        admissionResult: student.admissionResult || "",
         interviewContent: student.interviewContent || "",
         description: student.description || "",
         status: student.status || "ACTIVE",
-      });
+        classes: [],
+      };
+
+      reset(editData);
+      setOriginalData(editData);
+      setOriginalStudentClasses(
+        student.classes?.map((c: any) => ({
+          classId: c.classId || "",
+          status: c.status || "STUDYING",
+        })) || []
+      );
 
       setStudentClasses(
         student.classes?.map((c: any) => ({
@@ -56,12 +127,25 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
           status: c.status || "STUDYING",
         })) || []
       );
-    } else {
+      } else {
       // === CREATE MODE ===
-      reset();
-      setStudentClasses([{ classId: "", status: "STUDYING" }]);
+      const createData: StudentRequest = {
+        fullName: "",
+        email: "",
+        phoneNumber: "",
+        identityNumber: "",
+        gender: "",
+        status: "ACTIVE",
+        classes: [],
+      };
+      reset(createData);
+      setOriginalData(null);
+      setOriginalStudentClasses([]);
+      setStudentClasses([]); // Không tự động thêm dòng lớp khi tạo mới
     }
   }, [student, reset]);
+
+
 
   const onSubmit = (data: StudentRequest) => {
     const request: StudentRequest = {
@@ -74,14 +158,30 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
     if (student) {
       updateStudentMutation.mutate(
         { id: student.id, student: request },
-        { onSuccess: () => { reset(); setStudentClasses([]); onSuccess(); } }
+        { 
+          onSuccess: () => { 
+            reset(); 
+            setStudentClasses([]); 
+            setOriginalStudentClasses([]); 
+            onSuccess(); 
+          },
+          onError: (error: any) => {
+            const message = error?.response?.data?.message || "Cập nhật thất bại";
+            // Toast đã được xử lý trong hook, chỉ để đảm bảo
+          }
+        }
       );
     } else {
       createStudentMutation.mutate(request, {
         onSuccess: () => {
           reset();
           setStudentClasses([]);
+          setOriginalStudentClasses([]);
           onSuccess();
+        },
+        onError: (error: any) => {
+          const message = error?.response?.data?.message || "Thêm học viên thất bại";
+          // Toast đã được xử lý trong hook
         },
       });
     }
@@ -107,22 +207,95 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
     setStudentClasses(newClasses);
   };
 
+  const toggleDropdown = (index: number) => {
+    setOpenDropdownIndex(openDropdownIndex === index ? null : index);
+  };
+
+  const selectClass = (index: number, classId: string) => {
+    updateClassId(index, classId);
+    setOpenDropdownIndex(null);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (openDropdownIndex !== null) {
+        const dropdown = dropdownRefs.current[openDropdownIndex];
+        if (dropdown && !dropdown.contains(event.target as Node)) {
+          setOpenDropdownIndex(null);
+        }
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openDropdownIndex]);
+
   const isEditMode = !!student;
+
+  const hasChanges = useMemo(() => {
+    if (!isEditMode || !originalData) return true;
+
+    const currentValues = {
+      fullName: watchedValues.fullName?.trim() || "",
+      email: watchedValues.email?.trim() || "",
+      phoneNumber: watchedValues.phoneNumber?.trim() || "",
+      identityNumber: watchedValues.identityNumber?.trim() || "",
+      gender: watchedValues.gender || "",
+      educationLevel: watchedValues.educationLevel || "",
+      admissionResult: watchedValues.admissionResult || "",
+      dayOfBirth: watchedValues.dayOfBirth || "",
+      issueDate: watchedValues.issueDate || "",
+      address: watchedValues.address?.trim() || "",
+      issuePlace: watchedValues.issuePlace?.trim() || "",
+      interviewContent: watchedValues.interviewContent?.trim() || "",
+      description: watchedValues.description?.trim() || "",
+      status: watchedValues.status || "ACTIVE",
+    };
+
+    const originalValues = {
+      fullName: originalData.fullName?.trim() || "",
+      email: originalData.email?.trim() || "",
+      phoneNumber: originalData.phoneNumber?.trim() || "",
+      identityNumber: originalData.identityNumber?.trim() || "",
+      gender: originalData.gender || "",
+      educationLevel: originalData.educationLevel || "",
+      admissionResult: originalData.admissionResult || "",
+      dayOfBirth: originalData.dayOfBirth || "",
+      issueDate: originalData.issueDate || "",
+      address: originalData.address?.trim() || "",
+      issuePlace: originalData.issuePlace?.trim() || "",
+      interviewContent: originalData.interviewContent?.trim() || "",
+      description: originalData.description?.trim() || "",
+      status: originalData.status || "ACTIVE",
+    };
+
+    const formChanged = JSON.stringify(currentValues) !== JSON.stringify(originalValues);
+    const classesChanged = JSON.stringify(studentClasses) !== JSON.stringify(originalStudentClasses);
+
+    return formChanged || classesChanged;
+  }, [watchedValues, originalData, studentClasses, originalStudentClasses, isEditMode]);
 
   return (
     <div className="w-full">
 
       <div className="bg-white border border-orange-400 rounded-xl p-8 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {/* Họ và tên + Trạng thái (chỉ hiện khi Edit) */}
+           {/* Họ và tên + Trạng thái (chỉ hiện khi Edit) */}
           <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">Họ và tên</label>
-            <input
-              {...register("fullName")}
-              className="col-span-5 border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="Nhập họ và tên"
-              required
-            />
+            <label className="col-span-3 font-medium text-gray-700">Họ và tên <span className="text-red-500">*</span></label>
+            <div className="col-span-5">
+              <input
+                {...register("fullName")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.fullName ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="Nhập họ và tên"
+              />
+              {errors.fullName && (
+                <p className="mt-1 text-sm text-red-500">{errors.fullName.message}</p>
+              )}
+            </div>
             {isEditMode && (
               <div className="col-span-4">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái học viên</label>
@@ -134,36 +307,90 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
             )}
           </div>
 
-          {/* SĐT + Email */}
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3  font-medium text-gray-700">Email</label>
-            <input {...register("email")} className="col-span-4 border border-gray-300 rounded-md p-3" required />
-            <label className="col-span-2 text-right font-medium text-gray-700">Số điện thoại</label>
-            <input {...register("phoneNumber")} className="col-span-3 border border-gray-300 rounded-md p-3" required />
 
+          {/* Email + SĐT */}
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">Email <span className="text-red-500">*</span></label>
+            <div className="col-span-4">
+              <input
+                {...register("email")}
+                type="email"
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.email ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="example@email.com"
+              />
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+              )}
+            </div>
+
+            <label className="col-span-2 text-right font-medium text-gray-700">Số điện thoại <span className="text-red-500">*</span></label>
+            <div className="col-span-3">
+              <input
+                {...register("phoneNumber")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.phoneNumber ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="0912345678"
+              />
+              {errors.phoneNumber && (
+                <p className="mt-1 text-sm text-red-500">{errors.phoneNumber.message}</p>
+              )}
+            </div>
           </div>
 
           {/* Ngày sinh + Giới tính */}
           <div className="grid grid-cols-12 gap-6 items-center">
             <label className="col-span-3 font-medium text-gray-700">Ngày sinh</label>
-            <input type="date" {...register("dayOfBirth")} className="col-span-4 border border-gray-300 rounded-md p-3" />
+            <input
+              type="date"
+              {...register("dayOfBirth")}
+              className="col-span-4 border border-gray-300 rounded-md p-3"
+            />
 
-            <label className="col-span-2 text-right font-medium text-gray-700">Giới tính</label>
-            <select {...register("gender")} className="col-span-3 border border-gray-300 rounded-md p-3">
-              <option value="">Chọn giới tính</option>
-              <option value="Nam">Nam</option>
-              <option value="Nữ">Nữ</option>
-              <option value="Khác">Khác</option>
-            </select>
+            <label className="col-span-2 text-right font-medium text-gray-700">Giới tính <span className="text-red-500">*</span></label>
+            <div className="col-span-3">
+              <select
+                {...register("gender")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.gender ? "border-red-500" : "border-gray-300"
+                }`}
+              >
+                <option value="">Chọn giới tính</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+              {errors.gender && (
+                <p className="mt-1 text-sm text-red-500">{errors.gender.message}</p>
+              )}
+            </div>
           </div>
 
           {/* CCCD + Ngày cấp */}
           <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">CCCD/CMND</label>
-            <input {...register("identityNumber")} className="col-span-4 border border-gray-300 rounded-md p-3" />
+            <label className="col-span-3 font-medium text-gray-700">CCCD/CMND <span className="text-red-500">*</span></label>
+            <div className="col-span-4">
+              <input
+                {...register("identityNumber")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.identityNumber ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="012345678901"
+                maxLength={12}
+              />
+              {errors.identityNumber && (
+                <p className="mt-1 text-sm text-red-500">{errors.identityNumber.message}</p>
+              )}
+            </div>
 
             <label className="col-span-2 text-right font-medium text-gray-700">Ngày cấp</label>
-            <input type="date" {...register("issueDate")} className="col-span-3 border border-gray-300 rounded-md p-3" />
+            <input
+              type="date"
+              {...register("issueDate")}
+              className="col-span-3 border border-gray-300 rounded-md p-3"
+            />
           </div>
 
           {/* Nơi cấp + Địa chỉ */}
@@ -180,10 +407,29 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
           {/* Trình độ + Kết quả */}
           <div className="grid grid-cols-12 gap-6 items-center">
             <label className="col-span-3 font-medium text-gray-700">Trình độ học vấn</label>
-            <input {...register("educationLevel")} className="col-span-4 border border-gray-300 rounded-md p-3" />
+            <div className="col-span-4">
+              <select
+                {...register("educationLevel")}
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <option value="">-- Chọn trình độ --</option>
+                <option value="THPT">THPT</option>
+                <option value="Đại học / Cao đẳng">Đại học / Cao đẳng</option>
+                <option value="Đã tốt nghiệp">Đã tốt nghiệp</option>
+              </select>
+            </div>
 
-            <label className="col-span-2 text-right font-medium text-gray-700">Kết quả</label>
-            <input {...register("admissionResult")} className="col-span-3 border border-gray-300 rounded-md p-3" />
+            <label className="col-span-2 text-right font-medium text-gray-700">Kết quả phỏng vấn</label>
+            <div className="col-span-3">
+              <select
+                {...register("admissionResult")}
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <option value="">-- Chọn kết quả --</option>
+                <option value="Đậu">Đậu</option>
+                <option value="Trượt">Trượt</option>
+              </select>
+            </div>
           </div>
 
           {/* Phỏng vấn + Mô tả */}
@@ -221,23 +467,45 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
             {studentClasses.map((item, index) => (
               <div key={index} className="border border-orange-200 rounded-xl p-5 mb-4 bg-orange-50">
                 <div className="grid grid-cols-12 gap-6 items-center">
-                  <div className="col-span-7">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
-                    <select
-                      value={item.classId}
-                      onChange={(e) => updateClassId(index, e.target.value)}
-                      className="w-full border border-gray-300 rounded-md p-3"
-                      disabled={isEditMode && !!student?.classes?.[index]} // Không cho đổi lớp đã có khi edit
-                      required
-                    >
-                      <option value="">-- Chọn lớp --</option>
-                      {classes.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                   <div className="col-span-7">
+                     <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
+                     <div className="relative" ref={(el) => { dropdownRefs.current[index] = el; }}>
+                       <button
+                         type="button"
+                         onClick={() => toggleDropdown(index)}
+                         disabled={isEditMode && !!student?.classes?.[index]}
+                         className="w-full border border-gray-300 rounded-md p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                       >
+                         <span className={item.classId ? "text-gray-900" : "text-gray-400"}>
+                           {item.classId 
+                             ? classes.find(c => c.id === item.classId)?.name || "-- Chọn lớp --"
+                             : "-- Chọn lớp --"}
+                         </span>
+                         <ChevronDown className={`w-4 h-4 transition-transform ${openDropdownIndex === index ? 'rotate-180' : ''}`} />
+                       </button>
+
+                       {openDropdownIndex === index && (
+                         <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-[280px] overflow-auto py-1">
+                           {classes.map((c) => (
+                             <div
+                               key={c.id}
+                               onClick={() => selectClass(index, c.id)}
+                               className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${
+                                 item.classId === c.id ? 'bg-orange-50 text-orange-600' : 'text-gray-700'
+                               }`}
+                             >
+                               {item.classId === c.id && <Check className="w-4 h-4" />}
+                               <span>{c.name}</span>
+                             </div>
+                           ))}
+                           {classes.length === 0 && (
+                             <div className="px-4 py-3 text-gray-500 text-sm">Không có lớp học nào</div>
+                           )}
+                         </div>
+                       )}
+                     </div>
+                   </div>
+
 
                   {/* Chỉ hiển thị chọn status khi Edit và là lớp đã tồn tại */}
                   {isEditMode && student?.classes?.[index] && (
@@ -275,7 +543,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               type="button"
               onClick={() => {
                 reset();
-                setStudentClasses([]);
+                setStudentClasses(originalStudentClasses || []);
                 onSuccess();
               }}
               className="bg-gray-500 hover:bg-gray-600 text-white font-medium py-3 px-8 rounded-md shadow-sm transition-colors"
@@ -284,7 +552,12 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
             </button>
             <button
               type="submit"
-              disabled={createStudentMutation.isPending || updateStudentMutation.isPending || isLoading}
+              disabled={
+                createStudentMutation.isPending || 
+                updateStudentMutation.isPending || 
+                isLoading ||
+                (isEditMode && !hasChanges)
+              }
               className="bg-orange-500 hover:bg-orange-600 disabled:bg-orange-400 text-white font-medium py-3 px-10 rounded-md shadow-sm transition-colors flex items-center gap-2"
             >
               {(createStudentMutation.isPending || updateStudentMutation.isPending) && (

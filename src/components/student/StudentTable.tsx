@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pencil, Trash2, Eye } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import type { StudentResponse } from "../../services/studentService";
 
 interface StudentTableProps {
@@ -50,56 +50,47 @@ const StudentTable: React.FC<StudentTableProps> = ({
           {students.map((student, index) => {
             const stt = (currentPage - 1) * itemsPerPage + index + 1;
 
-            return (
-              <tr
-                key={student.id}
-                onClick={() => onView(student)}
-                className="border-b border-gray-100 hover:bg-orange-50 cursor-pointer transition-colors"
-              >
-                <td className="px-4 py-4 text-center text-gray-500 font-medium">{stt}</td>
-                <td className="px-4 py-4 font-medium text-center text-gray-900">{student.fullName}</td>
-                <td className="px-4 py-4 text-center text-gray-700">{student.phoneNumber}</td>
-                <td className="px-4 py-4 text-center text-gray-700">{student.email}</td>
-                <td className="px-4 py-4 text-center text-gray-700 whitespace-pre-line">
-                  {student.classes?.map(c => c.className).join(", ") || 'Chưa có lớp'}
-                </td>
-                <td className="px-4 py-4 text-center">{getStatusBadge(student.status)}</td>
-                <td className="px-4 py-4 text-center">
-                  <div className="flex justify-center items-center gap-2">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onView(student);
-                      }}
-                      className="text-blue-500 hover:text-blue-700 bg-blue-100 hover:bg-blue-200 p-1.5 rounded transition-colors"
-                      title="Xem chi tiết"
-                    >
-                      <Eye size={16} />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEdit(student);
-                      }}
-                      className="text-orange-500 hover:text-orange-700 bg-orange-100 hover:bg-orange-200 p-1.5 rounded transition-colors"
-                      title="Chỉnh sửa"
-                    >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete(student);
-                      }}
-                      className="text-red-500 hover:text-red-700 bg-red-100 hover:bg-red-200 p-1.5 rounded transition-colors"
-                      title="Xóa"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            );
+             return (
+               <tr
+                 key={student.id}
+                 onClick={() => onView(student)}
+                 className="border-b border-gray-100 hover:bg-orange-50 cursor-pointer transition-colors"
+               >
+                 <td className="px-4 py-4 text-center text-gray-500 font-medium">{stt}</td>
+                 <td className="px-4 py-4 font-medium text-center text-gray-900">{student.fullName}</td>
+                 <td className="px-4 py-4 text-center text-gray-700">{student.phoneNumber}</td>
+                 <td className="px-4 py-4 text-center text-gray-700">{student.email}</td>
+                 <td className="px-4 py-4 text-center text-gray-700 whitespace-pre-line">
+                   {student.classes?.map(c => c.className).join(", ") || 'Chưa có lớp'}
+                 </td>
+                 <td className="px-4 py-4 text-center">{getStatusBadge(student.status)}</td>
+                 <td className="px-4 py-4 text-center">
+                   <div className="flex justify-center items-center gap-2">
+                     <button
+                       onClick={(e) => {
+                         e.stopPropagation();
+                         onEdit(student);
+                       }}
+                       className="text-orange-500 hover:text-orange-700 bg-orange-100 hover:bg-orange-200 p-1.5 rounded transition-colors"
+                       title="Chỉnh sửa"
+                     >
+                       <Pencil size={16} />
+                     </button>
+                     <button
+                       onClick={(e) => {
+                         e.stopPropagation();
+                         onDelete(student);
+                       }}
+                       className="text-red-500 hover:text-red-700 bg-red-100 hover:bg-red-200 p-1.5 rounded transition-colors"
+                       title="Xóa"
+                     >
+                       <Trash2 size={16} />
+                     </button>
+                   </div>
+                 </td>
+               </tr>
+             );
+
           })}
 
           {students.length === 0 && (

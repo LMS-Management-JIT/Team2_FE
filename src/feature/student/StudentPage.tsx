@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Filter, Plus, X, Search } from 'lucide-react';
+import React, { useEffect, useState, useRef } from 'react';
+import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -9,25 +9,23 @@ import StudentDeleteModal from '../../components/student/StudentDeleteModal';
 import StudentDetail from '../../components/student/StudentDetail';
 import StudentModal from '../../components/student/StudentModal';
 import StudentForm from '../../components/student/StudentForm';
-import NotificationModal from '../../components/class/NotificationModal'; // tạm dùng chung
+import NotificationModal from '../../components/class/NotificationModal';
 
 import type { StudentResponse } from '../../services/studentService';
 import { useStudent } from '../../hooks/student/useStudent';
 import { useStudentDetail } from '../../hooks/student/useStudentDetail';
 import { useDeleteStudent } from '../../hooks/student/useDeleteStudent';
+import { useClass } from '../../hooks/useClass';
 
 const ITEMS_PER_PAGE = 20;
 
 interface FilterState {
-  fullName: string;
-  email: string;
-  phoneNumber: string;
+  keyword: string;        // Tìm theo tên, email, sdt
+  classId: string;        // Tìm theo lớp học
   status: string;
 }
 
 export function StudentPage() {
-  const { data, isLoading, error, refetch } = useStudent(1, ITEMS_PER_PAGE);
-  
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<{ id: string; fullName: string } | null>(null);
   
@@ -44,14 +42,31 @@ export function StudentPage() {
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [openClassDropdown, setOpenClassDropdown] = useState(false);
+
+  const classDropdownRef = useRef<HTMLDivElement>(null);
+
+  const { classes, fetchClasses } = useClass();
 
   const [tempFilters, setTempFilters] = useState<FilterState>({
-    fullName: '', email: '', phoneNumber: '', status: ''
+    keyword: '',
+    classId: '',
+    status: ''
   });
 
   const [activeFilters, setActiveFilters] = useState<FilterState>({
-    fullName: '', email: '', phoneNumber: '', status: ''
+    keyword: '',
+    classId: '',
+    status: ''
   });
+
+  const { data, isLoading, error, refetch } = useStudent(
+    currentPage,
+    ITEMS_PER_PAGE,
+    activeFilters.keyword,
+    activeFilters.classId,
+    activeFilters.status
+  );
 
   const { data: studentDetail, isLoading: isLoadingDetail } = useStudentDetail(detailStudentId || undefined);
   const { data: editingStudentDetail, isLoading: isLoadingEdit } = useStudentDetail(editingStudentId || undefined);
@@ -65,31 +80,49 @@ export function StudentPage() {
     }
   }, [editingStudentDetail]);
 
-  // Fetch data khi thay đổi page hoặc filter
+  // Load full list of classes for filter dropdown (same as StudentForm)
   useEffect(() => {
-    refetch(); // Hiện tại hook chưa hỗ trợ filter, sẽ cập nhật sau nếu cần
-  }, [currentPage, activeFilters, refetch]);
+    fetchClasses({ size: 100 });
+  }, [fetchClasses]);
+
+  // React Query automatically refetches when queryKey changes (page, filters)
+
+  // Close class dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (classDropdownRef.current && !classDropdownRef.current.contains(event.target as Node)) {
+        setOpenClassDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setTempFilters(prev => ({ ...prev, [name]: value }));
   };
 
+  // Search runs only when user clicks the "Lọc" button (no auto search on typing)
+
   const applyFilters = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setCurrentPage(1);
-    setActiveFilters(tempFilters);
+    setActiveFilters({ 
+      ...tempFilters,
+      keyword: tempFilters.keyword.trim()
+    });
   };
 
   const clearFilters = () => {
-    const resetValues = { fullName: '', email: '', phoneNumber: '', status: '' };
+    const resetValues = { keyword: '', classId: '', status: '' };
     setTempFilters(resetValues);
     setActiveFilters(resetValues);
     setCurrentPage(1);
   };
 
-  const isFiltering = activeFilters.fullName || activeFilters.email || 
-                     activeFilters.phoneNumber || activeFilters.status;
+  const isFiltering = activeFilters.keyword || activeFilters.classId || activeFilters.status;
 
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= (data?.totalPages || 1)) {
@@ -164,78 +197,115 @@ export function StudentPage() {
         </div>
       </div>
 
-      {/* Bộ lọc */}
+       {/* Bộ lọc */}
       {isFilterOpen && (
         <form 
           onSubmit={applyFilters} 
-          className="bg-white p-5 rounded-xl shadow-sm border border-orange-200 mb-6 flex flex-wrap gap-4 items-end"
+          className="bg-white p-6 rounded-xl shadow-sm border border-orange-200 mb-6"
         >
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Họ và tên</label>
-            <input 
-              type="text" 
-              name="fullName" 
-              value={tempFilters.fullName} 
-              onChange={handleFilterChange} 
-              placeholder="Nhập họ tên..." 
-              className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" 
-            />
-          </div>
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input 
-              type="text" 
-              name="email" 
-              value={tempFilters.email} 
-              onChange={handleFilterChange} 
-              placeholder="Nhập email..." 
-              className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" 
-            />
-          </div>
-          <div className="flex-1 min-w-[160px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Số điện thoại</label>
-            <input 
-              type="text" 
-              name="phoneNumber" 
-              value={tempFilters.phoneNumber} 
-              onChange={handleFilterChange} 
-              placeholder="Nhập SĐT..." 
-              className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" 
-            />
-          </div>
-          <div className="flex-1 min-w-[140px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
-            <select 
-              name="status" 
-              value={tempFilters.status} 
-              onChange={handleFilterChange} 
-              className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white"
-            >
-              <option value="">Tất cả</option>
-              <option value="ACTIVE">Hoạt động</option>
-              <option value="INACTIVE">Không hoạt động</option>
-            </select>
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            {/* Tìm kiếm chung */}
+            <div className="md:col-span-5">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Tìm kiếm</label>
+              <div className="relative">
+                <input 
+                  type="text" 
+                  name="keyword" 
+                  value={tempFilters.keyword} 
+                  onChange={handleFilterChange} 
+                  placeholder="Tìm theo tên, email hoặc số điện thoại..." 
+                  className="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                />
+                <Search className="absolute left-3.5 top-3.5 text-gray-400 w-5 h-5" />
+              </div>
+            </div>
 
-          <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
-            <button 
-              type="submit" 
-              className="px-5 py-2 text-white bg-orange-500 hover:bg-orange-600 rounded-md font-medium transition-colors flex items-center gap-2 h-[42px]"
-            >
-              <Search size={16} /> Lọc
-            </button>
-            {isFiltering && (
-              <button 
-                type="button" 
-                onClick={clearFilters} 
-                className="px-5 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-md font-medium transition-colors flex items-center gap-2 h-[42px]"
+            {/* Lớp học - Custom Dropdown giống StudentForm */}
+            <div className="md:col-span-3">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
+              <div className="relative" ref={classDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setOpenClassDropdown(!openClassDropdown)}
+                  className="w-full border border-gray-300 rounded-xl p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                >
+                  <span className={tempFilters.classId ? "text-gray-900" : "text-gray-400"}>
+                    {tempFilters.classId 
+                      ? classes.find(c => c.id === tempFilters.classId)?.name || "Tất cả lớp"
+                      : "Tất cả lớp"}
+                  </span>
+                  <ChevronDown className={`w-4 h-4 transition-transform ${openClassDropdown ? 'rotate-180' : ''}`} />
+                </button>
+
+                {openClassDropdown && (
+                  <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-xl shadow-lg max-h-[280px] overflow-auto py-1 text-sm">
+                    <div
+                      onClick={() => {
+                        setTempFilters(prev => ({ ...prev, classId: '' }));
+                        setOpenClassDropdown(false);
+                      }}
+                      className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${!tempFilters.classId ? 'bg-orange-50 text-orange-600' : 'text-gray-700'}`}
+                    >
+                      {!tempFilters.classId && <Check className="w-4 h-4" />}
+                      <span>Tất cả lớp</span>
+                    </div>
+                    {classes.map((c) => (
+                      <div
+                        key={c.id}
+                        onClick={() => {
+                          setTempFilters(prev => ({ ...prev, classId: c.id }));
+                          setOpenClassDropdown(false);
+                        }}
+                        className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${
+                          tempFilters.classId === c.id ? 'bg-orange-50 text-orange-600' : 'text-gray-700'
+                        }`}
+                      >
+                        {tempFilters.classId === c.id && <Check className="w-4 h-4" />}
+                        <span>{c.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Trạng thái */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
+              <select 
+                name="status" 
+                value={tempFilters.status} 
+                onChange={handleFilterChange} 
+                className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white text-sm"
               >
-                <X size={16} /> Bỏ lọc
+                <option value="">Tất cả</option>
+                <option value="ACTIVE">Hoạt động</option>
+                <option value="INACTIVE">Không hoạt động</option>
+              </select>
+            </div>
+
+            {/* Buttons */}
+            <div className="md:col-span-2 flex gap-2">
+              <button 
+                type="submit" 
+                className="flex-1 px-6 py-3 text-white bg-orange-500 hover:bg-orange-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+              >
+                <Search size={18} /> Lọc
               </button>
-            )}
+              {isFiltering && (
+                <button 
+                  type="button" 
+                  onClick={clearFilters} 
+                  className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <X size={18} />
+                </button>
+              )}
+            </div>
           </div>
         </form>
       )}
+
 
       {error && (
         <div className="text-red-500 mb-4 p-3 bg-red-50 rounded-md border border-red-200">

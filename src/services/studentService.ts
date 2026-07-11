@@ -19,9 +19,11 @@ export type StudentListResponse = {
 
 export async function getAllStudents(
   page = 1,
-  size = 7
+  size = 20,
+  keyword = "",
+  classId = "",
+  status = ""
 ): Promise<StudentListResponse> {
-
 
   const response = await apiClient.get<StudentListResponse>(
     "/students",
@@ -29,6 +31,9 @@ export async function getAllStudents(
       params: {
         page,
         size,
+        keyword,
+        classId,
+        status,
       },
     }
   );
@@ -80,19 +85,6 @@ export type StudentResponse = {
 
 
 
-/**
- * GET /api/students
- */
-// export async function getAllStudents(): Promise<StudentResponse[]> {
-//   const config = getAuthConfig();
-
-//   const response = await authClient.get<StudentResponse[]>(
-//     "/students",
-//     config
-//   );
-
-//   return response.data;
-// }
 
 /**
  * GET /api/students/{id}
