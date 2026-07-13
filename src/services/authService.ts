@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 export type User = {
   id: string;
   email: string;
+  role?: string;        // added fallback
   roleId?: string;
   status?: string;
   deleted?: boolean;
@@ -14,8 +15,8 @@ export async function login(email: string, password: string): Promise<string | n
   const response = await apiClient.post('/auth/login', { email, password });
 
   const accessToken = response.data?.accessToken
-      || response.data?.token
-      || response.data?.data?.accessToken;
+    || response.data?.token
+    || response.data?.data?.accessToken;
 
   if (accessToken) {
     document.cookie = `accessToken=${accessToken}; path=/; max-age=86400; SameSite=Strict`;
@@ -46,6 +47,7 @@ export const authService = {
   getCurrentUser,
   logout: logoutUser,
 };
+
 export function useAuth() {
   const qc = useQueryClient();
 
@@ -56,13 +58,13 @@ export function useAuth() {
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    refetchOnMount: false, // changed: avoid loop on every render
+    refetchOnMount: false,
     refetchOnReconnect: false,
   });
 
   const loginMutation = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
-        login(email, password),
+      login(email, password),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['auth', 'me'] });
     },
@@ -79,6 +81,7 @@ export function useAuth() {
   return {
     user,
     isAuthenticated: !!user && !error,
+    isAdmin: user?.role === 'ADMIN' || user?.roleId === 'ADMIN',
     isLoading: queryIsLoading || isFetching,
     error,
     login: loginMutation.mutateAsync,
