@@ -1,9 +1,12 @@
-import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useState, useMemo, useRef } from "react";
+import * as yup from "yup";
+import { yupResolver } from "@hookform/resolvers/yup";
 import type { StudentRequest, StudentResponse, StudentClassRequest } from "../../services/studentService";
 import { useCreateStudent } from "../../hooks/student/useCreateStudent";
 import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
 import { useClass } from "../../hooks/useClass";
+import { Loader2, ChevronDown, Check } from "lucide-react";
 
 type StudentFormProps = {
   student?: StudentResponse | null;
@@ -11,78 +14,161 @@ type StudentFormProps = {
   onSuccess: () => void;
 };
 
+const studentSchema = yup.object().shape({
+  fullName: yup
+    .string()
+    .trim()
+    .required("Họ và tên là bắt buộc")
+    .min(2, "Họ và tên phải có ít nhất 2 ký tự"),
+  email: yup
+    .string()
+    .trim()
+    .required("Email là bắt buộc")
+    .email("Email không hợp lệ"),
+  phoneNumber: yup
+    .string()
+    .trim()
+    .required("Số điện thoại là bắt buộc")
+    .matches(/^0[0-9]{9,10}$/, "Số điện thoại phải bắt đầu bằng 0 và có 10 hoặc 11 số"),
+  identityNumber: yup
+    .string()
+    .trim()
+    .required("CCCD/CMND là bắt buộc")
+    .matches(/^[0-9]{12}$/, "CCCD/CMND phải đúng 12 số"),
+  gender: yup
+    .string()
+    .required("Giới tính là bắt buộc")
+    .oneOf(["Nam", "Nữ", "Khác"], "Vui lòng chọn giới tính hợp lệ"),
+  dayOfBirth: yup.string().nullable().optional(),
+  address: yup.string().nullable().optional(),
+  issuePlace: yup.string().nullable().optional(),
+  educationLevel: yup.string().nullable().optional(),
+  admissionResult: yup.string().nullable().optional(),
+  interviewContent: yup.string().nullable().optional(),
+  description: yup.string().nullable().optional(),
+  status: yup.string().optional().default("ACTIVE"),
+  classes: yup.array().optional(),
+});
+
 export default function StudentForm({ onSuccess, student, isLoading = false }: StudentFormProps) {
   const {
     register,
     handleSubmit,
     reset,
-  } = useForm<StudentRequest>();
+    watch,
+    formState: { errors, isDirty },
+  } = useForm<StudentRequest>({
+    resolver: yupResolver(studentSchema as any),
+    mode: "onBlur",
+    defaultValues: {
+      status: "ACTIVE",
+      gender: "",
+      fullName: "",
+      email: "",
+      phoneNumber: "",
+      identityNumber: "",
+      educationLevel: "",
+      admissionResult: "",
+    },
+  });
+
+  const watchedValues = watch();
+
+  // Custom dropdown state
+  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
+  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const createStudentMutation = useCreateStudent();
   const updateStudentMutation = useUpdateStudent();
-
   const { classes, fetchClasses } = useClass();
+
+  const [originalData, setOriginalData] = useState<StudentRequest | null>(null);
+  const [originalStudentClasses, setOriginalStudentClasses] = useState<StudentClassRequest[]>([]);
 
   const [studentClasses, setStudentClasses] = useState<StudentClassRequest[]>([]);
 
   useEffect(() => {
+    fetchClasses({ size: 100 }); // Lấy nhiều lớp hơn cho dropdown trong form
+  }, [fetchClasses]);
+
+  useEffect(() => {
     if (student) {
-      reset({
-        email: student.email,
+      // === EDIT MODE ===
+      const editData: StudentRequest = {
         fullName: student.fullName,
         phoneNumber: student.phoneNumber,
-        gender: student.gender,
-        address: student.address,
-        identityNumber: student.identityNumber,
-        educationLevel: student.educationLevel,
-        admissionResult: student.admissionResult,
-        status: student.status,
-        issuePlace: student.issuePlace,
-        interviewContent: student.interviewContent,
-        description: student.description,
+        email: student.email,
         dayOfBirth: student.dayOfBirth ? student.dayOfBirth.split("T")[0] : "",
+        gender: student.gender,
+        identityNumber: student.identityNumber,
         issueDate: student.issueDate ? student.issueDate.split("T")[0] : "",
-      });
+        issuePlace: student.issuePlace || "",
+        address: student.address || "",
+        educationLevel: student.educationLevel || "",
+        admissionResult: student.admissionResult || "",
+        interviewContent: student.interviewContent || "",
+        description: student.description || "",
+        status: student.status || "ACTIVE",
+        classes: [],
+      };
+
+      reset(editData);
+      setOriginalData(editData);
+      setOriginalStudentClasses(
+        student.classes?.map((c: any) => ({
+          classId: c.classId || "",
+          status: c.status || "STUDYING",
+        })) || []
+      );
 
       setStudentClasses(
-        student.classes && student.classes.length > 0
-          ? student.classes.map((c: any) => ({
-              classId: c.classId || "",
-              status: c.status || "WAITING",
-            }))
-          : [{ classId: "", status: "WAITING" }]
+        student.classes?.map((c: any) => ({
+          classId: c.classId || "",
+          status: c.status || "STUDYING",
+        })) || []
       );
-    } else {
-      reset();
-      setStudentClasses([]);
+      } else {
+      // === CREATE MODE ===
+      const createData: StudentRequest = {
+        fullName: "",
+        email: "",
+        phoneNumber: "",
+        identityNumber: "",
+        gender: "",
+        status: "ACTIVE",
+        classes: [],
+      };
+      reset(createData);
+      setOriginalData(null);
+      setOriginalStudentClasses([]);
+      setStudentClasses([]); // Không tự động thêm dòng lớp khi tạo mới
     }
   }, [student, reset]);
 
 
-  useEffect(() => {
-    fetchClasses();
-  }, [fetchClasses]);
 
   const onSubmit = (data: StudentRequest) => {
     const request: StudentRequest = {
       ...data,
-      classes: studentClasses.filter(c => c.classId !== ""), // only send classes with selected classId
+      classes: studentClasses.filter(c => c.classId !== ""),
       dayOfBirth: data.dayOfBirth ? `${data.dayOfBirth}T00:00:00` : undefined,
       issueDate: data.issueDate ? `${data.issueDate}T00:00:00` : undefined,
     };
 
     if (student) {
       updateStudentMutation.mutate(
-        {
-          id: student.id,
-          student: request,
-        },
-        {
-          onSuccess: () => {
-            reset();
-            setStudentClasses([]);
-            onSuccess();
+        { id: student.id, student: request },
+        { 
+          onSuccess: () => { 
+            reset(); 
+            setStudentClasses([]); 
+            setOriginalStudentClasses([]); 
+            onSuccess(); 
           },
+          onError: (error: any) => {
+            const message = error?.response?.data?.message || "Cập nhật thất bại";
+            // Toast đã được xử lý trong hook, chỉ để đảm bảo
+          }
         }
       );
     } else {
@@ -90,282 +176,398 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
         onSuccess: () => {
           reset();
           setStudentClasses([]);
+          setOriginalStudentClasses([]);
           onSuccess();
+        },
+        onError: (error: any) => {
+          const message = error?.response?.data?.message || "Thêm học viên thất bại";
+          // Toast đã được xử lý trong hook
         },
       });
     }
   };
 
-  const inputClass =
-    "flex-1 rounded-lg border-2 border-orange-500 px-3 py-2 outline-none focus:ring-2 focus:ring-orange-200";
+  const addClass = () => {
+    setStudentClasses([...studentClasses, { classId: "", status: "STUDYING" }]);
+  };
 
-  const labelClass = "w-36 font-medium";
+  const removeClass = (index: number) => {
+    setStudentClasses(studentClasses.filter((_, i) => i !== index));
+  };
 
-  
+  const updateClassId = (index: number, classId: string) => {
+    const newClasses = [...studentClasses];
+    newClasses[index].classId = classId;
+    setStudentClasses(newClasses);
+  };
+
+  const updateClassStatus = (index: number, status: string) => {
+    const newClasses = [...studentClasses];
+    newClasses[index].status = status;
+    setStudentClasses(newClasses);
+  };
+
+  const toggleDropdown = (index: number) => {
+    setOpenDropdownIndex(openDropdownIndex === index ? null : index);
+  };
+
+  const selectClass = (index: number, classId: string) => {
+    updateClassId(index, classId);
+    setOpenDropdownIndex(null);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (openDropdownIndex !== null) {
+        const dropdown = dropdownRefs.current[openDropdownIndex];
+        if (dropdown && !dropdown.contains(event.target as Node)) {
+          setOpenDropdownIndex(null);
+        }
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openDropdownIndex]);
+
+  const isEditMode = !!student;
+
+  const hasChanges = useMemo(() => {
+    if (!isEditMode || !originalData) return true;
+
+    const currentValues = {
+      fullName: watchedValues.fullName?.trim() || "",
+      email: watchedValues.email?.trim() || "",
+      phoneNumber: watchedValues.phoneNumber?.trim() || "",
+      identityNumber: watchedValues.identityNumber?.trim() || "",
+      gender: watchedValues.gender || "",
+      educationLevel: watchedValues.educationLevel || "",
+      admissionResult: watchedValues.admissionResult || "",
+      dayOfBirth: watchedValues.dayOfBirth || "",
+      issueDate: watchedValues.issueDate || "",
+      address: watchedValues.address?.trim() || "",
+      issuePlace: watchedValues.issuePlace?.trim() || "",
+      interviewContent: watchedValues.interviewContent?.trim() || "",
+      description: watchedValues.description?.trim() || "",
+      status: watchedValues.status || "ACTIVE",
+    };
+
+    const originalValues = {
+      fullName: originalData.fullName?.trim() || "",
+      email: originalData.email?.trim() || "",
+      phoneNumber: originalData.phoneNumber?.trim() || "",
+      identityNumber: originalData.identityNumber?.trim() || "",
+      gender: originalData.gender || "",
+      educationLevel: originalData.educationLevel || "",
+      admissionResult: originalData.admissionResult || "",
+      dayOfBirth: originalData.dayOfBirth || "",
+      issueDate: originalData.issueDate || "",
+      address: originalData.address?.trim() || "",
+      issuePlace: originalData.issuePlace?.trim() || "",
+      interviewContent: originalData.interviewContent?.trim() || "",
+      description: originalData.description?.trim() || "",
+      status: originalData.status || "ACTIVE",
+    };
+
+    const formChanged = JSON.stringify(currentValues) !== JSON.stringify(originalValues);
+    const classesChanged = JSON.stringify(studentClasses) !== JSON.stringify(originalStudentClasses);
+
+    return formChanged || classesChanged;
+  }, [watchedValues, originalData, studentClasses, originalStudentClasses, isEditMode]);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <div className="w-full">
 
-      <div className="grid grid-cols-2 gap-6">
-        {/* Họ và tên */}
-        <div className="flex items-center gap-4">
-          <label className={labelClass}>Họ và tên</label>
-          <input
-            {...register("fullName")}
-            className={inputClass}
-          />
-        </div>
-        {/* Trạng thái học viên */}
-        <div className="flex items-center gap-4">
-          <label className="w-20 font-medium">Trạng thái</label>
-
-          <select
-            {...register("status")}
-            className={inputClass}
-            defaultValue="ACTIVE"
-          >
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="INACTIVE">INACTIVE</option>
-          </select>
-        </div>
-      </div>
-
-      {/* SĐT - Email */}
-      <div className="grid grid-cols-2 gap-6">
-        <div className="flex items-center gap-4">
-          <label className={labelClass}>Số điện thoại</label>
-          <input
-            {...register("phoneNumber")}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="flex items-center gap-4">
-          <label className="w-20 font-medium">Email</label>
-          <input
-            {...register("email")}
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-        {/* Ngày sinh - Giới tính */}
-        <div className="grid grid-cols-2 gap-6">
-        <div className="flex items-center gap-4">
-            <label className={labelClass}>Ngày sinh</label>
-            <input
-            type="date"
-            {...register("dayOfBirth")}
-            className={inputClass}
-            />
-        </div>
-
-        <div className="flex items-center gap-4">
-            <label className="w-20 font-medium">Giới tính</label>
-
-            <select
-            {...register("gender")}
-            className={inputClass}
-            defaultValue=""
-            >
-            <option value="" disabled>
-                -- Chọn giới tính --
-            </option>
-            <option value="Nam">Nam</option>
-            <option value="Nữ">Nữ</option>
-            <option value="Khác">Khác</option>
-            </select>
-        </div>
-        </div>
-
-      {/* CCCD - Ngày cấp */}
-      <div className="grid grid-cols-2 gap-6">
-        <div className="flex items-center gap-4">
-          <label className={labelClass}>Số CMND/CCCD</label>
-          <input
-            {...register("identityNumber")}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="flex items-center gap-4">
-          <label className="w-20 font-medium">Ngày cấp</label>
-          <input
-            type="date"
-            {...register("issueDate")}
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      {/* Nơi cấp */}
-      <div className="flex items-center gap-4">
-        <label className={labelClass}>Nơi cấp</label>
-        <input
-          {...register("issuePlace")}
-          className={inputClass}
-        />
-      </div>
-
-      {/* Địa chỉ */}
-      <div className="flex items-center gap-4">
-        <label className={labelClass}>Địa chỉ</label>
-        <input
-          {...register("address")}
-          className={inputClass}
-        />
-      </div>
-
-      {/* Trình độ - Kết quả */}
-      <div className="grid grid-cols-2 gap-6">
-        <div className="flex items-center gap-4">
-          <label className={labelClass}>Trình độ học vấn</label>
-          <input
-            {...register("educationLevel")}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="flex items-center gap-4">
-          <label className="w-28 font-medium">Kết quả</label>
-          <input
-            {...register("admissionResult")}
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      {/* Nội dung phỏng vấn */}
-      <div className="flex items-start gap-4">
-        <label className={`${labelClass} pt-2`}>
-          Nội dung phỏng vấn
-        </label>
-
-        <textarea
-          rows={3}
-          {...register("interviewContent")}
-          className={inputClass}
-        />
-      </div>
-
-      {/* Mô tả */}
-      <div className="flex items-start gap-4">
-        <label className={`${labelClass} pt-2`}>
-          Mô tả
-        </label>
-
-        <textarea
-          rows={5}
-          {...register("description")}
-          className={inputClass}
-        />
-      </div>
-
-      {/* Lớp học */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold">Lớp học</h3>
-          <button
-            type="button"
-            onClick={() =>
-              setStudentClasses([
-                ...studentClasses,
-                { classId: "", status: "WAITING" },
-              ])
-            }
-            className="rounded bg-orange-500 px-3 py-1 text-white hover:bg-orange-600"
-          >
-            + Thêm lớp
-          </button>
-        </div>
-
-        {studentClasses.map((item, index) => (
-          <div key={index} className="rounded-lg border p-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="mb-1 block font-medium">Lớp</label>
-                <select
-                  className={inputClass}
-                  value={item.classId}
-                  onChange={(e) => {
-                    const temp = [...studentClasses];
-                    temp[index].classId = e.target.value;
-                    setStudentClasses(temp);
-                  }}
-                >
-                  <option value="">-- Chọn lớp --</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
+      <div className="bg-white border border-orange-400 rounded-xl p-8 shadow-sm">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+           {/* Họ và tên + Trạng thái (chỉ hiện khi Edit) */}
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">Họ và tên <span className="text-red-500">*</span></label>
+            <div className="col-span-5">
+              <input
+                {...register("fullName")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.fullName ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="Nhập họ và tên"
+              />
+              {errors.fullName && (
+                <p className="mt-1 text-sm text-red-500">{errors.fullName.message}</p>
+              )}
+            </div>
+            {isEditMode && (
+              <div className="col-span-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái học viên</label>
+                <select {...register("status")} className="w-full border border-gray-300 rounded-md p-3">
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="INACTIVE">INACTIVE</option>
                 </select>
               </div>
+            )}
+          </div>
 
-              <div>
-                <label className="mb-1 block font-medium">Trạng thái</label>
-                <select
-                  className={inputClass}
-                  value={item.status}
-                  onChange={(e) => {
-                    const temp = [...studentClasses];
-                    temp[index].status = e.target.value;
-                    setStudentClasses(temp);
-                  }}
-                >
-                  <option value="WAITING">WAITING</option>
-                  <option value="STUDYING">STUDYING</option>
-                  <option value="FINISHED">FINISHED</option>
-                </select>
-              </div>
+
+          {/* Email + SĐT */}
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">Email <span className="text-red-500">*</span></label>
+            <div className="col-span-4">
+              <input
+                {...register("email")}
+                type="email"
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.email ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="example@email.com"
+              />
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+              )}
             </div>
 
-            <div className="mt-3 flex justify-end">
-              <button
-                type="button"
-                onClick={() =>
-                  setStudentClasses(studentClasses.filter((_, i) => i !== index))
-                }
-                className="text-red-500 hover:text-red-700"
-              >
-                Xóa
-              </button>
+            <label className="col-span-2 text-right font-medium text-gray-700">Số điện thoại <span className="text-red-500">*</span></label>
+            <div className="col-span-3">
+              <input
+                {...register("phoneNumber")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.phoneNumber ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="0912345678"
+              />
+              {errors.phoneNumber && (
+                <p className="mt-1 text-sm text-red-500">{errors.phoneNumber.message}</p>
+              )}
             </div>
           </div>
-        ))}
-      </div>
 
-      {/* Button */}
-      <div className="flex justify-end gap-4">
-        <button
-        type="button"
-        onClick={() => {
-            reset();
-            onSuccess();
-        }}
-        className="rounded-lg bg-red-500 px-5 py-2 text-white transition hover:bg-red-600"
-        >
-        Hủy
-        </button>
+          {/* Ngày sinh + Giới tính */}
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">Ngày sinh</label>
+            <input
+              type="date"
+              {...register("dayOfBirth")}
+              className="col-span-4 border border-gray-300 rounded-md p-3"
+            />
 
-        <button
-            type="submit"
-            disabled={
-              createStudentMutation.isPending ||
-              updateStudentMutation.isPending ||
-              isLoading
-            }
-            className="rounded-lg bg-orange-500 px-5 py-2 text-white hover:bg-orange-600 disabled:opacity-50"
-        >
-            {student
-            ? updateStudentMutation.isPending
-                ? "Đang cập nhật..."
-                : "Cập nhật"
-            : createStudentMutation.isPending
-                ? "Đang thêm..."
-                : "Thêm"}
-        </button>
+            <label className="col-span-2 text-right font-medium text-gray-700">Giới tính <span className="text-red-500">*</span></label>
+            <div className="col-span-3">
+              <select
+                {...register("gender")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.gender ? "border-red-500" : "border-gray-300"
+                }`}
+              >
+                <option value="">Chọn giới tính</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+              {errors.gender && (
+                <p className="mt-1 text-sm text-red-500">{errors.gender.message}</p>
+              )}
+            </div>
+          </div>
+
+          {/* CCCD + Ngày cấp */}
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">CCCD/CMND <span className="text-red-500">*</span></label>
+            <div className="col-span-4">
+              <input
+                {...register("identityNumber")}
+                className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  errors.identityNumber ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="012345678901"
+                maxLength={12}
+              />
+              {errors.identityNumber && (
+                <p className="mt-1 text-sm text-red-500">{errors.identityNumber.message}</p>
+              )}
+            </div>
+
+            <label className="col-span-2 text-right font-medium text-gray-700">Ngày cấp</label>
+            <input
+              type="date"
+              {...register("issueDate")}
+              className="col-span-3 border border-gray-300 rounded-md p-3"
+            />
+          </div>
+
+          {/* Nơi cấp + Địa chỉ */}
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">Nơi cấp</label>
+            <input {...register("issuePlace")} className="col-span-9 border border-gray-300 rounded-md p-3" />
+          </div>
+
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">Địa chỉ</label>
+            <input {...register("address")} className="col-span-9 border border-gray-300 rounded-md p-3" />
+          </div>
+
+          {/* Trình độ + Kết quả */}
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <label className="col-span-3 font-medium text-gray-700">Trình độ học vấn</label>
+            <div className="col-span-4">
+              <select
+                {...register("educationLevel")}
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <option value="">-- Chọn trình độ --</option>
+                <option value="THPT">THPT</option>
+                <option value="Đại học / Cao đẳng">Đại học / Cao đẳng</option>
+                <option value="Đã tốt nghiệp">Đã tốt nghiệp</option>
+              </select>
+            </div>
+
+            <label className="col-span-2 text-right font-medium text-gray-700">Kết quả phỏng vấn</label>
+            <div className="col-span-3">
+              <select
+                {...register("admissionResult")}
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <option value="">-- Chọn kết quả --</option>
+                <option value="Đậu">Đậu</option>
+                <option value="Trượt">Trượt</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Phỏng vấn + Mô tả */}
+          <div className="grid grid-cols-12 gap-6 items-start">
+            <label className="col-span-3 font-medium mt-2 text-gray-700">Nội dung phỏng vấn</label>
+            <textarea
+              {...register("interviewContent")}
+              className="col-span-9 border border-gray-300 rounded-md p-3 h-24 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              placeholder="Nhập nội dung phỏng vấn..."
+            />
+          </div>
+
+          <div className="grid grid-cols-12 gap-6 items-start">
+            <label className="col-span-3 font-medium mt-2 text-gray-700">Mô tả</label>
+            <textarea
+              {...register("description")}
+              className="col-span-9 border border-gray-300 rounded-md p-3 h-24 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              placeholder="Nhập mô tả thêm..."
+            />
+          </div>
+
+          {/* === PHẦN LỚP HỌC === */}
+          <div className="pt-6 border-t border-gray-200">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xl font-semibold text-gray-800">Lớp học</h3>
+              <button
+                type="button"
+                onClick={addClass}
+                className="bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600 transition-colors"
+              >
+                + Thêm lớp
+              </button>
+            </div>
+
+            {studentClasses.map((item, index) => (
+              <div key={index} className="border border-orange-200 rounded-xl p-5 mb-4 bg-orange-50">
+                <div className="grid grid-cols-12 gap-6 items-center">
+                   <div className="col-span-7">
+                     <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
+                     <div className="relative" ref={(el) => { dropdownRefs.current[index] = el; }}>
+                       <button
+                         type="button"
+                         onClick={() => toggleDropdown(index)}
+                         disabled={isEditMode && !!student?.classes?.[index]}
+                         className="w-full border border-gray-300 rounded-md p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                       >
+                         <span className={item.classId ? "text-gray-900" : "text-gray-400"}>
+                           {item.classId 
+                             ? classes.find(c => c.id === item.classId)?.name || "-- Chọn lớp --"
+                             : "-- Chọn lớp --"}
+                         </span>
+                         <ChevronDown className={`w-4 h-4 transition-transform ${openDropdownIndex === index ? 'rotate-180' : ''}`} />
+                       </button>
+
+                       {openDropdownIndex === index && (
+                         <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-[280px] overflow-auto py-1">
+                           {classes.map((c) => (
+                             <div
+                               key={c.id}
+                               onClick={() => selectClass(index, c.id)}
+                               className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${
+                                 item.classId === c.id ? 'bg-orange-50 text-orange-600' : 'text-gray-700'
+                               }`}
+                             >
+                               {item.classId === c.id && <Check className="w-4 h-4" />}
+                               <span>{c.name}</span>
+                             </div>
+                           ))}
+                           {classes.length === 0 && (
+                             <div className="px-4 py-3 text-gray-500 text-sm">Không có lớp học nào</div>
+                           )}
+                         </div>
+                       )}
+                     </div>
+                   </div>
+
+
+                  {/* Chỉ hiển thị chọn status khi Edit và là lớp đã tồn tại */}
+                  {isEditMode && student?.classes?.[index] && (
+                    <div className="col-span-5">
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
+                      <select
+                        value={item.status}
+                        onChange={(e) => updateClassStatus(index, e.target.value)}
+                        className="w-full border border-gray-300 rounded-md p-3"
+                      >
+                        <option value="WAITING">WAITING</option>
+                        <option value="STUDYING">STUDYING</option>
+                        <option value="FINISHED">FINISHED</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-end mt-4">
+                  <button
+                    type="button"
+                    onClick={() => removeClass(index)}
+                    className="text-red-500 hover:text-red-700 text-sm font-medium"
+                  >
+                    Xóa lớp này
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Submit Button */}
+          <div className="flex justify-center gap-4 mt-10">
+            <button
+              type="button"
+              onClick={() => {
+                reset();
+                setStudentClasses(originalStudentClasses || []);
+                onSuccess();
+              }}
+              className="bg-gray-500 hover:bg-gray-600 text-white font-medium py-3 px-8 rounded-md shadow-sm transition-colors"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={
+                createStudentMutation.isPending || 
+                updateStudentMutation.isPending || 
+                isLoading ||
+                (isEditMode && !hasChanges)
+              }
+              className="bg-orange-500 hover:bg-orange-600 disabled:bg-orange-400 text-white font-medium py-3 px-10 rounded-md shadow-sm transition-colors flex items-center gap-2"
+            >
+              {(createStudentMutation.isPending || updateStudentMutation.isPending) && (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              )}
+              {isEditMode ? "Cập nhật" : "Thêm mới"}
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   );
 }

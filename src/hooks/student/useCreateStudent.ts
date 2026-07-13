@@ -18,10 +18,11 @@ return useMutation({
 
     },
 
-    onError: () => {
-
-        toast.error("Thêm học viên thất bại");
-
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || 
+                     error?.message || 
+                     "Thêm học viên thất bại";
+      toast.error(message);
     }
 
 });
