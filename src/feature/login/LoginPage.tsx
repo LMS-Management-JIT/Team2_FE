@@ -3,7 +3,7 @@ import { Eye, EyeOff, ArrowRight, Mail, Lock } from 'lucide-react'
 import { ErrorMessage, Field, Form, Formik } from 'formik'
 import { useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
-import { useAuth } from '../../services/authService'
+import { getCurrentUser, useAuth } from '../../services/authService'
 import { toast } from 'sonner'
 import heroImage from '../../assets/login_page_img.png'
 type LoginFormValues = {
@@ -18,7 +18,7 @@ const loginSchema = Yup.object({
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
-  const { login, isLoggingIn } = useAuth()
+  const { login, isLoggingIn, logout } = useAuth()
   const navigate = useNavigate()
 
   const floatingOrbs = useMemo(
@@ -67,15 +67,27 @@ export default function LoginPage() {
                 validationSchema={loginSchema}
                 onSubmit={async (values, { setSubmitting }) => {
                   try {
-                    await login({ email: values.email, password: values.password })
-                    toast.success('Đăng nhập thành công')
-                    navigate('/dashboard', { replace: true })
+                    await login({ email: values.email, password: values.password });
+
+                    // Explicitly call auth/me after login
+                    const currentUser = await getCurrentUser();
+
+                    if (currentUser && (currentUser.role !== 'ADMIN' && currentUser.roleId !== 'ADMIN')) {
+                      toast.error('Bạn không có quyền truy cập. Chỉ ADMIN mới được phép.');
+                      // Optional: auto logout non-admin
+                      await logout();
+                      navigate('/login', { replace: true });
+                      return;
+                    }
+
+                    toast.success('Đăng nhập thành công');
+                    navigate('/dashboard', { replace: true });
                   } catch (error: any) {
-                    const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.'
-                    toast.error(message)
-                    console.error('Login failed:', error.response?.data || error)
+                    const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
+                    toast.error(message);
+                    console.error('Login failed:', error.response?.data || error);
                   } finally {
-                    setSubmitting(false)
+                    setSubmitting(false);
                   }
                 }}
               >
