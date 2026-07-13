@@ -257,7 +257,12 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
         </>
       )}
 
-      <ClassDetailModal isOpen={detailModalId !== null} classId={detailModalId} onClose={() => setDetailModalId(null)} />
+        <ClassDetailModal
+        isOpen={detailModalId !== null}
+        classId={detailModalId}
+        onClose={() => setDetailModalId(null)}
+        onRefresh={() => fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE })}
+      />
       <ClassFormModal isOpen={isFormModalOpen} classId={formModalId} onClose={() => setFormModalOpen(false)} onSuccess={() => fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE })} />
       <ClassDeleteModal isOpen={isDeleteModalOpen} className={selectedClass?.name || ''} onClose={() => setDeleteModalOpen(false)} onConfirm={confirmDelete} />
       <NotificationModal isOpen={notify.isOpen} type={notify.type} title={notify.title} message={notify.message} onClose={handleCloseNotification} />
