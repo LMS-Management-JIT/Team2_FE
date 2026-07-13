@@ -47,22 +47,39 @@ const classSchema = yup.object().shape({
 
     startDate: yup.date().required('Vui lòng chọn ngày bắt đầu')
       .test('is-not-past', 'Lớp học tạo mới không thể bắt đầu từ trong quá khứ!', function (value) {
-        if (isEditMode || !value) return true; // Bỏ qua nếu là sửa, hoặc chưa nhập
+        if (isEditMode || !value) return true;
+
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        return value >= today;
+
+        const start = new Date(value);
+        start.setHours(0, 0, 0, 0);
+
+        return start.getTime() >= today.getTime();
       }),
 
     endDate: yup.date().required('Vui lòng chọn ngày kết thúc')
       .test('is-after-start', 'Ngày kết thúc không thể diễn ra trước ngày bắt đầu!', function (value) {
-        const { startDate } = this.parent; // Lấy giá trị startDate cùng form
+        const { startDate } = this.parent;
         if (!startDate || !value) return true;
-        return value >= startDate;
+
+        const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(value);
+        end.setHours(0, 0, 0, 0);
+
+        return end.getTime() >= start.getTime();
       })
       .test('min-duration', 'Thời lượng lớp học quá ngắn. Tối thiểu phải là 7 ngày!', function (value) {
         const { startDate } = this.parent;
         if (!startDate || !value) return true;
-        const diffTime = value.getTime() - startDate.getTime();
+
+        const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(value);
+        end.setHours(0, 0, 0, 0);
+
+        const diffTime = end.getTime() - start.getTime();
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         return diffDays >= 7;
       }),
@@ -70,27 +87,35 @@ const classSchema = yup.object().shape({
     status: yup.string()
         .oneOf(['ACTIVE', 'INACTIVE', 'COMPLETED', 'CANCELLED'], 'Trạng thái không hợp lệ!')
         .test('valid-active', 'Không thể set ACTIVE khi hiện tại không nằm trong khoảng thời gian diễn ra lớp học!', function (value) {
-          if (value !== 'ACTIVE') return true; // Bỏ qua nếu không phải ACTIVE
+          if (value !== 'ACTIVE') return true;
           const { startDate, endDate } = this.parent;
           if (!startDate || !endDate) return true;
 
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-          // Ngày hiện tại phải >= khai giảng VÀ <= bế giảng
-          return today >= startDate && today <= endDate;
+
+          const start = new Date(startDate);
+          start.setHours(0, 0, 0, 0);
+
+          const end = new Date(endDate);
+          end.setHours(0, 0, 0, 0);
+
+          return today.getTime() >= start.getTime() && today.getTime() <= end.getTime();
         })
         .test('valid-completed', 'Lớp học chưa đến ngày kết thúc, không thể set trạng thái COMPLETED!', function (value) {
-          if (value !== 'COMPLETED') return true; // Bỏ qua nếu không phải COMPLETED
+          if (value !== 'COMPLETED') return true;
           const { endDate } = this.parent;
           if (!endDate) return true;
 
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-          // Ngày kết thúc phải diễn ra rồi (<= hôm nay) thì mới được hoàn thành
-          return endDate <= today;
-        })
-    });
 
+          const end = new Date(endDate);
+          end.setHours(0, 0, 0, 0);
+
+          return end.getTime() <= today.getTime();
+        })
+});
   const handleSubmit = async (data: any) => {
       try {
         const dataToValidate = {
