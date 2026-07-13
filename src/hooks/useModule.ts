@@ -17,10 +17,10 @@ export const useModule = () => {
     setError(null);
     try {
       // First time or reset always uses page=0 (0-based for backend)
-      const page = (params?.page ?? 1) - 1;   // UI uses 1-based, backend uses 0-based
+      const page = (params?.page ?? 1) - 1;
       const size = params?.size ?? 10;
-      const keyword = params?.keyword ?? '';
-      const response = await moduleService.getModules(page, size, keyword);
+      const moduleName = params?.moduleName ?? params?.keyword ?? '';
+      const response = await moduleService.getModules(page, size, moduleName);
       setModules(response.data);
       setTotalPages(response.totalPages);
     } catch (err: any) {

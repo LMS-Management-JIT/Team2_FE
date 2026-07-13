@@ -21,27 +21,27 @@ const ModuleListPage: React.FC = () => {
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [keyword, setKeyword] = useState('');
+  const [moduleName, setModuleName] = useState('');
   const [searchInput, setSearchInput] = useState('');
 
   useEffect(() => {
     fetchModules({
       page: currentPage,
       size: 10,
-      keyword: keyword || undefined,
+      moduleName: moduleName || undefined,
     });
-  }, [currentPage, keyword, fetchModules]);
+  }, [currentPage, moduleName, fetchModules]);
 
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setKeyword(searchInput.trim());
+    setModuleName(searchInput.trim());
     setCurrentPage(1);
   };
 
   const handleClearSearch = () => {
     setSearchInput('');
-    setKeyword('');
+    setModuleName('');
     setCurrentPage(1);
   };
 
@@ -75,7 +75,7 @@ const ModuleListPage: React.FC = () => {
       await fetchModules({
         page: currentPage,
         size: 10,
-        keyword: keyword || undefined,
+        moduleName: moduleName || undefined,
       });
     } else {
       toast.error(result.message || 'Không thể xóa module');
@@ -103,7 +103,7 @@ const ModuleListPage: React.FC = () => {
             onClick={() => setIsFilterOpen((isOpen) => !isOpen)}
             className={[
               'flex h-11 w-11 items-center justify-center rounded-md text-white shadow-sm transition-colors',
-              isFilterOpen || keyword ? 'bg-orange-600' : 'bg-orange-500 hover:bg-orange-600',
+              isFilterOpen || moduleName ? 'bg-orange-600' : 'bg-orange-500 hover:bg-orange-600',
             ].join(' ')}
           >
             <Filter size={20} />
@@ -131,7 +131,7 @@ const ModuleListPage: React.FC = () => {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="w-full rounded-xl border border-gray-300 py-3 pl-11 pr-4 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
-                placeholder="Tìm theo mã hoặc tên module..."
+                placeholder="Tìm theo tên module..."
               />
             </div>
             <div className="flex gap-3">
@@ -141,15 +141,16 @@ const ModuleListPage: React.FC = () => {
               >
                 <Search size={18} /> Tìm kiếm
               </button>
-              {keyword && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors"
-                >
-                  <X size={18} />
-                </button>
-              )}
+               {moduleName && (
+                 <button
+                   type="button"
+                   onClick={handleClearSearch}
+                   className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors"
+                 >
+                   <X size={18} />
+                 </button>
+               )}
+
             </div>
           </div>
         </form>
@@ -216,7 +217,7 @@ const ModuleListPage: React.FC = () => {
         isOpen={isFormModalOpen} 
         moduleId={formModalId} 
         onClose={() => setFormModalOpen(false)} 
-        onSuccess={() => fetchModules({ page: currentPage, size: 10, keyword })} 
+        onSuccess={() => fetchModules({ page: currentPage, size: 10, moduleName })} 
       />
       <ModuleDeleteModal 
         isOpen={isDeleteModalOpen} 
