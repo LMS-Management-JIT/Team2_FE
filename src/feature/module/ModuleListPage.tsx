@@ -89,10 +89,10 @@ const ModuleListPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3 sm:p-6">
-      <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Danh sách module</h1>
+          <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">Danh sách module</h1>
           <p className="mt-1 text-sm text-gray-500">Quản lý mã module, tên học phần và mô tả chương trình.</p>
         </div>
 
@@ -122,9 +122,9 @@ const ModuleListPage: React.FC = () => {
       {isFilterOpen && (
         <form
           onSubmit={handleSearch}
-          className="mb-6 rounded-xl border border-orange-100 bg-white p-6 shadow-sm"
+          className="mb-6 rounded-2xl border border-orange-100 bg-white p-5 md:p-6 shadow-sm"
         >
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="flex flex-col gap-4 md:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input
@@ -137,19 +137,19 @@ const ModuleListPage: React.FC = () => {
             <div className="flex gap-3">
               <button
                 type="submit"
-                className="flex-1 sm:flex-none px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium flex items-center justify-center gap-2 transition-all active:scale-[0.985]"
+                className="flex-1 md:flex-none px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium flex items-center justify-center gap-2 transition-all active:scale-[0.985]"
               >
                 <Search size={18} /> Tìm kiếm
               </button>
-               {moduleName && (
-                 <button
-                   type="button"
-                   onClick={handleClearSearch}
-                   className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors"
-                 >
-                   <X size={18} />
-                 </button>
-               )}
+              {moduleName && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors flex items-center justify-center"
+                >
+                  <X size={18} />
+                </button>
+              )}
 
             </div>
           </div>
@@ -161,35 +161,11 @@ const ModuleListPage: React.FC = () => {
           {error}
         </div>
       )}
+      {isLoading ? (
+        <div className="flex justify-center p-10 text-gray-500">Đang tải dữ liệu từ máy chủ...</div>
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[400px]">
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        {isLoading ? (
-          <div className="p-8">
-            {/* Skeleton Header */}
-            <div className="hidden md:block mb-4">
-              <div className="h-10 bg-gray-100 rounded-xl animate-pulse mb-3"></div>
-            </div>
-
-            {/* Skeleton Rows */}
-            <div className="space-y-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl animate-pulse">
-                  <div className="w-10 h-5 bg-gray-200 rounded"></div>
-                  <div className="w-24 h-5 bg-gray-200 rounded"></div>
-                  <div className="flex-1 h-5 bg-gray-200 rounded"></div>
-                  <div className="w-48 h-5 bg-gray-200 rounded"></div>
-                  <div className="w-20 h-8 bg-gray-200 rounded-xl"></div>
-                </div>
-              ))}
-            </div>
-
-            {/* Loading text */}
-            <div className="flex justify-center mt-8 text-sm text-gray-500 items-center gap-2">
-              <div className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-              Đang tải danh sách module...
-            </div>
-          </div>
-        ) : (
           <>
             <ModuleTable
               data={modules}
@@ -203,9 +179,9 @@ const ModuleListPage: React.FC = () => {
               <div className="p-12 text-center text-gray-500">Không tìm thấy module nào phù hợp.</div>
             )}
           </>
-        )}
-      </div>
 
+        </div>
+      )}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
@@ -213,17 +189,17 @@ const ModuleListPage: React.FC = () => {
       />
 
       <ModuleDetailModal isOpen={detailModalId !== null} moduleId={detailModalId} onClose={() => setDetailModalId(null)} />
-      <ModuleFormModal 
-        isOpen={isFormModalOpen} 
-        moduleId={formModalId} 
-        onClose={() => setFormModalOpen(false)} 
-        onSuccess={() => fetchModules({ page: currentPage, size: 10, moduleName })} 
+      <ModuleFormModal
+        isOpen={isFormModalOpen}
+        moduleId={formModalId}
+        onClose={() => setFormModalOpen(false)}
+        onSuccess={() => fetchModules({ page: currentPage, size: 10, moduleName })}
       />
-      <ModuleDeleteModal 
-        isOpen={isDeleteModalOpen} 
-        moduleName={selectedModule?.name || ''} 
-        onClose={() => { setDeleteModalOpen(false); setSelectedModule(null); }} 
-        onConfirm={confirmDelete} 
+      <ModuleDeleteModal
+        isOpen={isDeleteModalOpen}
+        moduleName={selectedModule?.name || ''}
+        onClose={() => { setDeleteModalOpen(false); setSelectedModule(null); }}
+        onConfirm={confirmDelete}
       />
     </div>
   );

@@ -1,15 +1,15 @@
-import React from 'react';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 
-interface ModuleDeleteModalProps {
+interface Props {
   isOpen: boolean;
   moduleName: string;
   onClose: () => void;
   onConfirm: () => Promise<void> | void;
 }
 
-const ModuleDeleteModal: React.FC<ModuleDeleteModalProps> = ({ isOpen, moduleName, onClose, onConfirm }) => {
-  const [isDeleting, setIsDeleting] = React.useState(false);
+const ModuleDeleteModal: React.FC<Props> = ({ isOpen, moduleName, onClose, onConfirm }) => {
+  const [isDeleting, setIsDeleting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -23,36 +23,29 @@ const ModuleDeleteModal: React.FC<ModuleDeleteModalProps> = ({ isOpen, moduleNam
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
-        <div className="flex gap-5">
-          <div className="shrink-0 w-12 h-12 bg-red-100 text-red-500 rounded-2xl flex items-center justify-center">
-            <AlertTriangle size={28} />
-          </div>
-          <div>
-            <h3 className="text-2xl font-bold text-gray-900">Xác nhận xóa</h3>
-            <p className="mt-3 text-gray-600 leading-relaxed">
-              Bạn có chắc chắn muốn xóa module <strong>"{moduleName}"</strong> không?<br />
-              Hành động này <span className="font-semibold text-red-600">không thể hoàn tác</span>.
-            </p>
-          </div>
-        </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity p-4">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 transform transition-all">
+        <h3 className="text-xl font-bold text-gray-900 mb-4">Xác nhận xóa</h3>
+        <p className="text-gray-600 mb-6">
+          Bạn có chắc chắn muốn xóa module <strong className="text-gray-900">{moduleName}</strong> không? Hành động này không thể hoàn tác.
+        </p>
 
-        <div className="flex justify-end gap-3 mt-10">
+        <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
             disabled={isDeleting}
-            className="px-7 py-3 text-gray-700 font-medium border border-gray-300 rounded-2xl hover:bg-gray-50 transition-colors"
+            className="px-4 py-2 rounded-lg text-white bg-red-500 hover:bg-red-600 disabled:bg-red-400 disabled:cursor-not-allowed transition-colors font-medium shadow-[0_2px_8px_rgba(239,68,68,0.4)]"
           >
             Hủy
           </button>
+
           <button
             onClick={handleConfirm}
             disabled={isDeleting}
-            className="px-8 py-3 bg-red-500 hover:bg-red-600 disabled:bg-red-400 text-white font-medium rounded-2xl flex items-center gap-2 transition-all shadow-md shadow-red-200"
+            className="px-4 py-2 rounded-lg text-white bg-orange-500 hover:bg-orange-600 disabled:bg-orange-400 disabled:cursor-not-allowed transition-colors font-medium shadow-[0_2px_8px_rgba(249,115,22,0.4)] flex items-center justify-center gap-2 min-w-[125px]"
           >
-            {isDeleting && <Loader2 className="animate-spin" size={18} />}
-            {isDeleting ? 'Đang xóa...' : 'Xóa module'}
+            {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+            {isDeleting ? 'Đang xóa...' : 'Đồng ý xóa'}
           </button>
         </div>
       </div>

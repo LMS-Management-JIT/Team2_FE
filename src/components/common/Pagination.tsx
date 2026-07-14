@@ -56,7 +56,7 @@ export const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages,
   if (totalPages <= 0) return null;
 
   return (
-    <div className="flex items-center justify-center gap-12 pt-6 pb-2 mt-2">
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12 pt-8 pb-4 mt-2">
       <div className="flex items-center gap-2">
         <button
           onClick={() => onPageChange(currentPage - 1)}
@@ -92,17 +92,18 @@ export const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages,
         </button>
       </div>
 
-      <div className="flex items-center gap-4 text-sm text-gray-500 font-medium">
-        <span>Trang {currentPage} / {totalPages}</span>
+      <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-sm text-gray-500 font-medium">
+        <span className="text-center">Trang {currentPage} / {totalPages}</span>
         <div className="flex items-center gap-2">
-          <span>Đến trang:</span>
+          <span className="hidden sm:inline">Đến trang:</span>
+          <span className="sm:hidden">Nhảy đến:</span>
           <input
             type="text"
             value={jumpPageInput}
             onChange={(e) => setJumpPageInput(e.target.value.replace(/[^0-9]/g, ''))}
             onKeyDown={handleJumpPage}
-            placeholder="VD: 5"
-            className="w-16 px-2 py-1.5 border border-gray-300 rounded-lg outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 text-center text-gray-700 transition-shadow"
+            placeholder="5"
+            className="w-14 sm:w-16 px-3 py-1.5 border border-gray-300 rounded-lg outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 text-center text-gray-700 transition-shadow text-sm"
           />
         </div>
       </div>
