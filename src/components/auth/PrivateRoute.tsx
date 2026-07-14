@@ -3,7 +3,7 @@ import { useAuth } from '../../services/authService'
 import { LoadingScreen } from './LoadingScreen'
 
 export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading, isAdmin } = useAuth()
   const location = useLocation()
 
   if (isLoading) {
@@ -12,6 +12,11 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />
+  }
+
+  // If user is authenticated but not admin, redirect to 403 page
+  if (!isAdmin) {
+    return <Navigate to="/403" replace />
   }
 
   return <>{children}</>

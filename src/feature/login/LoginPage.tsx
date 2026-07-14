@@ -73,10 +73,7 @@ export default function LoginPage() {
                     const currentUser = await getCurrentUser();
 
                     if (currentUser && (currentUser.role !== 'ADMIN' && currentUser.roleId !== 'ADMIN')) {
-                      toast.error('Bạn không có quyền truy cập. Chỉ ADMIN mới được phép.');
-                      // Optional: auto logout non-admin
-                      await logout();
-                      navigate('/login', { replace: true });
+                      navigate('/403', { replace: true });
                       return;
                     }
 
