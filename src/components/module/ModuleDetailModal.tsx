@@ -30,7 +30,7 @@ const ModuleDetailModal: React.FC<ModuleDetailModalProps> = ({ isOpen, moduleId,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto relative p-6 lg:p-10">
+      <div className="bg-white rounded-2xl shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto relative p-6 md:p-8 lg:p-10">
 
         <button
           onClick={onClose}
@@ -47,9 +47,9 @@ const ModuleDetailModal: React.FC<ModuleDetailModalProps> = ({ isOpen, moduleId,
           <div className="py-20 text-center text-red-500">Không tìm thấy thông tin module!</div>
         ) : (
           <>
-            <h1 className="text-4xl font-bold text-gray-900 mb-8 pr-8">{moduleDetail.name}</h1>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8 pr-8 leading-tight">{moduleDetail.name}</h1>
 
-            <div className="border border-orange-400 rounded-xl p-6 lg:p-8 mb-8 shadow-sm">
+            <div className="border border-orange-400 rounded-2xl p-6 lg:p-8 mb-8 shadow-sm">
               <div className="flex flex-col">
                 <InfoRow label="ID" value={moduleDetail.id} />
                 <InfoRow label="Mã module" value={moduleDetail.code} />

@@ -1,4 +1,4 @@
-import { Bell, Menu, MessageSquare, Search, X, LogOut, User } from 'lucide-react'
+import { Bell, Menu, MessageSquare, Search, X, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -44,7 +44,7 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
           aria-label="CodeGym dashboard"
         >
           <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] bg-white">
-            <img className="h-7 w-7 object-contain" src="/favicon.svg" alt="" />
+            <img className="h-7 w-7 object-contain" src="/src/assets/codegym_logo.jpg" alt="CodeGym Logo" />
           </span>
           <span className="text-[17px] font-bold tracking-[-0.30px] text-white max-sm:hidden">Trang chủ</span>
         </a>
