@@ -47,14 +47,14 @@ const ClassDetailModal: React.FC<ClassDetailModalProps> = ({ isOpen, classId, on
 
   if (!isOpen) return null;
 
-  const InfoRow = ({ label, value }: { label: string; value: string | number | undefined }) => (
-    <div className="grid grid-cols-12 gap-4 py-3">
-      <div className="col-span-4 lg:col-span-3 font-semibold text-gray-800">{label}</div>
-      <div className="col-span-8 lg:col-span-9 text-gray-700 font-medium">
-        : {value || 'Đang cập nhật'}
-      </div>
-    </div>
-  );
+ const InfoRow = ({ label, value }: { label: string; value: string | number | undefined }) => (
+     <div className="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-4 py-2 md:py-3 border-b border-gray-100 last:border-0">
+       <div className="md:col-span-4 lg:col-span-3 font-semibold text-gray-800 text-sm md:text-base">{label}</div>
+       <div className="md:col-span-8 lg:col-span-9 text-gray-700 font-medium text-sm md:text-base">
+         <span className="hidden md:inline mr-1">:</span> {value || 'Đang cập nhật'}
+       </div>
+     </div>
+   );
 
   return (
     <>
