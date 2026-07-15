@@ -5,8 +5,10 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import type { StudentRequest, StudentResponse, StudentClassRequest } from "../../services/studentService";
 import { useCreateStudent } from "../../hooks/student/useCreateStudent";
 import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
-import { useClass } from "../../hooks/UseClass";
+import { useClass } from "../../hooks/useClass";
 import { Loader2, ChevronDown, Check } from "lucide-react";
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 type StudentFormProps = {
   student?: StudentResponse | null;
@@ -56,6 +58,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<StudentRequest>({
     resolver: yupResolver(studentSchema as any),
@@ -73,6 +76,9 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
   });
 
   const watchedValues = watch();
+
+  const [dayOfBirth, setDayOfBirth] = useState<Date | null>(null);
+  const [issueDate, setIssueDate] = useState<Date | null>(null);
 
   // Custom dropdown state
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
@@ -113,6 +119,10 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
       };
 
       reset(editData);
+
+      // Set date for DatePicker
+      setDayOfBirth(student.dayOfBirth ? new Date(student.dayOfBirth) : null);
+      setIssueDate(student.issueDate ? new Date(student.issueDate) : null);
       setOriginalData(editData);
       setOriginalStudentClasses(
         student.classes?.map((c: any) => ({
@@ -139,6 +149,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
         classes: [],
       };
       reset(createData);
+      setDayOfBirth(null);
+      setIssueDate(null);
       setOriginalData(null);
       setOriginalStudentClasses([]);
       setStudentClasses([]); // Không tự động thêm dòng lớp khi tạo mới
@@ -151,8 +163,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
     const request: StudentRequest = {
       ...data,
       classes: studentClasses.filter(c => c.classId !== ""),
-      dayOfBirth: data.dayOfBirth ? `${data.dayOfBirth}T00:00:00` : undefined,
-      issueDate: data.issueDate ? `${data.issueDate}T00:00:00` : undefined,
+      dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] + 'T00:00:00' : undefined,
+      issueDate: issueDate ? issueDate.toISOString().split('T')[0] + 'T00:00:00' : undefined,
     };
 
     if (student) {
@@ -244,8 +256,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
       gender: watchedValues.gender || "",
       educationLevel: watchedValues.educationLevel || "",
       admissionResult: watchedValues.admissionResult || "",
-      dayOfBirth: watchedValues.dayOfBirth || "",
-      issueDate: watchedValues.issueDate || "",
+      dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] : "",
+      issueDate: issueDate ? issueDate.toISOString().split('T')[0] : "",
       address: watchedValues.address?.trim() || "",
       issuePlace: watchedValues.issuePlace?.trim() || "",
       interviewContent: watchedValues.interviewContent?.trim() || "",
@@ -347,11 +359,22 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
           {/* Ngày sinh + Giới tính */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
             <label className="sm:col-span-3 font-medium text-gray-700 pt-2">Ngày sinh</label>
-            <input
-              type="date"
-              {...register("dayOfBirth")}
-              className="sm:col-span-4 border border-gray-300 rounded-md p-3 w-full"
-            />
+            <div className="sm:col-span-4">
+              <DatePicker
+                selected={dayOfBirth}
+                onChange={(date: Date | null) => {
+                  setDayOfBirth(date);
+                  setValue("dayOfBirth", date ? date.toISOString().split('T')[0] : "");
+                }}
+                dateFormat="dd/MM/yyyy"
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                placeholderText="dd/MM/yyyy"
+                isClearable
+                showYearDropdown
+                scrollableYearDropdown
+                yearDropdownItemNumber={100}
+              />
+            </div>
 
             <label className="sm:col-span-2 font-medium text-gray-700 pt-2">Giới tính <span className="text-red-500">*</span></label>
             <div className="sm:col-span-3">
@@ -374,7 +397,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
 
           {/* CCCD + Ngày cấp */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
-            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">CCCD<span className="text-red-500">*</span></label>
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">CCCD/CMND <span className="text-red-500">*</span></label>
             <div className="sm:col-span-4">
               <input
                 {...register("identityNumber")}
@@ -390,11 +413,22 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
             </div>
 
             <label className="sm:col-span-2 font-medium text-gray-700 pt-2">Ngày cấp</label>
-            <input
-              type="date"
-              {...register("issueDate")}
-              className="sm:col-span-3 border border-gray-300 rounded-md p-3 w-full"
-            />
+            <div className="sm:col-span-3">
+              <DatePicker
+                selected={issueDate}
+                onChange={(date: Date | null) => {
+                  setIssueDate(date);
+                  setValue("issueDate", date ? date.toISOString().split('T')[0] : "");
+                }}
+                dateFormat="dd/MM/yyyy"
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                placeholderText="dd/MM/yyyy"
+                isClearable
+                showYearDropdown
+                scrollableYearDropdown
+                yearDropdownItemNumber={100}
+              />
+            </div>
           </div>
 
           {/* Nơi cấp + Địa chỉ */}
