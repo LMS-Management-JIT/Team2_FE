@@ -8,6 +8,7 @@ import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
 
 import StudentPage from '../feature/student/StudentPage'
+import TopicListPage from '../feature/topic/TopicListPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 
 
@@ -57,6 +58,15 @@ export function AppRoutes() {
           />
 
           <Route path="/modules" element={<ModuleListPage />} />
+
+          <Route
+            path="/topics"
+            element={
+              <ProtectedRoute>
+                <TopicListPage />
+              </ProtectedRoute>
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>
