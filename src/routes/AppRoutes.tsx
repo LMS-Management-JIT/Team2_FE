@@ -9,6 +9,7 @@ import { PublicRoute } from '../components/auth/PublicRoute'
 
 import StudentPage from '../feature/student/StudentPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
+import TeacherPage from '../feature/teacher/TeacherPage'
 
 
 export function AppRoutes() {
@@ -52,6 +53,14 @@ export function AppRoutes() {
             element={
               <ProtectedRoute>
                 <StudentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers"
+            element={
+              <ProtectedRoute>
+                <TeacherPage />
               </ProtectedRoute>
             }
           />
