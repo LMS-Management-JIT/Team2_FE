@@ -38,12 +38,12 @@ const StudentTable: React.FC<StudentTableProps> = ({
         <thead className="bg-orange-500 text-white font-medium whitespace-nowrap">
           <tr>
             <th className="px-4 py-3 text-center rounded-tl-xl w-12">STT</th>
-            <th className="px-4 py-3 text-center">Họ và tên</th>
-            <th className="px-4 py-3 text-center">Số điện thoại</th>
-            <th className="px-4 py-3 text-center">Email</th>
-            <th className="px-4 py-3 text-center">Lớp học</th>
-            <th className="px-4 py-3 text-center">Trạng thái</th>
-            <th className="px-4 py-3 text-center rounded-tr-xl">Thao tác</th>
+            <th className="px-4 py-3 text-center w-[180px]">Họ và tên</th>
+            <th className="px-4 py-3 text-center w-[140px]">Số điện thoại</th>
+            <th className="px-4 py-3 text-center w-[180px]">Email</th>
+            <th className="px-4 py-3 text-center w-[800px]">Lớp học</th>
+            <th className="px-4 py-3 text-center w-[300px]">Trạng thái</th>
+            <th className="px-4 py-3 text-center w-[110px] rounded-tr-xl">Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -56,15 +56,16 @@ const StudentTable: React.FC<StudentTableProps> = ({
                  onClick={() => onView(student)}
                  className="border-b border-gray-100 hover:bg-orange-50 cursor-pointer transition-colors"
                >
-                 <td className="px-4 py-4 text-center text-gray-500 font-medium">{stt}</td>
-                 <td className="px-4 py-4 font-medium text-center text-gray-900">{student.fullName}</td>
-                 <td className="px-4 py-4 text-center text-gray-700">{student.phoneNumber}</td>
-                 <td className="px-4 py-4 text-center text-gray-700">{student.email}</td>
-                 <td className="px-4 py-4 text-center text-gray-700 whitespace-pre-line">
-                   {student.classes?.map(c => c.className).join(", ") || 'Chưa có lớp'}
-                 </td>
-                 <td className="px-4 py-4 text-center">{getStatusBadge(student.status)}</td>
-                 <td className="px-4 py-4 text-center">
+                  <td className="px-4 py-4 text-center text-gray-500 font-medium">{stt}</td>
+                  <td className="px-4 py-4 font-medium text-center text-gray-900 truncate">{student.fullName}</td>
+                  <td className="px-4 py-4 text-center text-gray-700">{student.phoneNumber}</td>
+                  <td className="px-4 py-4 text-center text-gray-700 truncate">{student.email}</td>
+                  <td className="px-4 py-4 text-center text-gray-700 whitespace-pre-line max-w-[180px]">
+                    {student.classes?.map(c => c.className).join(", ") || 'Chưa có lớp'}
+                  </td>
+                  <td className="px-4 py-4 text-center">{getStatusBadge(student.status)}</td>
+                  <td className="px-4 py-4 text-center">
+
                    <div className="flex justify-center items-center gap-2">
                      <button
                        onClick={(e) => {
