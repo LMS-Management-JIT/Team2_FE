@@ -20,6 +20,9 @@ export interface ClassItem {
   mailTime?: string;
   duration?: number;
   instructors?: Instructor[];
+  scheduleDays?: number[];
+    startTime?: string;
+    endTime?: string;
 }
 
 
@@ -59,7 +62,10 @@ export const classService = {
         mailDate: item.mailDate || '',
         mailTime: item.mailTime || '',
         duration: item.duration || 0,
-        instructors: item.instructors || []
+        instructors: item.instructors || [],
+        scheduleDays: item.scheduleDays || [],
+                startTime: item.startTime || '',
+                endTime: item.endTime || ''
       })) : [];
         return {
         items,
@@ -76,6 +82,9 @@ export const classService = {
       startDate: formatDateForUI(data.startDateClass),
       endDate: formatDateForUI(data.endDateClass),
       courseId: data.course_id || data.courseId || 'N/A',
+      scheduleDays: data.scheduleDays || [],
+            startTime: data.startTime || '',
+            endTime: data.endTime || '',
       instructors: data.teachers && Array.isArray(data.teachers)
         ? data.teachers.map((t: any) => ({
             id: t.id,
@@ -100,7 +109,10 @@ export const classService = {
       status: data.status,
       description: data.description,
       note: data.note,
-      courseId: data.courseId
+      courseId: data.courseId,
+      scheduleDays: data.scheduleDays,
+            startTime: data.startTime,
+            endTime: data.endTime
     });
     return response.data;
   },
@@ -114,13 +126,16 @@ export const classService = {
       status: data.status,
       description: data.description,
       note: data.note,
-      courseId: data.courseId
+      courseId: data.courseId,
+      scheduleDays: data.scheduleDays,
+            startTime: data.startTime,
+            endTime: data.endTime
     });
     return response.data;
   },
 
-  deleteClass: async (id: string, deletedBy: string): Promise<string> => {
-    const { data } = await apiClient.delete<string>(`/classes/${id}`, { params: { deletedBy } });
-    return data;
-  }
+ deleteClass: async (id: string): Promise<string> => {
+     const { data } = await apiClient.delete<string>(`/classes/${id}`);
+     return data;
+   }
 };

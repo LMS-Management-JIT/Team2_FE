@@ -65,28 +65,23 @@ export default function LoginPage() {
               <Formik<LoginFormValues>
                 initialValues={{ email: '', password: '' }}
                 validationSchema={loginSchema}
-                onSubmit={async (values, { setSubmitting }) => {
-                  try {
-                    await login({ email: values.email, password: values.password });
+               onSubmit={async (values, { setSubmitting }) => {
+                 try {
+                   // Chỉ cần gọi mutation login.
+                   // Khi onSuccess, React Query tự gọi lại API lấy thông tin user.
+                   // Lúc lấy xong, biến isLoading = false -> PublicRoute tự động đọc Role và đá sang đúng trang!
+                   await login({ email: values.email, password: values.password });
 
-                    // Explicitly call auth/me after login
-                    const currentUser = await getCurrentUser();
+                   toast.success('Đăng nhập thành công!');
 
-                    if (currentUser && (currentUser.role !== 'ADMIN' && currentUser.roleId !== 'ADMIN')) {
-                      navigate('/403', { replace: true });
-                      return;
-                    }
-
-                    toast.success('Đăng nhập thành công');
-                    navigate('/dashboard', { replace: true });
-                  } catch (error: any) {
-                    const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
-                    toast.error(message);
-                    console.error('Login failed:', error.response?.data || error);
-                  } finally {
-                    setSubmitting(false);
-                  }
-                }}
+                 } catch (error: any) {
+                   const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
+                   toast.error(message);
+                   console.error('Login failed:', error.response?.data || error);
+                 } finally {
+                   setSubmitting(false);
+                 }
+               }}
               >
                 {({ isSubmitting, touched, errors }) => (
                   <Form className="mt-8 space-y-5">
