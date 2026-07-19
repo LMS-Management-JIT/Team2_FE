@@ -67,30 +67,12 @@ export default function LoginPage() {
                 validationSchema={loginSchema}
                onSubmit={async (values, { setSubmitting }) => {
                  try {
+                   // Chỉ cần gọi mutation login.
+                   // Khi onSuccess, React Query tự gọi lại API lấy thông tin user.
+                   // Lúc lấy xong, biến isLoading = false -> PublicRoute tự động đọc Role và đá sang đúng trang!
                    await login({ email: values.email, password: values.password });
 
-                   const currentUser = await getCurrentUser();
-
-                   if (!currentUser) {
-                     toast.error('Lỗi: Không lấy được thông tin người dùng!');
-                     return;
-                   }
-
-                   const userRole = currentUser.role || currentUser.roleId;
-
-                   if (userRole === 'ADMIN') {
-                     toast.success('Đăng nhập thành công với quyền Admin');
-                     navigate('/dashboard', { replace: true });
-                   }
-                   else if (userRole === 'TEACHER') {
-                     toast.success('Đăng nhập thành công với quyền Giảng viên');
-                     navigate('/teachers/dashboard', { replace: true });
-                     }
-                   else {
-                     toast.error('Tài khoản của bạn chưa được phân quyền truy cập.');
-                     await logout();
-                     navigate('/login', { replace: true });
-                   }
+                   toast.success('Đăng nhập thành công!');
 
                  } catch (error: any) {
                    const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
