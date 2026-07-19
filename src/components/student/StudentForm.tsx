@@ -7,6 +7,8 @@ import { useCreateStudent } from "../../hooks/student/useCreateStudent";
 import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
 import { useClass } from "../../hooks/useClass";
 import { Loader2, ChevronDown, Check } from "lucide-react";
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 type StudentFormProps = {
   student?: StudentResponse | null;
@@ -33,8 +35,8 @@ const studentSchema = yup.object().shape({
   identityNumber: yup
     .string()
     .trim()
-    .required("CCCD/CMND là bắt buộc")
-    .matches(/^[0-9]{12}$/, "CCCD/CMND phải đúng 12 số"),
+    .required("CCCD là bắt buộc")
+    .matches(/^[0-9]{12}$/, "CCCD phải đúng 12 số"),
   gender: yup
     .string()
     .required("Giới tính là bắt buộc")
@@ -56,6 +58,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<StudentRequest>({
     resolver: yupResolver(studentSchema as any),
@@ -73,6 +76,9 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
   });
 
   const watchedValues = watch();
+
+  const [dayOfBirth, setDayOfBirth] = useState<Date | null>(null);
+  const [issueDate, setIssueDate] = useState<Date | null>(null);
 
   // Custom dropdown state
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
@@ -113,6 +119,10 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
       };
 
       reset(editData);
+
+      // Set date for DatePicker
+      setDayOfBirth(student.dayOfBirth ? new Date(student.dayOfBirth) : null);
+      setIssueDate(student.issueDate ? new Date(student.issueDate) : null);
       setOriginalData(editData);
       setOriginalStudentClasses(
         student.classes?.map((c: any) => ({
@@ -139,6 +149,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
         classes: [],
       };
       reset(createData);
+      setDayOfBirth(null);
+      setIssueDate(null);
       setOriginalData(null);
       setOriginalStudentClasses([]);
       setStudentClasses([]); // Không tự động thêm dòng lớp khi tạo mới
@@ -151,8 +163,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
     const request: StudentRequest = {
       ...data,
       classes: studentClasses.filter(c => c.classId !== ""),
-      dayOfBirth: data.dayOfBirth ? `${data.dayOfBirth}T00:00:00` : undefined,
-      issueDate: data.issueDate ? `${data.issueDate}T00:00:00` : undefined,
+      dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] + 'T00:00:00' : undefined,
+      issueDate: issueDate ? issueDate.toISOString().split('T')[0] + 'T00:00:00' : undefined,
     };
 
     if (student) {
@@ -244,8 +256,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
       gender: watchedValues.gender || "",
       educationLevel: watchedValues.educationLevel || "",
       admissionResult: watchedValues.admissionResult || "",
-      dayOfBirth: watchedValues.dayOfBirth || "",
-      issueDate: watchedValues.issueDate || "",
+      dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] : "",
+      issueDate: issueDate ? issueDate.toISOString().split('T')[0] : "",
       address: watchedValues.address?.trim() || "",
       issuePlace: watchedValues.issuePlace?.trim() || "",
       interviewContent: watchedValues.interviewContent?.trim() || "",
@@ -279,12 +291,12 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
   return (
     <div className="w-full">
 
-      <div className="bg-white border border-orange-400 rounded-xl p-8 shadow-sm">
+      <div className="bg-white border border-orange-400 rounded-xl p-6 md:p-8 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
            {/* Họ và tên + Trạng thái (chỉ hiện khi Edit) */}
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">Họ và tên <span className="text-red-500">*</span></label>
-            <div className="col-span-5">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">Họ và tên <span className="text-red-500">*</span></label>
+            <div className="sm:col-span-4">
               <input
                 {...register("fullName")}
                 className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
@@ -297,21 +309,25 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               )}
             </div>
             {isEditMode && (
-              <div className="col-span-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái học viên</label>
-                <select {...register("status")} className="w-full border border-gray-300 rounded-md p-3">
-                  <option value="ACTIVE">ACTIVE</option>
-                  <option value="INACTIVE">INACTIVE</option>
-                </select>
+              <div className="sm:col-span-5">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                  <label className="sm:col-span-4 font-medium text-gray-700">Trạng thái</label>
+                  <div className="sm:col-span-8">
+                    <select {...register("status")} className="w-full border border-gray-300 rounded-md p-3">
+                      <option value="ACTIVE">Hoạt động</option>
+                      <option value="INACTIVE">Không hoạt động</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             )}
           </div>
 
 
           {/* Email + SĐT */}
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">Email <span className="text-red-500">*</span></label>
-            <div className="col-span-4">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">Email <span className="text-red-500">*</span></label>
+            <div className="sm:col-span-4">
               <input
                 {...register("email")}
                 type="email"
@@ -325,8 +341,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               )}
             </div>
 
-            <label className="col-span-2 text-right font-medium text-gray-700">Số điện thoại <span className="text-red-500">*</span></label>
-            <div className="col-span-3">
+            <label className="sm:col-span-2 font-medium text-gray-700 pt-2">Số điện thoại <span className="text-red-500">*</span></label>
+            <div className="sm:col-span-3">
               <input
                 {...register("phoneNumber")}
                 className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
@@ -341,16 +357,27 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
           </div>
 
           {/* Ngày sinh + Giới tính */}
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">Ngày sinh</label>
-            <input
-              type="date"
-              {...register("dayOfBirth")}
-              className="col-span-4 border border-gray-300 rounded-md p-3"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">Ngày sinh</label>
+            <div className="sm:col-span-4">
+              <DatePicker
+                selected={dayOfBirth}
+                onChange={(date: Date | null) => {
+                  setDayOfBirth(date);
+                  setValue("dayOfBirth", date ? date.toISOString().split('T')[0] : "");
+                }}
+                dateFormat="dd/MM/yyyy"
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                placeholderText="dd/MM/yyyy"
+                isClearable
+                showYearDropdown
+                scrollableYearDropdown
+                yearDropdownItemNumber={100}
+              />
+            </div>
 
-            <label className="col-span-2 text-right font-medium text-gray-700">Giới tính <span className="text-red-500">*</span></label>
-            <div className="col-span-3">
+            <label className="sm:col-span-2 font-medium text-gray-700 pt-2">Giới tính <span className="text-red-500">*</span></label>
+            <div className="sm:col-span-3">
               <select
                 {...register("gender")}
                 className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
@@ -369,9 +396,9 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
           </div>
 
           {/* CCCD + Ngày cấp */}
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">CCCD/CMND <span className="text-red-500">*</span></label>
-            <div className="col-span-4">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">CCCD/CMND <span className="text-red-500">*</span></label>
+            <div className="sm:col-span-4">
               <input
                 {...register("identityNumber")}
                 className={`w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
@@ -385,29 +412,40 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               )}
             </div>
 
-            <label className="col-span-2 text-right font-medium text-gray-700">Ngày cấp</label>
-            <input
-              type="date"
-              {...register("issueDate")}
-              className="col-span-3 border border-gray-300 rounded-md p-3"
-            />
+            <label className="sm:col-span-2 font-medium text-gray-700 pt-2">Ngày cấp</label>
+            <div className="sm:col-span-3">
+              <DatePicker
+                selected={issueDate}
+                onChange={(date: Date | null) => {
+                  setIssueDate(date);
+                  setValue("issueDate", date ? date.toISOString().split('T')[0] : "");
+                }}
+                dateFormat="dd/MM/yyyy"
+                className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                placeholderText="dd/MM/yyyy"
+                isClearable
+                showYearDropdown
+                scrollableYearDropdown
+                yearDropdownItemNumber={100}
+              />
+            </div>
           </div>
 
           {/* Nơi cấp + Địa chỉ */}
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">Nơi cấp</label>
-            <input {...register("issuePlace")} className="col-span-9 border border-gray-300 rounded-md p-3" />
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">Nơi cấp</label>
+            <input {...register("issuePlace")} className="sm:col-span-9 border border-gray-300 rounded-md p-3 w-full" />
           </div>
 
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">Địa chỉ</label>
-            <input {...register("address")} className="col-span-9 border border-gray-300 rounded-md p-3" />
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">Địa chỉ</label>
+            <input {...register("address")} className="sm:col-span-9 border border-gray-300 rounded-md p-3 w-full" />
           </div>
 
           {/* Trình độ + Kết quả */}
-          <div className="grid grid-cols-12 gap-6 items-center">
-            <label className="col-span-3 font-medium text-gray-700">Trình độ học vấn</label>
-            <div className="col-span-4">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium text-gray-700 pt-2">Trình độ học vấn</label>
+            <div className="sm:col-span-4">
               <select
                 {...register("educationLevel")}
                 className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -419,8 +457,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               </select>
             </div>
 
-            <label className="col-span-2 text-right font-medium text-gray-700">Kết quả phỏng vấn</label>
-            <div className="col-span-3">
+            <label className="sm:col-span-2 font-medium text-gray-700 pt-2">Kết quả phỏng vấn</label>
+            <div className="sm:col-span-3">
               <select
                 {...register("admissionResult")}
                 className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -433,20 +471,20 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
           </div>
 
           {/* Phỏng vấn + Mô tả */}
-          <div className="grid grid-cols-12 gap-6 items-start">
-            <label className="col-span-3 font-medium mt-2 text-gray-700">Nội dung phỏng vấn</label>
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium pt-2 text-gray-700">Nội dung phỏng vấn</label>
             <textarea
               {...register("interviewContent")}
-              className="col-span-9 border border-gray-300 rounded-md p-3 h-24 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="sm:col-span-9 border border-gray-300 rounded-md p-3 h-24 focus:outline-none focus:ring-2 focus:ring-orange-500 w-full"
               placeholder="Nhập nội dung phỏng vấn..."
             />
           </div>
 
-          <div className="grid grid-cols-12 gap-6 items-start">
-            <label className="col-span-3 font-medium mt-2 text-gray-700">Mô tả</label>
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <label className="sm:col-span-3 font-medium pt-2 text-gray-700">Mô tả</label>
             <textarea
               {...register("description")}
-              className="col-span-9 border border-gray-300 rounded-md p-3 h-24 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="sm:col-span-9 border border-gray-300 rounded-md p-3 h-24 focus:outline-none focus:ring-2 focus:ring-orange-500 w-full"
               placeholder="Nhập mô tả thêm..."
             />
           </div>
@@ -466,8 +504,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
 
             {studentClasses.map((item, index) => (
               <div key={index} className="border border-orange-200 rounded-xl p-5 mb-4 bg-orange-50">
-                <div className="grid grid-cols-12 gap-6 items-center">
-                   <div className="col-span-7">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+                   <div className="sm:col-span-7">
                      <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
                      <div className="relative" ref={(el) => { dropdownRefs.current[index] = el; }}>
                        <button
@@ -507,21 +545,22 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
                    </div>
 
 
-                  {/* Chỉ hiển thị chọn status khi Edit và là lớp đã tồn tại */}
-                  {isEditMode && student?.classes?.[index] && (
-                    <div className="col-span-5">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
-                      <select
-                        value={item.status}
-                        onChange={(e) => updateClassStatus(index, e.target.value)}
-                        className="w-full border border-gray-300 rounded-md p-3"
-                      >
-                        <option value="WAITING">WAITING</option>
-                        <option value="STUDYING">STUDYING</option>
-                        <option value="FINISHED">FINISHED</option>
-                      </select>
-                    </div>
-                  )}
+                   {/* Chỉ hiển thị chọn status khi Edit và là lớp đã tồn tại */}
+                   {isEditMode && student?.classes?.[index] && (
+                     <div className="sm:col-span-5">
+                       <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
+                       <select
+                         value={item.status}
+                         onChange={(e) => updateClassStatus(index, e.target.value)}
+                         className="w-full border border-gray-300 rounded-md p-3"
+                       >
+                         <option value="WAITING">WAITING</option>
+                         <option value="STUDYING">STUDYING</option>
+                         <option value="FINISHED">FINISHED</option>
+                       </select>
+                     </div>
+                   )}
+
                 </div>
 
                 <div className="flex justify-end mt-4">

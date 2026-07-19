@@ -1,80 +1,124 @@
-import axios from 'axios';
+import { apiClient } from "./apiClient";
 
-export interface TeacherResponse {
-  id: string;
-  profileId: string;
-  specialization: string;
-  qualification: string;
-  certifications: string;
-  available: boolean;
-  deleted: boolean;
-  createDate: string;
-  updateDate: string;
-  createdBy: string;
-  updatedBy: string;
-  classNames: string[];
-}
+export type TeacherClassRequest = {
+  classId: string;
+};
 
-export interface TeacherStatsResponse {
-  totalClasses: number;
-  totalStudents: number;
-}
-
-export interface TeacherScheduleResponse {
-  id: string;
+export type TeacherClassResponse = {
   classId: string;
   className: string;
-  title: string;
-  sessionDate: string;
-  startTime: string;
-  endTime: string;
-  location: string;
-}
-const API_URL = 'http://localhost:1010/api/teachers';
-
-const getAuthHeaders = () => {
-  const tokenRow = document.cookie
-    .split('; ')
-    .find(row => row.startsWith('accessToken='));
-
-  const token = tokenRow ? tokenRow.split('=')[1] : null;
-
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  };
 };
-export const teacherService = {
 
-      getTeacherIdByAccountId: async (accountId: string) => {
-        const response = await axios.get<{teacherId: string}>(`${API_URL}/account/${accountId}/id`, getAuthHeaders());
-        return response.data.teacherId;
+export type TeacherListResponse = {
+  items: TeacherResponse[];
+  totalPages: number;
+  totalElements?: number;
+};
+
+export type TeacherRequest = {
+  email: string;
+  fullName: string;
+  phoneNumber: string;
+  dayOfBirth?: string;
+  gender?: string;
+  address?: string;
+  specialization?: string;
+  qualification?: string;
+  certifications?: string;
+  available?: boolean;
+  classes: TeacherClassRequest[];
+  requestedBy?: string;
+};
+
+export type TeacherResponse = {
+  id: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  gender?: string;
+  dayOfBirth?: string;
+  address?: string;
+  specialization?: string;
+  qualification?: string;
+  certifications?: string;
+  available?: boolean;
+  deleted?: boolean;
+  createDate?: string;
+  updateDate?: string;
+  createdBy?: string;
+  updatedBy?: string;
+  classes?: TeacherClassResponse[];
+};
+
+/**
+ * GET /api/teachers
+ */
+export async function getAllTeachers(
+  page = 1,
+  size = 20,
+  keyword = "",
+  classId = "",
+  available = ""
+): Promise<TeacherListResponse> {
+  const response = await apiClient.get<TeacherListResponse>(
+    "/teachers",
+    {
+      params: {
+        page,
+        size,
+        keyword,
+        classId,
+        available,
       },
-  getAllTeachers: async () => {
-    const response = await axios.get<TeacherResponse[]>(API_URL, getAuthHeaders());
-    return response.data;
-  },
+    }
+  );
 
-  getTeacherDetail: async (id: string) => {
-    const response = await axios.get<TeacherResponse>(`${API_URL}/${id}`, getAuthHeaders());
-    return response.data;
-  },
+  return response.data;
+}
 
-  getTeacherStats: async (id: string) => {
-    const response = await axios.get<TeacherStatsResponse>(`${API_URL}/${id}/stats`, getAuthHeaders());
-    return response.data;
-  },
+/**
+ * GET /api/teachers/{id}
+ */
+export async function getTeacherById(id: string): Promise<TeacherResponse> {
+  const response = await apiClient.get<TeacherResponse>(`/teachers/${id}`);
+  return response.data;
+}
 
-  getTeacherSchedules: async (id: string) => {
-    const response = await axios.get<TeacherScheduleResponse[]>(`${API_URL}/${id}/schedules`, getAuthHeaders());
-    return response.data;
-  },
-  getTeacherClasses: async (teacherId: string, params: any) => {
-      const response = await axios.get(`${API_URL}/${teacherId}/classes`, {
-          params,
-          ...getAuthHeaders()
-      });
-      return response.data;
-  }
-};
+/**
+ * POST /api/teachers
+ */
+export async function createTeacher(
+  request: TeacherRequest
+): Promise<string> {
+  const response = await apiClient.post<string>("/teachers", request);
+  return response.data;
+}
+
+/**
+ * PUT /api/teachers/{id}
+ */
+export async function updateTeacher(
+  id: string,
+  request: TeacherRequest
+): Promise<string> {
+  const response = await apiClient.put<string>(`/teachers/${id}`, request);
+  return response.data;
+}
+
+/**
+ * DELETE /api/teachers/{id}
+ */
+export async function deleteTeacher(
+  id: string,
+  deletedBy: string = "admin"
+): Promise<string> {
+  const response = await apiClient.delete<string>(
+    `/teachers/${id}`,
+    {
+      params: {
+        deletedBy,
+      },
+    }
+  );
+  return response.data;
+}
