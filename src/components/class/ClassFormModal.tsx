@@ -114,7 +114,22 @@ const classSchema = yup.object().shape({
           end.setHours(0, 0, 0, 0);
 
           return end.getTime() <= today.getTime();
-        })
+        }),
+    scheduleDays: yup.array()
+          .of(yup.number())
+          .min(1, 'Vui lòng chọn ít nhất 1 ngày học trong tuần!'),
+
+        startTime: yup.string()
+          .required('Vui lòng chọn giờ bắt đầu!'),
+
+        endTime: yup.string()
+          .required('Vui lòng chọn giờ kết thúc!')
+          .test('is-after-start-time', 'Giờ kết thúc phải lớn hơn giờ bắt đầu!', function (value) {
+            const { startTime } = this.parent;
+            if (!startTime || !value) return true;
+            // So sánh chuỗi trực tiếp, ví dụ "21:30" > "18:30"
+            return value > startTime;
+          })
 });
   const handleSubmit = async (data: any) => {
       try {

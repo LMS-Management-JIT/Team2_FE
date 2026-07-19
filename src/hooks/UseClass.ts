@@ -55,21 +55,21 @@ export const useClass = () => {
     }
   };
 
-  const removeClass = async (id: string, deletedBy: string = 'admin') => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        await classService.deleteClass(id, deletedBy);
-        return { success: true };
-      } catch (err: any) {
-        const status = err.response?.status;
-        const message = err.response?.data?.message || err.response?.data || 'Lỗi khi xóa lớp học';
-        setError(message);
-        return { success: false, status, message }; // Trả về chi tiết lỗi
-      } finally {
-        setIsLoading(false);
-      }
-    };
+ const removeClass = async (id: string) => {
+       setIsLoading(true);
+       setError(null);
+       try {
+         await classService.deleteClass(id);
+         return { success: true };
+       } catch (err: any) {
+         const status = err.response?.status;
+         const message = err.response?.data?.message || err.response?.data || 'Lỗi khi xóa lớp học';
+         setError(message);
+         return { success: false, status, message };
+       } finally {
+         setIsLoading(false);
+       }
+     };
 
   return {
     classes,

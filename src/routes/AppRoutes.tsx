@@ -4,6 +4,8 @@ import ModuleListPage from '../feature/module/ModuleListPage'
 import LoginPage from '../feature/login/LoginPage'
 import DashboardPage from '../feature/dashboard/DashboardPage'
 import ClassListPage from '../feature/class/ClassListPage'
+import TeacherDashboardPage from '../feature/teacher/TeacherDashboardPage'
+import TeacherClassPage from '../feature/teacher/TeacherClassPage'
 import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
 
@@ -34,7 +36,22 @@ export function AppRoutes() {
               </ProtectedRoute>
             }
           />
-
+            <Route
+            path="/teachers/dashboard"
+            element={
+              <ProtectedRoute>
+                <TeacherDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+                    <Route
+                      path="/teachers/classes"
+                      element={
+                        <ProtectedRoute>
+                          <TeacherClassPage />
+                        </ProtectedRoute>
+                      }
+                    />
           <Route
             path="/classes"
             element={

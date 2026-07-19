@@ -65,31 +65,41 @@ export default function LoginPage() {
               <Formik<LoginFormValues>
                 initialValues={{ email: '', password: '' }}
                 validationSchema={loginSchema}
-                onSubmit={async (values, { setSubmitting }) => {
-                  try {
-                    await login({ email: values.email, password: values.password });
+               onSubmit={async (values, { setSubmitting }) => {
+                 try {
+                   await login({ email: values.email, password: values.password });
 
-                    // Explicitly call auth/me after login
-                    const currentUser = await getCurrentUser();
+                   const currentUser = await getCurrentUser();
 
-                    if (currentUser && (currentUser.role !== 'ADMIN' && currentUser.roleId !== 'ADMIN')) {
-                      toast.error('Bạn không có quyền truy cập. Chỉ ADMIN mới được phép.');
-                      // Optional: auto logout non-admin
-                      await logout();
-                      navigate('/login', { replace: true });
-                      return;
-                    }
+                   if (!currentUser) {
+                     toast.error('Lỗi: Không lấy được thông tin người dùng!');
+                     return;
+                   }
 
-                    toast.success('Đăng nhập thành công');
-                    navigate('/dashboard', { replace: true });
-                  } catch (error: any) {
-                    const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
-                    toast.error(message);
-                    console.error('Login failed:', error.response?.data || error);
-                  } finally {
-                    setSubmitting(false);
-                  }
-                }}
+                   const userRole = currentUser.role || currentUser.roleId;
+
+                   if (userRole === 'ADMIN') {
+                     toast.success('Đăng nhập thành công với quyền Admin');
+                     navigate('/dashboard', { replace: true });
+                   }
+                   else if (userRole === 'TEACHER') {
+                     toast.success('Đăng nhập thành công với quyền Giảng viên');
+                     navigate('/teachers/dashboard', { replace: true });
+                     }
+                   else {
+                     toast.error('Tài khoản của bạn chưa được phân quyền truy cập.');
+                     await logout();
+                     navigate('/login', { replace: true });
+                   }
+
+                 } catch (error: any) {
+                   const message = error.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
+                   toast.error(message);
+                   console.error('Login failed:', error.response?.data || error);
+                 } finally {
+                   setSubmitting(false);
+                 }
+               }}
               >
                 {({ isSubmitting, touched, errors }) => (
                   <Form className="mt-8 space-y-5">
