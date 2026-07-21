@@ -12,6 +12,7 @@ import { PublicRoute } from '../components/auth/PublicRoute'
 import StudentPage from '../feature/student/StudentPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 import TeacherPage from '../feature/teacher/TeacherPage'
+import ReportPage from '../feature/report/ReportPage'
 
 export function AppRoutes() {
   return (
@@ -69,6 +70,14 @@ export function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
                 <ModuleListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <ReportPage />
               </ProtectedRoute>
             }
           />
