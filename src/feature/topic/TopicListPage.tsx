@@ -1,236 +1,179 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { BookOpen, Filter, Plus, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
-import TopicSidebar from '../../components/topic/TopicSidebar';
-import TopicLessonPanel from '../../components/lesson/TopicLessonPanel';
-import LessonLibrary from '../../components/lesson/LessonLibrary';
+import { Pagination } from '../../components/common/Pagination';
 import { useTopic } from '../../hooks/useTopic';
-import { useLesson } from '../../hooks/useLesson';
 import type { TopicResponse } from '../../services/topicService';
-import type { LessonResponse } from '../../services/lessonService';
 
-const TOPIC_PAGE_SIZE = 10;
-const LESSON_PAGE_SIZE = 10;
+const PAGE_SIZE = 10;
+
+const formatDuration = (minutes: number) => {
+  if (!minutes) return '0m';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}m`;
+};
 
 const TopicListPage: React.FC = () => {
-  const {
-    topics,
-    totalPages: topicTotalPages,
-    isLoading: topicsLoading,
-    error: topicsError,
-    fetchTopics,
-  } = useTopic();
-  const {
-    topicLessons,
-    libraryLessons,
-    libraryTotalPages,
-    isLoading: lessonsLoading,
-    isLibraryLoading,
-    error: lessonsError,
-    setTopicLessons,
-    fetchLessonsByTopic,
-    fetchLessonLibrary,
-    saveOrder,
-    assignToTopic,
-  } = useLesson();
+  const navigate = useNavigate();
+  const { topics, totalPages, isLoading, error, fetchTopics } = useTopic();
 
-  const [selectedTopic, setSelectedTopic] = useState<TopicResponse | null>(null);
-  const [topicSearch, setTopicSearch] = useState('');
-  const [topicSearchQuery, setTopicSearchQuery] = useState('');
-  const [lessonSearch, setLessonSearch] = useState('');
-  const [lessonSearchQuery, setLessonSearchQuery] = useState('');
-  const [topicPage, setTopicPage] = useState(1);
-  const [lessonPage, setLessonPage] = useState(1);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-  const [libraryDragLesson, setLibraryDragLesson] = useState<LessonResponse | null>(null);
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState('');
+  const [name, setName] = useState('');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setTopicSearchQuery(topicSearch.trim());
-      setTopicPage(1);
+    const t = window.setTimeout(() => {
+      setName(searchInput.trim());
+      setPage(1);
     }, 300);
-    return () => window.clearTimeout(timer);
-  }, [topicSearch]);
+    return () => window.clearTimeout(t);
+  }, [searchInput]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setLessonSearchQuery(lessonSearch.trim());
-      setLessonPage(1);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [lessonSearch]);
+    fetchTopics({ page, size: PAGE_SIZE, name: name || undefined });
+  }, [fetchTopics, page, name]);
 
-  useEffect(() => {
-    fetchTopics({
-      page: topicPage,
-      size: TOPIC_PAGE_SIZE,
-      name: topicSearchQuery || undefined,
-    });
-  }, [fetchTopics, topicPage, topicSearchQuery]);
-
-  useEffect(() => {
-    fetchLessonLibrary({
-      page: lessonPage,
-      size: LESSON_PAGE_SIZE,
-      name: lessonSearchQuery || undefined,
-    });
-  }, [fetchLessonLibrary, lessonPage, lessonSearchQuery]);
-
-  useEffect(() => {
-    if (selectedTopic?.id) {
-      fetchLessonsByTopic(selectedTopic.id);
-    } else {
-      setTopicLessons([]);
-    }
-  }, [selectedTopic?.id, fetchLessonsByTopic, setTopicLessons]);
-
-  const visibleLibrary = useMemo(() => {
-    const assignedIds = new Set(topicLessons.map((l) => l.id));
-    return libraryLessons.filter((l) => !assignedIds.has(l.id));
-  }, [libraryLessons, topicLessons]);
-
-  const handleSelectTopic = useCallback((topic: TopicResponse) => {
-    setSelectedTopic(topic);
-  }, []);
-
-  const handleCreateTopic = () => {
-    toast.info('Tính năng tạo topic sẽ được bổ sung');
-  };
-
-  const handleAddLesson = () => {
-    toast.info('Tính năng tạo lesson sẽ được bổ sung');
-  };
-
-  const handleSaveOrder = async () => {
-    if (!selectedTopic) return;
-    const result = await saveOrder(
-      selectedTopic.id,
-      topicLessons.map((l) => l.id),
-    );
-    if (result.success) {
-      toast.success('Đã lưu thứ tự lesson');
-    } else {
-      toast.error(result.message || 'Không thể lưu thứ tự');
-    }
-  };
-
-  const handleAssign = async (lesson: LessonResponse) => {
-    if (!selectedTopic) {
-      toast.error('Chọn topic trước khi gán lesson');
-      return;
-    }
-    if (topicLessons.some((l) => l.id === lesson.id)) {
-      toast.info('Lesson đã có trong topic');
-      return;
-    }
-
-    const result = await assignToTopic(selectedTopic.id, lesson.id);
-    if (result.success) {
-      setTopicLessons([...topicLessons, lesson]);
-      toast.success(`Đã thêm "${lesson.name}" vào topic`);
-    } else {
-      setTopicLessons([...topicLessons, lesson]);
-      toast.warning(result.message || 'API gán lesson chưa sẵn sàng — đã thêm local');
-    }
-  };
-
-  const handleReorderDragStart = (index: number) => {
-    setDragIndex(index);
-  };
-
-  const handleReorderDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    setDragOverIndex(index);
-  };
-
-  const handleReorderDrop = (index: number) => {
-    if (dragIndex === null || dragIndex === index) {
-      setDragIndex(null);
-      setDragOverIndex(null);
-      return;
-    }
-    const next = [...topicLessons];
-    const [moved] = next.splice(dragIndex, 1);
-    next.splice(index, 0, moved);
-    setTopicLessons(next);
-    setDragIndex(null);
-    setDragOverIndex(null);
-  };
-
-  const handleReorderDragEnd = () => {
-    setDragIndex(null);
-    setDragOverIndex(null);
-  };
-
-  const handleLibraryDragStart = (lesson: LessonResponse) => {
-    setLibraryDragLesson(lesson);
-  };
-
-  const handlePanelDropFromLibrary = async () => {
-    if (libraryDragLesson) {
-      await handleAssign(libraryDragLesson);
-      setLibraryDragLesson(null);
-    }
+  const handleOpenLessons = (topic: TopicResponse) => {
+    navigate(`/topics/${topic.id}/lessons`);
   };
 
   return (
-    <div className="-m-3 flex h-[calc(100vh-4rem-1.5rem)] min-h-[520px] flex-col overflow-hidden rounded border border-gray-200 bg-white sm:-m-6 sm:h-[calc(100vh-4rem-3rem)]">
-      {(topicsError || lessonsError) && (
-        <div className="border-b border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-          {topicsError || lessonsError}
+    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">Topics</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Click một topic để quản lý lesson (thêm, gỡ, sắp xếp).
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen((v) => !v)}
+            className={[
+              'flex h-10 w-10 items-center justify-center rounded text-white',
+              isFilterOpen || name ? 'bg-orange-600' : 'bg-orange-500 hover:bg-orange-600',
+            ].join(' ')}
+            aria-label="Bộ lọc"
+          >
+            <Filter size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => toast.info('Tính năng tạo topic sẽ được bổ sung')}
+            className="inline-flex h-10 items-center gap-1.5 rounded bg-orange-500 px-3 text-sm font-medium text-white hover:bg-orange-600"
+          >
+            <Plus size={16} />
+            New Topic
+          </button>
+        </div>
+      </div>
+
+      {isFilterOpen && (
+        <div className="mb-5 rounded-lg border border-orange-100 bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-3 md:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+              <input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Tìm theo tên topic..."
+                className="w-full rounded border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-orange-500"
+              />
+            </div>
+            {name && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput('');
+                  setName('');
+                  setPage(1);
+                }}
+                className="inline-flex items-center justify-center rounded border border-gray-300 px-3 py-2.5 text-gray-600 hover:bg-gray-50"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="h-56 shrink-0 border-b border-gray-200 lg:h-auto lg:border-b-0">
-          <TopicSidebar
-            topics={topics}
-            selectedTopicId={selectedTopic?.id ?? null}
-            search={topicSearch}
-            isLoading={topicsLoading}
-            currentPage={topicPage}
-            totalPages={topicTotalPages}
-            onSearchChange={setTopicSearch}
-            onSelect={handleSelectTopic}
-            onCreate={handleCreateTopic}
-            onPageChange={setTopicPage}
-          />
+      {error && (
+        <div className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+          {error}
         </div>
+      )}
 
-        <div
-          className="min-h-0 min-w-0 flex-1"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={handlePanelDropFromLibrary}
-        >
-          <TopicLessonPanel
-            topic={selectedTopic}
-            lessons={topicLessons}
-            isLoading={!!selectedTopic && lessonsLoading}
-            onSaveOrder={handleSaveOrder}
-            onDragStart={handleReorderDragStart}
-            onDragOver={handleReorderDragOver}
-            onDrop={handleReorderDrop}
-            onDragEnd={handleReorderDragEnd}
-            dragOverIndex={dragOverIndex}
-          />
-        </div>
-
-        <div className="h-56 shrink-0 border-t border-gray-200 lg:h-auto lg:border-t-0">
-          <LessonLibrary
-            lessons={visibleLibrary}
-            search={lessonSearch}
-            isLoading={isLibraryLoading}
-            disabled={!selectedTopic}
-            currentPage={lessonPage}
-            totalPages={libraryTotalPages}
-            onSearchChange={setLessonSearch}
-            onAddLesson={handleAddLesson}
-            onAssign={handleAssign}
-            onDragStart={handleLibraryDragStart}
-            onPageChange={setLessonPage}
-          />
-        </div>
+      <div className="overflow-hidden rounded border border-orange-200 bg-white">
+        {isLoading ? (
+          <div className="p-10 text-center text-sm text-gray-500">Đang tải topics...</div>
+        ) : topics.length === 0 ? (
+          <div className="p-10 text-center text-sm text-gray-500">Chưa có topic nào</div>
+        ) : (
+          <table className="w-full min-w-[700px] text-left text-sm">
+            <thead className="bg-orange-500 text-white">
+              <tr>
+                <th className="w-14 px-4 py-3 text-center font-medium">STT</th>
+                <th className="px-4 py-3 font-medium">Topic Name</th>
+                <th className="w-28 px-4 py-3 text-center font-medium">Lessons</th>
+                <th className="w-28 px-4 py-3 text-center font-medium">Duration</th>
+                <th className="w-28 px-4 py-3 text-center font-medium">Status</th>
+                <th className="w-36 px-4 py-3 text-center font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topics.map((topic, index) => (
+                <tr
+                  key={topic.id}
+                  onClick={() => handleOpenLessons(topic)}
+                  className="cursor-pointer border-b border-gray-100 hover:bg-orange-50"
+                >
+                  <td className="px-4 py-3 text-center text-gray-500">
+                    {(page - 1) * PAGE_SIZE + index + 1}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-gray-900">{topic.name}</td>
+                  <td className="px-4 py-3 text-center text-gray-600">{topic.lessonCount}</td>
+                  <td className="px-4 py-3 text-center text-gray-600">
+                    {formatDuration(topic.totalDurationMinutes)}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={[
+                        'inline-block rounded px-2 py-0.5 text-[11px] font-semibold',
+                        topic.status === 'PUBLISHED'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-200 text-gray-600',
+                      ].join(' ')}
+                    >
+                      {topic.status === 'PUBLISHED' ? 'Published' : 'Draft'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenLessons(topic);
+                      }}
+                      className="inline-flex items-center gap-1 rounded bg-orange-100 px-2.5 py-1.5 text-xs font-medium text-orange-700 hover:bg-orange-200"
+                    >
+                      <BookOpen size={14} />
+                      Lessons
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
+
+      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
     </div>
   );
 };

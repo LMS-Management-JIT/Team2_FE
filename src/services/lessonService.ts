@@ -113,7 +113,7 @@ export const lessonService = {
 
   getLessonsByTopic: async (topicId: string): Promise<LessonResponse[]> => {
     try {
-      const { data } = await apiClient.get(`/topics/${topicId}/lessons`);
+      const { data } = await apiClient.get(`/topics/${topicId}/content`);
       if (Array.isArray(data)) return data.map(normalizeLesson);
       return normalizePage(data, 0, 100).data;
     } catch {
