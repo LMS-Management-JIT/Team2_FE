@@ -82,7 +82,9 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
   const [available, setAvailable] = useState(true);
 
   useEffect(() => {
-    fetchClasses({ size: 100 });
+    fetchClasses({ 
+      size: 100 
+    });
   }, [fetchClasses]);
 
   useEffect(() => {
@@ -422,57 +424,105 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
               </button>
             </div>
 
-            {teacherClasses.map((item, index) => (
-              <div key={index} className="border border-orange-200 rounded-xl p-5 mb-4 bg-orange-50">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
-                   <div className="sm:col-span-8">
-                     <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
-                     <div className="relative" ref={(el) => { dropdownRefs.current[index] = el; }}>
-                        <button
-                          type="button"
-                          onClick={() => toggleDropdown(index)}
-                          disabled={isEditMode && index < originalTeacherClasses.length}
-                          className="w-full border border-gray-300 rounded-md p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-500"
-                        >
-                          <span className={item.classId ? "text-gray-900" : "text-gray-400"}>
-                            {item.classId 
-                              ? classes.find(c => c.id === item.classId)?.name || "-- Chọn lớp --"
-                              : "-- Chọn lớp --"}
-                          </span>
-                        <ChevronDown className={`w-4 h-4 transition-transform ${openDropdownIndex === index ? 'rotate-180' : ''}`} />
-                      </button>
+            {teacherClasses.map((item, index) => {
+              const isOriginalClass = isEditMode && index < originalTeacherClasses.length;
+              const classInfo = classes.find(c => c.id === item.classId);
 
-                      {openDropdownIndex === index && (
-                        <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-[280px] overflow-auto py-1">
-                          {classes.map((c) => (
-                            <div
-                              key={c.id}
-                              onClick={() => selectClass(index, c.id)}
-                              className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${
-                                item.classId === c.id ? 'bg-orange-50 text-orange-600' : 'text-gray-700'
-                              }`}
-                            >
-                              {item.classId === c.id && <Check className="w-4 h-4" />}
-                              <span>{c.name}</span>
+              const getStatusBadge = (status?: string) => {
+                const upper = status?.toUpperCase();
+                switch (upper) {
+                  case 'ACTIVE':
+                    return <span className="px-3 py-1 text-xs font-medium bg-green-100 text-green-700 rounded-full">Đang diễn ra</span>;
+                  case 'INACTIVE':
+                    return <span className="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full">Tạm dừng</span>;
+                  case 'COMPLETED':
+                    return <span className="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">Hoàn thành</span>;
+                  case 'CANCELLED':
+                    return <span className="px-3 py-1 text-xs font-medium bg-red-100 text-red-700 rounded-full">Đã hủy</span>;
+                  default:
+                    return <span className="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded-full">{status || 'Không xác định'}</span>;
+                }
+              };
+
+              return (
+                <div key={index} className="border border-orange-200 rounded-xl p-6 mb-4 bg-white">
+                  {isOriginalClass ? (
+                    // Lớp cũ - hiển thị chi tiết
+                    <>
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <div className="font-semibold text-xl text-gray-800 mb-1">
+                            {classInfo?.name || item.className || 'Lớp không xác định'}
+                          </div>
+                          {classInfo?.program && (
+                            <div className="text-sm text-gray-500">
+                              Chương trình: {classInfo.program}
                             </div>
-                          ))}
+                          )}
+                        </div>
+                        {getStatusBadge(classInfo?.status)}
+                      </div>
+
+                      {(classInfo?.startDate || classInfo?.endDate) && (
+                        <div className="text-sm text-gray-600 mb-4">
+                          Thời gian: <span className="font-medium">
+                            {classInfo?.startDate} — {classInfo?.endDate}
+                          </span>
                         </div>
                       )}
+                    </>
+                  ) : (
+                    // Lớp mới - có dropdown để chọn
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+                      <div className="sm:col-span-9">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Lớp học</label>
+                        <div className="relative" ref={(el) => { dropdownRefs.current[index] = el; }}>
+                          <button
+                            type="button"
+                            onClick={() => toggleDropdown(index)}
+                            className="w-full border border-gray-300 rounded-md p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          >
+                            <span className={item.classId ? "text-gray-900" : "text-gray-400"}>
+                              {item.classId 
+                                ? classInfo?.name || "-- Chọn lớp --"
+                                : "-- Chọn lớp --"}
+                            </span>
+                            <ChevronDown className={`w-4 h-4 transition-transform ${openDropdownIndex === index ? 'rotate-180' : ''}`} />
+                          </button>
+
+                          {openDropdownIndex === index && (
+                            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-[280px] overflow-auto py-1">
+                              {classes.map((c) => (
+                                <div
+                                  key={c.id}
+                                  onClick={() => selectClass(index, c.id)}
+                                  className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${
+                                    item.classId === c.id ? 'bg-orange-50 text-orange-600' : 'text-gray-700'
+                                  }`}
+                                >
+                                  {item.classId === c.id && <Check className="w-4 h-4" />}
+                                  <span>{c.name}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
+                  )}
+
+                  <div className="flex justify-end mt-4">
+                    <button
+                      type="button"
+                      onClick={() => removeClass(index)}
+                      className="text-red-500 hover:text-red-700 text-sm font-medium"
+                    >
+                      Xóa
+                    </button>
                   </div>
                 </div>
-
-                 <div className="flex justify-end mt-4">
-                   <button
-                     type="button"
-                     onClick={() => removeClass(index)}
-                     className="text-red-500 hover:text-red-700 text-sm font-medium"
-                   >
-                     Xóa
-                   </button>
-                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Submit Button */}

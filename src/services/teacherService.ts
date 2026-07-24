@@ -11,6 +11,10 @@ export type TeacherClassRequest = {
 export type TeacherClassResponse = {
   classId: string;
   className: string;
+  program?: string;
+  startDate?: string;
+  endDate?: string;
+  status?: string;
 };
 
 export type TeacherListResponse = {
