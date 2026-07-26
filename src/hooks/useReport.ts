@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { reportService } from '../services/reportService'
+import type { NewStudentReportParams } from '../services/reportService'
 import { useAuth } from '../services/authService'
 
 export function useAbsenceReport({
@@ -20,12 +21,17 @@ export function useAbsenceReport({
   })
 }
 
-export function useNewStudentReport({ month }: { month: string }) {
+export function useNewStudentReport(params: NewStudentReportParams) {
   const { isAuthenticated, user } = useAuth()
+  const { periodType, current, compareMode, comparePeriod } = params
   return useQuery({
-    queryKey: ['reports', 'new-students', month],
-    queryFn: () => reportService.getNewStudents(month),
-    enabled: isAuthenticated && !!user && !!month,
+    queryKey: ['reports', 'new-students', periodType, current, compareMode, comparePeriod ?? ''],
+    queryFn: () => reportService.getNewStudents(params),
+    enabled:
+      isAuthenticated &&
+      !!user &&
+      !!current &&
+      (compareMode !== 'CUSTOM' || !!comparePeriod),
     staleTime: 60 * 1000,
   })
 }

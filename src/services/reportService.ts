@@ -25,15 +25,30 @@ export type ClassAbsenceReportResponse = {
   students: StudentAbsence[]
 }
 
-export type WeekCount = {
-  weekLabel: string
+export type BucketCount = {
+  bucketLabel: string
   count: number
 }
 
+export type NewStudentPeriodType = 'MONTH' | 'YEAR'
+export type NewStudentCompareMode = 'PREVIOUS' | 'CUSTOM'
+
 export type NewStudentReportResponse = {
-  weeks: WeekCount[]
-  total: number
-  growthComparedLastYearPercent: number
+  periodType: NewStudentPeriodType
+  currentLabel: string
+  compareLabel: string
+  currentBuckets: BucketCount[]
+  compareBuckets: BucketCount[]
+  currentTotal: number
+  compareTotal: number
+  growthPercent: number
+}
+
+export type NewStudentReportParams = {
+  periodType: NewStudentPeriodType
+  current: string
+  compareMode: NewStudentCompareMode
+  comparePeriod?: string
 }
 
 export type StudentProgress = {
@@ -61,9 +76,9 @@ export const reportService = {
     return data
   },
 
-  getNewStudents: async (month: string) => {
+  getNewStudents: async (params: NewStudentReportParams) => {
     const { data } = await apiClient.get<NewStudentReportResponse>('/reports/new-students', {
-      params: { month },
+      params,
     })
     return data
   },
