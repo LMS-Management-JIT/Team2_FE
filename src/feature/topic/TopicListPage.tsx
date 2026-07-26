@@ -5,17 +5,9 @@ import { toast } from 'sonner';
 import { Pagination } from '../../components/common/Pagination';
 import { useTopic } from '../../hooks/useTopic';
 import type { TopicResponse } from '../../services/topicService';
+import { formatDuration } from '../../utils/formatDuration';
 
 const PAGE_SIZE = 10;
-
-const formatDuration = (minutes: number) => {
-  if (!minutes) return '0m';
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
-};
 
 const TopicListPage: React.FC = () => {
   const navigate = useNavigate();

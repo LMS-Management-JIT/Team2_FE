@@ -113,7 +113,7 @@ export const lessonService = {
 
   getLessonsByTopic: async (topicId: string): Promise<LessonResponse[]> => {
     try {
-      const { data } = await apiClient.get(`/topics/${topicId}/content`);
+      const { data } = await apiClient.get(`/topic-lessons?topicId=${topicId}`);
       if (Array.isArray(data)) return data.map(normalizeLesson);
       return normalizePage(data, 0, 100).data;
     } catch {
@@ -124,6 +124,15 @@ export const lessonService = {
 
   getLessonLibrary: async (name = '', page = 0, size = 10): Promise<LessonPageResponse> => {
     return lessonService.getLessons(page, size, name);
+  },
+
+  /** Lessons not yet assigned to the given topic */
+  getAvailableLessons: async (topicId: string): Promise<LessonResponse[]> => {
+    const { data } = await apiClient.get('/lessons/available', {
+      params: { topicId },
+    });
+    if (Array.isArray(data)) return data.map(normalizeLesson);
+    return normalizePage(data, 0, 100).data;
   },
 
   getLessonById: async (id: string): Promise<LessonResponse> => {
@@ -147,17 +156,17 @@ export const lessonService = {
   },
 
   saveTopicLessonOrder: async (topicId: string, lessonIds: string[]): Promise<string> => {
-    const { data } = await apiClient.put(`/topics/${topicId}/lessons/order`, { lessonIds });
+    const { data } = await apiClient.put(`/topic-lessons/${topicId}`, { lessonIds });
     return data;
   },
 
   assignLessonToTopic: async (topicId: string, lessonId: string): Promise<string> => {
-    const { data } = await apiClient.post(`/topics/${topicId}/lessons`, { lessonId });
+    const { data } = await apiClient.post(`/topic-lessons/${topicId}`, { lessonId });
     return data;
   },
 
   removeLessonFromTopic: async (topicId: string, lessonId: string): Promise<string> => {
-    const { data } = await apiClient.delete(`/topics/${topicId}/lessons/${lessonId}`);
+    const { data } = await apiClient.delete(`/topic-lessons/${topicId}/${lessonId}`);
     return data;
   },
 };

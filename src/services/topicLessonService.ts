@@ -173,7 +173,7 @@ export const topicLessonService = {
   },
 
   reorder: async (topicId: string, payload: ReorderTopicLessonRequest): Promise<unknown> => {
-    const { data } = await apiClient.put(`/topic-lessons/${topicId}/reorder`, payload);
+    const { data } = await apiClient.put(`/topic-lessons/${topicId}`, payload);
     return data;
   },
 };
