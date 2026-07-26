@@ -81,6 +81,8 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
   const [dayOfBirth, setDayOfBirth] = useState<Date | null>(null);
   const [available, setAvailable] = useState(true);
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   useEffect(() => {
     fetchClasses({ 
       size: 100 
@@ -149,38 +151,38 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
     }
   }, [teacherId, reset]);
 
-  const onSubmit = (data: TeacherRequest) => {
-    const request: TeacherRequest = {
-      ...data,
-      classes: teacherClasses.filter(c => c.classId !== ""),
-      dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] + 'T00:00:00' : undefined,
-      available: available,
-    };
-
-    if (teacherId) {
-      setFormLoading(true);
-      updateTeacher(teacherId, request).then((result) => {
-        setFormLoading(false);
-        if (result.success) {
-          reset(); 
-          setTeacherClasses([]); 
-          setOriginalTeacherClasses([]); 
-          onSuccess(); 
-        }
-      });
-    } else {
-      setFormLoading(true);
-      createTeacher(request).then((result) => {
-        setFormLoading(false);
-        if (result.success) {
-          reset();
-          setTeacherClasses([]);
-          setOriginalTeacherClasses([]);
-          onSuccess();
-        }
-      });
-    }
+const onSubmit = async (data: TeacherRequest) => {
+  const request: TeacherRequest = {
+    ...data,
+    classes: teacherClasses.filter(c => c.classId !== ""),
+    dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] + 'T00:00:00' : undefined,
+    available: available,
   };
+
+  setIsSubmitting(true);
+
+  try {
+    if (teacherId) {
+      const result = await updateTeacher(teacherId, request);
+      if (result.success) {
+        reset();
+        setTeacherClasses([]);
+        setOriginalTeacherClasses([]);
+        onSuccess();
+      }
+    } else {
+      const result = await createTeacher(request);
+      if (result.success) {
+        reset();
+        setTeacherClasses([]);
+        setOriginalTeacherClasses([]);
+        onSuccess();
+      }
+    }
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   const addClass = () => {
     setTeacherClasses([...teacherClasses, { classId: "" }]);
@@ -201,6 +203,16 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
   };
 
   const selectClass = (index: number, classId: string) => {
+    // Kiểm tra lớp đã tồn tại chưa (tránh trùng lặp)
+    const isDuplicate = teacherClasses.some((cls, i) => 
+      i !== index && cls.classId === classId
+    );
+
+    if (isDuplicate) {
+      alert("Lớp này đã được chọn. Không thể thêm trùng lặp.");
+      return;
+    }
+
     updateClassId(index, classId);
     setOpenDropdownIndex(null);
   };
@@ -425,8 +437,8 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
             </div>
 
             {teacherClasses.map((item, index) => {
-              const isOriginalClass = isEditMode && index < originalTeacherClasses.length;
               const classInfo = classes.find(c => c.id === item.classId);
+              const isOriginalClass = isEditMode && !!classInfo && originalTeacherClasses.some(oc => oc.classId === item.classId);
 
               const getStatusBadge = (status?: string) => {
                 const upper = status?.toUpperCase();
@@ -445,28 +457,28 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
               };
 
               return (
-                <div key={index} className="border border-orange-200 rounded-xl p-6 mb-4 bg-white">
-                  {isOriginalClass ? (
+                        <div key={index} className="border border-orange-200 rounded-xl p-6 mb-4 bg-white">
+                  {isOriginalClass && classInfo?.id ? (
                     // Lớp cũ - hiển thị chi tiết
                     <>
                       <div className="flex justify-between items-start mb-4">
                         <div>
                           <div className="font-semibold text-xl text-gray-800 mb-1">
-                            {classInfo?.name || item.className || 'Lớp không xác định'}
+                            {classInfo.name ||'Lớp không xác định'}
                           </div>
-                          {classInfo?.program && (
+                          {classInfo.program && (
                             <div className="text-sm text-gray-500">
                               Chương trình: {classInfo.program}
                             </div>
                           )}
                         </div>
-                        {getStatusBadge(classInfo?.status)}
+                        {getStatusBadge(classInfo.status)}
                       </div>
 
-                      {(classInfo?.startDate || classInfo?.endDate) && (
+                      {(classInfo.startDate || classInfo.endDate) && (
                         <div className="text-sm text-gray-600 mb-4">
                           Thời gian: <span className="font-medium">
-                            {classInfo?.startDate} — {classInfo?.endDate}
+                            {classInfo.startDate} — {classInfo.endDate}
                           </span>
                         </div>
                       )}
@@ -492,18 +504,20 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
 
                           {openDropdownIndex === index && (
                             <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-[280px] overflow-auto py-1">
-                              {classes.map((c) => (
-                                <div
-                                  key={c.id}
-                                  onClick={() => selectClass(index, c.id)}
-                                  className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${
-                                    item.classId === c.id ? 'bg-orange-50 text-orange-600' : 'text-gray-700'
-                                  }`}
-                                >
-                                  {item.classId === c.id && <Check className="w-4 h-4" />}
-                                  <span>{c.name}</span>
-                                </div>
-                              ))}
+                              {classes
+                                .filter(c => c.status?.toUpperCase() === 'ACTIVE')
+                                .map((c) => (
+                                  <div
+                                    key={c.id}
+                                    onClick={() => selectClass(index, c.id)}
+                                    className={`px-4 py-2.5 hover:bg-orange-50 cursor-pointer flex items-center gap-2 ${
+                                      item.classId === c.id ? 'bg-orange-50 text-orange-600' : 'text-gray-700'
+                                    }`}
+                                  >
+                                    {item.classId === c.id && <Check className="w-4 h-4" />}
+                                    <span>{c.name}</span>
+                                  </div>
+                                ))}
                             </div>
                           )}
                         </div>
@@ -543,15 +557,18 @@ export default function TeacherForm({ onSuccess, onCancel, teacherId }: TeacherF
             <button
               type="submit"
               disabled={
+                isSubmitting ||
                 formLoading ||
                 (isEditMode && !hasChanges)
               }
               className="bg-orange-500 hover:bg-orange-600 disabled:bg-orange-400 text-white font-medium py-3 px-10 rounded-md shadow-sm transition-colors flex items-center gap-2"
             >
-              {formLoading && (
+              {isSubmitting && (
                 <Loader2 className="w-5 h-5 animate-spin" />
               )}
-              {isEditMode ? "Cập nhật giảng viên" : "Thêm giảng viên"}
+              {isSubmitting
+                ? (isEditMode ? "Đang cập nhật..." : "Đang thêm mới...")
+                : (isEditMode ? "Cập nhật giảng viên" : "Thêm giảng viên")}
             </button>
           </div>
         </form>
