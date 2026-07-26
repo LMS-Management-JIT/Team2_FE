@@ -46,15 +46,25 @@ const ClassDetailModal: React.FC<ClassDetailModalProps> = ({ isOpen, classId, on
   };
 
   if (!isOpen) return null;
+const formatSchedule = (days?: number[]) => {
+    if (!days || days.length === 0) return 'Chưa có lịch';
+    const dayMap: { [key: number]: string } = { 1: 'Thứ 2', 2: 'Thứ 3', 3: 'Thứ 4', 4: 'Thứ 5', 5: 'Thứ 6', 6: 'Thứ 7', 7: 'CN' };
+    return days.map(d => dayMap[d]).join(', ');
+  };
 
-  const InfoRow = ({ label, value }: { label: string; value: string | number | undefined }) => (
-    <div className="grid grid-cols-12 gap-4 py-3">
-      <div className="col-span-4 lg:col-span-3 font-semibold text-gray-800">{label}</div>
-      <div className="col-span-8 lg:col-span-9 text-gray-700 font-medium">
-        : {value || 'Đang cập nhật'}
-      </div>
-    </div>
-  );
+  const formatTime = (start?: string, end?: string) => {
+    if (!start || !end) return 'Chưa có thời gian';
+    return `${start} - ${end}`;
+  };
+
+ const InfoRow = ({ label, value }: { label: string; value: string | number | undefined }) => (
+     <div className="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-4 py-2 md:py-3 border-b border-gray-100 last:border-0">
+       <div className="md:col-span-4 lg:col-span-3 font-semibold text-gray-800 text-sm md:text-base">{label}</div>
+       <div className="md:col-span-8 lg:col-span-9 text-gray-700 font-medium text-sm md:text-base">
+         <span className="hidden md:inline mr-1">:</span> {value || 'Đang cập nhật'}
+       </div>
+     </div>
+   );
 
   return (
     <>
@@ -86,10 +96,9 @@ const ClassDetailModal: React.FC<ClassDetailModalProps> = ({ isOpen, classId, on
                   <InfoRow label="Chương trình học" value={classDetail.program} />
                   <InfoRow label="Ngày bắt đầu" value={classDetail.startDate} />
                   <InfoRow label="Dự kiến kết thúc" value={classDetail.endDate} />
+                  <InfoRow label="Lịch học trong tuần" value={formatSchedule(classDetail.scheduleDays)} />
+                  <InfoRow label="Khung giờ học" value={formatTime(classDetail.startTime, classDetail.endTime)} />
                   <InfoRow label="Trạng thái" value={classDetail.status} />
-                  <InfoRow label="Ngày gửi mail" value={classDetail.mailDate} />
-                  <InfoRow label="Thời gian gửi mail" value={classDetail.mailTime} />
-                  <InfoRow label="Thời lượng học (giờ)" value={classDetail.duration} />
                   <InfoRow label="Ghi chú" value={classDetail.note} />
                 </div>
               </div>
