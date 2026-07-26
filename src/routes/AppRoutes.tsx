@@ -10,10 +10,12 @@ import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
 
 import StudentPage from '../feature/student/StudentPage'
+import TopicListPage from '../feature/topic/TopicListPage'
+import TopicLessonListPage from '../feature/topic/TopicLessonListPage'
+import TopicLessonManagePage from '../feature/topic/TopicLessonManagePage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 import TeacherPage from '../feature/teacher/TeacherPage'
 import ReportPage from '../feature/report/ReportPage'
-
 export function AppRoutes() {
   return (
     <BrowserRouter>
@@ -82,6 +84,34 @@ export function AppRoutes() {
             }
           />
 
+          <Route path="/modules" element={<ModuleListPage />} />
+
+          <Route
+            path="/topics"
+            element={
+              <ProtectedRoute>
+                <TopicLessonManagePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/topics/list"
+            element={
+              <ProtectedRoute>
+                <TopicListPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/topics/:topicId/lessons"
+            element={
+              <ProtectedRoute>
+                <TopicLessonListPage />
+              </ProtectedRoute>
+            }
+          />
           {/* ================= TEACHER ROUTES ================= */}
           <Route
             path="/teachers/dashboard"

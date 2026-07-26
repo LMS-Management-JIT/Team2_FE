@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BarChart2, BookOpen, GraduationCap, LayoutDashboard, School, Users } from 'lucide-react'
+import { BarChart2, BookOpen, GraduationCap, LayoutDashboard, Library, School, Users } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '../components/layout/Sidebar'
 import type { NavItem } from '../components/layout/Sidebar'
@@ -11,6 +11,7 @@ const adminNavItems: NavItem[] = [
   { label: 'Lớp học', href: '/classes', icon: School },
   { label: 'Giảng viên', href: '/teachers', icon: Users },
   { label: 'Module', href: '/modules', icon: BookOpen },
+  { label: 'Topics', href: '/topics', icon: Library },
   { label: 'Học viên', href: '/students', icon: GraduationCap },
   { label: 'Báo Cáo', href: '/reports', icon: BarChart2 },
 ]
