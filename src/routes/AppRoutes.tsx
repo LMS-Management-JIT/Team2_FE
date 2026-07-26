@@ -5,6 +5,7 @@ import LoginPage from '../feature/login/LoginPage'
 import DashboardPage from '../feature/dashboard/DashboardPage'
 import ClassListPage from '../feature/class/ClassListPage'
 import TeacherDashboardPage from '../feature/teacher/TeacherDashboardPage'
+import TeacherNotificationsPage from '../feature/teacher/TeacherNotificationsPage'
 import TeacherClassPage from '../feature/teacher/TeacherClassPage'
 import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
@@ -87,6 +88,14 @@ export function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={['TEACHER']}>
                 <TeacherClassPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers/notifications"
+            element={
+              <ProtectedRoute allowedRoles={['TEACHER']}>
+                <TeacherNotificationsPage />
               </ProtectedRoute>
             }
           />

@@ -12,7 +12,8 @@ import { useTeacherId, useTeacherClasses } from '../../hooks/useTeacher';
 import { useNavigate } from 'react-router-dom';
 import ClassScheduleModal from '../../components/class/ClassScheduleModal';
 import AttendanceModal from '../../components/class/AttendanceModal';
-
+import SendNotificationModal from '../../components/class/SendNotificationModal';
+import NotificationModal from '../../components/class/NotificationModal';
 
 interface FilterState {
   name: string;
@@ -47,6 +48,11 @@ const [attendanceModal, setAttendanceModal] = useState<{
   });
 
   const { classes, totalPages, isLoading, fetchClasses } = useTeacherClasses();
+
+  const [notifyModal, setNotifyModal] = useState<{ id: string; name: string } | null>(null);
+const [sendNotifyResult, setSendNotifyResult] = useState<{
+  isOpen: boolean; type: 'success' | 'error'; message: string;
+}>({ isOpen: false, type: 'success', message: '' });
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -116,7 +122,8 @@ const [attendanceModal, setAttendanceModal] = useState<{
   };
 
   const handleNotifyClick = (classId: string) => {
-    console.log("Mở modal thông báo cho lớp:", classId);
+    const target: any = classes.find((c: any) => (c.id || c.classId) === classId);
+    setNotifyModal({ id: classId, name: target?.className || target?.name || '' });
   };
 
   const isFiltering = Object.values(activeFilters).some(v => v !== '' && v !== null);
@@ -250,6 +257,25 @@ const [attendanceModal, setAttendanceModal] = useState<{
           setScheduleRefreshKey(prev => prev + 1);
         }}
       />
+     <SendNotificationModal
+       isOpen={notifyModal !== null}
+       mode="class"
+       classId={notifyModal?.id}
+       className={notifyModal?.name}
+       onClose={() => setNotifyModal(null)}
+       onSent={(message) => {
+         setNotifyModal(null);
+         setSendNotifyResult({ isOpen: true, type: 'success', message });
+       }}
+     />
+
+     <NotificationModal
+       isOpen={sendNotifyResult.isOpen}
+       type={sendNotifyResult.type}
+       title="Gửi thông báo thành công"
+       message={sendNotifyResult.message}
+       onClose={() => setSendNotifyResult(prev => ({ ...prev, isOpen: false }))}
+     />
     </div>
   );
 };

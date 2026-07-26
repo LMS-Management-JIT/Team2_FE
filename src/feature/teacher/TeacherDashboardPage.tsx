@@ -4,6 +4,7 @@ import { StatCard } from '../../components/dashboard/StatCard'
 import { ScheduleCard } from '../../components/teacher/ScheduleCard'
 
 import { useAuth } from '../../services/authService'
+import { setupOneSignal } from '../../config/oneSignal'
 import {
   useTeacherId,
   useTeacherDetail,
@@ -12,9 +13,19 @@ import {
 } from '../../hooks/useTeacher'
 
 export default function TeacherDashboardPage() {
-  const { user: currentUser } = useAuth();
+  const { user, accountId, oneSignalHash } = useAuth();
 
-  const accountId = currentUser?.id;
+    // Lấy ID tài khoản linh hoạt
+    const currentAccountId = accountId || user?.uid || (user as any)?.id;
+
+    useEffect(() => {
+      if (currentAccountId) {
+        setupOneSignal(String(currentAccountId), oneSignalHash)
+          .catch((err) => console.error("❌ Lỗi khởi tạo OneSignal:", err));
+      } else {
+        console.warn("⚠️ Không tìm thấy Account ID để khởi tạo OneSignal!");
+      }
+    }, [currentAccountId, oneSignalHash]);
 
   const teacherId = useTeacherId(accountId);
 
@@ -43,13 +54,13 @@ export default function TeacherDashboardPage() {
   }
 
   if (accountId && teacherId === null) {
-      return (
-        <div className="flex h-[50vh] items-center justify-center">
-          <div className="text-red-500 font-medium bg-red-50 p-4 rounded-lg border border-red-200">
-            Tài khoản của bạn chưa được liên kết với hồ sơ giảng viên nào!
-          </div>
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <div className="text-red-500 font-medium bg-red-50 p-4 rounded-lg border border-red-200">
+          Tài khoản của bạn chưa được liên kết với hồ sơ giảng viên nào!
         </div>
-      );
+      </div>
+    );
   }
 
   if (isProfileLoading || isStatsLoading || isSchedulesLoading) {
@@ -66,17 +77,6 @@ export default function TeacherDashboardPage() {
 
   const totalClasses = stats?.totalClasses || 0;
   const totalStudents = stats?.totalStudents || 0;
-
-  const formatDay = (dateString: string) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('vi-VN', {
-      weekday: 'long',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  };
 
   const handleOpenActionModal = (id: string) => {
     console.log('Mở modal cho lịch dạy có ID:', id);
