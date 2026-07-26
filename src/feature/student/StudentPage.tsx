@@ -10,6 +10,8 @@ import StudentDetail from '../../components/student/StudentDetail';
 import StudentModal from '../../components/student/StudentModal';
 import StudentForm from '../../components/student/StudentForm';
 import NotificationModal from '../../components/class/NotificationModal';
+import { Megaphone } from 'lucide-react';
+import SendNotificationModal from '../../components/class/SendNotificationModal';
 
 import type { StudentResponse } from '../../services/studentService';
 import { useStudent } from '../../hooks/student/useStudent';
@@ -32,6 +34,8 @@ export function StudentPage() {
   const [detailStudentId, setDetailStudentId] = useState<string | null>(null);
   const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
 
   const [notify, setNotify] = useState({
     isOpen: false,
@@ -178,6 +182,13 @@ export function StudentPage() {
         </div>
 
         <div className="flex gap-3">
+        <button
+            onClick={() => setIsNotifyModalOpen(true)}
+            className="bg-orange-500 text-white p-2 rounded-md hover:bg-orange-600 transition-colors shadow-sm"
+            title="Gửi thông báo"
+          >
+            <Megaphone size={20} />
+          </button>
           <button
             onClick={() => setIsFilterOpen(!isFilterOpen)}
             className={`p-2 rounded-md transition-colors shadow-sm ${
@@ -396,6 +407,16 @@ export function StudentPage() {
         onConfirm={confirmDelete}
       />
 
+    <SendNotificationModal
+      isOpen={isNotifyModalOpen}
+      mode="admin"
+      defaultRoleFilter="STUDENT"
+      onClose={() => setIsNotifyModalOpen(false)}
+      onSent={(message) => {
+        setIsNotifyModalOpen(false);
+        setNotify({ isOpen: true, type: 'success', title: 'Gửi thông báo thành công', message });
+      }}
+    />
       <NotificationModal 
         isOpen={notify.isOpen} 
         type={notify.type} 

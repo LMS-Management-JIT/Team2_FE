@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Loader2, Save, ClipboardCheck } from 'lucide-react';
+import { X, Loader2, Save, ClipboardCheck, Pencil } from 'lucide-react';
 import { getSessionAttendance, saveSessionAttendance, type AttendanceStudentResponse } from '../../services/teacherService';
 
 interface AttendanceModalProps {
@@ -13,7 +13,6 @@ interface AttendanceModalProps {
   onSaved?: () => void;
 }
 
-// Thứ tự vòng lặp khi click vào badge trạng thái
 const STATUS_CYCLE = ['Có mặt', 'Vắng', 'Vắng phép', 'Đi trễ'];
 
 const STATUS_STYLES: Record<string, string> = {
@@ -28,7 +27,6 @@ const getNextStatus = (current: string) => {
   return STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
 };
 
-// Chuẩn hóa trạng thái: nếu chưa có dữ liệu hợp lệ -> mặc định "Có mặt"
 const normalizeStatus = (status?: string) =>
   status && STATUS_CYCLE.includes(status) ? status : STATUS_CYCLE[0];
 
@@ -38,15 +36,23 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
   const [rows, setRows] = useState<AttendanceStudentResponse[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // BỔ SUNG: state riêng để quyết định form có đang ở chế độ chỉnh sửa hay không
+  const [isEditing, setIsEditing] = useState(false);
+
+  // Chế độ hiển thị thực tế: nếu buổi chưa điểm danh -> luôn editable;
+  // nếu đã điểm danh (readOnly) -> chỉ editable khi người dùng bấm "Chỉnh sửa"
+  const isEditable = !readOnly || isEditing;
 
   useEffect(() => {
     if (!isOpen || !classId || !sessionId) return;
+
+    // Reset lại trạng thái chỉnh sửa mỗi khi mở modal cho 1 buổi khác/mở lại
+    setIsEditing(false);
 
     const fetchAttendance = async () => {
       setIsLoading(true);
       try {
         const data = await getSessionAttendance(classId, sessionId);
-        // Mặc định "Có mặt" cho các dòng chưa có trạng thái hợp lệ (chỉ áp dụng khi đang ở chế độ điểm danh mới)
         const items = (data.items || []).map(item => ({
           ...item,
           status: readOnly ? item.status : normalizeStatus(item.status)
@@ -63,6 +69,7 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
   }, [isOpen, classId, sessionId, readOnly]);
 
   const handleCycleStatus = (studentId: string) => {
+    if (!isEditable) return;
     setRows(prev => prev.map(r =>
       r.studentId === studentId ? { ...r, status: getNextStatus(normalizeStatus(r.status)) } : r
     ));
@@ -70,6 +77,25 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
 
   const handleNoteChange = (studentId: string, note: string) => {
     setRows(prev => prev.map(r => r.studentId === studentId ? { ...r, note } : r));
+  };
+
+  const handleStartEditing = () => {
+    // Khi bắt đầu sửa, chuẩn hóa lại status hiện có để đảm bảo luôn hợp lệ (Có mặt/Vắng/...),
+    // tránh trường hợp trạng thái cũ khác định dạng gây lỗi khi cycle
+    setRows(prev => prev.map(r => ({ ...r, status: normalizeStatus(r.status) })));
+    setIsEditing(true);
+  };
+
+  const handleCancelEditing = () => {
+    // Hủy sửa -> tải lại dữ liệu gốc đã lưu, tránh giữ lại thay đổi dở dang
+    setIsEditing(false);
+    if (classId && sessionId) {
+      setIsLoading(true);
+      getSessionAttendance(classId, sessionId)
+        .then(data => setRows(data.items || []))
+        .catch(err => console.error('Lỗi tải lại danh sách điểm danh:', err))
+        .finally(() => setIsLoading(false));
+    }
   };
 
   const handleSave = async () => {
@@ -81,6 +107,7 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
         sessionId,
         rows.map(r => ({ studentId: r.studentId, status: normalizeStatus(r.status), note: r.note }))
       );
+      setIsEditing(false);
       onSaved && onSaved();
       onClose();
     } catch (err) {
@@ -94,7 +121,7 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
 
   const renderStatusBadge = (row: AttendanceStudentResponse) => {
     const status = normalizeStatus(row.status);
-    if (readOnly) {
+    if (!isEditable) {
       return (
         <span className={`px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap ${STATUS_STYLES[status]}`}>
           {status}
@@ -114,7 +141,7 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
   };
 
   const renderNote = (row: AttendanceStudentResponse) => {
-    if (readOnly) {
+    if (!isEditable) {
       return <p className="text-gray-600 text-sm whitespace-pre-wrap">{row.note || '-'}</p>;
     }
     return (
@@ -138,12 +165,27 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
               <span className="truncate">Điểm danh lớp {className ? `→ ${className}` : ''}</span>
             </h2>
             <p className="text-sm text-gray-500 mt-1">
-              Ngày: {sessionDate || 'N/A'} {readOnly && '· Xem lại kết quả đã lưu'}
+              Ngày: {sessionDate || 'N/A'}
+              {readOnly && !isEditing && ' · Xem lại kết quả đã lưu'}
+              {readOnly && isEditing && ' · Đang chỉnh sửa kết quả đã lưu'}
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1 shrink-0">
-            <X size={20} />
-          </button>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {/* BỔ SUNG: nút Chỉnh sửa, chỉ hiện khi đang ở chế độ xem lại (readOnly, chưa bấm sửa) */}
+            {readOnly && !isEditing && (
+              <button
+                onClick={handleStartEditing}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-md font-medium transition-colors"
+              >
+                <Pencil size={14} />
+                Chỉnh sửa
+              </button>
+            )}
+            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
+              <X size={20} />
+            </button>
+          </div>
         </div>
 
         <div className="p-3 sm:p-5 overflow-y-auto flex-1">
@@ -211,10 +253,11 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
           )}
         </div>
 
-        {!readOnly && (
+        {/* SỬA: footer hiện theo isEditable thay vì !readOnly, để hỗ trợ cả trường hợp đang sửa lại */}
+        {isEditable && (
           <div className="p-4 border-t border-gray-100 flex justify-end gap-2">
             <button
-              onClick={onClose}
+              onClick={readOnly ? handleCancelEditing : onClose}
               className="px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-md font-medium transition-colors"
             >
               Hủy
@@ -225,7 +268,7 @@ const AttendanceModal: React.FC<AttendanceModalProps> = ({
               className="px-4 py-2 text-white bg-orange-500 hover:bg-orange-600 rounded-md font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
             >
               {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-              Lưu điểm danh
+              {readOnly ? 'Cập nhật điểm danh' : 'Lưu điểm danh'}
             </button>
           </div>
         )}

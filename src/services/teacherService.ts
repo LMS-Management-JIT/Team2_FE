@@ -154,6 +154,33 @@ export type AttendanceRecord = {
   note: string;
 };
 
+export type ClassStudentOption = {
+  studentId: string;
+  fullName: string;
+  phoneNumber: string;
+  email: string;
+};
+
+export type ClassNotificationPayload = {
+  title: string;
+  category: string;
+  priority: string;
+  content: string;
+  note: string;
+  targetType: 'ALL' | 'CUSTOM';
+  studentIds?: string[];
+};
+
+export async function getClassStudents(classId: string): Promise<ClassStudentOption[]> {
+  const response = await apiClient.get(`/teachers/classes/${classId}/students`);
+  return response.data;
+}
+
+export async function sendClassNotification(classId: string, payload: ClassNotificationPayload): Promise<string> {
+  const response = await apiClient.post(`/teachers/classes/${classId}/notify`, payload);
+  return response.data;
+}
+
 export async function getSessionAttendance(classId: string, sessionId: string): Promise<AttendanceListResponse> {
   const response = await apiClient.get(`/teachers/classes/${classId}/sessions/${sessionId}/attendance`);
   return response.data;

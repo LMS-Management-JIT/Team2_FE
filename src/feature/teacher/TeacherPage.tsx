@@ -12,7 +12,9 @@ import TeacherDeleteModal from '../../components/teacher/TeacherDeleteModal';
 import TeacherDetail from '../../components/teacher/TeacherDetail';
 import TeacherModal from '../../components/teacher/TeacherModal';
 import TeacherForm from '../../components/teacher/TeacherForm';
-
+import { Megaphone } from 'lucide-react';
+import SendNotificationModal from '../../components/class/SendNotificationModal';
+import NotificationModal from '../../components/class/NotificationModal';
 
 import type { TeacherResponse } from '../../services/teacherService';
 
@@ -61,6 +63,18 @@ export function TeacherPage() {
   } = useTeacher();
 
   const pageLoading = teacherLoading || isRefreshing;
+
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
+  const [notify, setNotify] = useState({
+    isOpen: false,
+    type: 'success' as 'success' | 'error',
+    title: '',
+    message: '',
+  });
+
+  const handleCloseNotification = () => {
+    setNotify(prev => ({ ...prev, isOpen: false }));
+  };
 
   // Load teachers when page or filters change
   useEffect(() => {
@@ -161,6 +175,13 @@ export function TeacherPage() {
         </div>
 
         <div className="flex gap-3">
+        <button
+            onClick={() => setIsNotifyModalOpen(true)}
+            className="bg-orange-500 text-white p-2 rounded-md hover:bg-orange-600 transition-colors shadow-sm"
+            title="Gửi thông báo"
+          >
+            <Megaphone size={20} />
+          </button>
           <button
             onClick={() => setIsFilterOpen(!isFilterOpen)}
             className={`p-2 rounded-md transition-colors shadow-sm ${
@@ -375,6 +396,24 @@ export function TeacherPage() {
           setSelectedTeacher(null);
         }}
         onConfirm={confirmDelete}
+      />
+      <SendNotificationModal
+        isOpen={isNotifyModalOpen}
+        mode="admin"
+        defaultRoleFilter="TEACHER"
+        onClose={() => setIsNotifyModalOpen(false)}
+        onSent={(message) => {
+          setIsNotifyModalOpen(false);
+          setNotify({ isOpen: true, type: 'success', title: 'Gửi thông báo thành công', message });
+        }}
+      />
+
+      <NotificationModal
+        isOpen={notify.isOpen}
+        type={notify.type}
+        title={notify.title}
+        message={notify.message}
+        onClose={handleCloseNotification}
       />
     </div>
   );

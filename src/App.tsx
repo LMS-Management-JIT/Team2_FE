@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Toaster } from 'sonner'
 import { DashboardPage } from './feature/dashboard/DashboardPage'
 import ClassListPage from './feature/class/ClassListPage.tsx'
 import { MainLayout } from './layouts/MainLayout'
@@ -18,6 +19,8 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <Toaster position="top-right" richColors closeButton />
+
       <BrowserRouter>
         <Routes>
           <Route element={<MainLayout />}>
