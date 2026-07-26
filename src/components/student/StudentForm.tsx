@@ -2,18 +2,19 @@ import { useForm, useWatch } from "react-hook-form";
 import { useEffect, useState, useMemo, useRef } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import type { StudentRequest, StudentResponse, StudentClassRequest } from "../../services/studentService";
-import { useCreateStudent } from "../../hooks/student/useCreateStudent";
-import { useUpdateStudent } from "../../hooks/student/useUpdateStudent";
+import type { StudentRequest, StudentClassRequest } from "../../services/studentService";
+import { getStudentDetail } from "../../services/studentService";
+import { useStudentAdmin } from "../../hooks/useStudent";
 import { useClass } from "../../hooks/useClass";
 import { Loader2, ChevronDown, Check } from "lucide-react";
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import { toast } from "sonner";
 
 type StudentFormProps = {
-  student?: StudentResponse | null;
-  isLoading?: boolean;
+  studentId?: string | null;
   onSuccess: () => void;
+  onCancel?: () => void;  // Thêm prop này để xử lý nút Hủy
 };
 
 const studentSchema = yup.object().shape({
@@ -52,14 +53,18 @@ const studentSchema = yup.object().shape({
   classes: yup.array().optional(),
 });
 
-export default function StudentForm({ onSuccess, student, isLoading = false }: StudentFormProps) {
+export default function StudentForm({
+  studentId,
+  onSuccess,
+  onCancel
+}: StudentFormProps) {
   const {
     register,
     handleSubmit,
     reset,
-    watch,
     setValue,
-    formState: { errors, isDirty },
+    watch,
+    formState: { errors },
   } = useForm<StudentRequest>({
     resolver: yupResolver(studentSchema as any),
     mode: "onBlur",
@@ -84,60 +89,76 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const createStudentMutation = useCreateStudent();
-  const updateStudentMutation = useUpdateStudent();
+  const studentAdmin = useStudentAdmin();
   const { classes, fetchClasses } = useClass();
+
+  const [formLoading, setFormLoading] = useState(false);
 
   const [originalData, setOriginalData] = useState<StudentRequest | null>(null);
   const [originalStudentClasses, setOriginalStudentClasses] = useState<StudentClassRequest[]>([]);
 
   const [studentClasses, setStudentClasses] = useState<StudentClassRequest[]>([]);
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   useEffect(() => {
     fetchClasses({ size: 100 }); // Lấy nhiều lớp hơn cho dropdown trong form
   }, [fetchClasses]);
 
   useEffect(() => {
-    if (student) {
+    if (studentId) {
       // === EDIT MODE ===
-      const editData: StudentRequest = {
-        fullName: student.fullName,
-        phoneNumber: student.phoneNumber,
-        email: student.email,
-        dayOfBirth: student.dayOfBirth ? student.dayOfBirth.split("T")[0] : "",
-        gender: student.gender,
-        identityNumber: student.identityNumber,
-        issueDate: student.issueDate ? student.issueDate.split("T")[0] : "",
-        issuePlace: student.issuePlace || "",
-        address: student.address || "",
-        educationLevel: student.educationLevel || "",
-        admissionResult: student.admissionResult || "",
-        interviewContent: student.interviewContent || "",
-        description: student.description || "",
-        status: student.status || "ACTIVE",
-        classes: [],
+      const loadStudent = async () => {
+        setFormLoading(true);
+        try {
+          const data = await getStudentDetail(studentId);
+
+          const editData: StudentRequest = {
+            fullName: data.fullName,
+            phoneNumber: data.phoneNumber,
+            email: data.email,
+            dayOfBirth: data.dayOfBirth ? data.dayOfBirth.split("T")[0] : "",
+            gender: data.gender,
+            identityNumber: data.identityNumber,
+            issueDate: data.issueDate ? data.issueDate.split("T")[0] : "",
+            issuePlace: data.issuePlace || "",
+            address: data.address || "",
+            educationLevel: data.educationLevel || "",
+            admissionResult: data.admissionResult || "",
+            interviewContent: data.interviewContent || "",
+            description: data.description || "",
+            status: data.status || "ACTIVE",
+            classes: [],
+          };
+
+          reset(editData);
+
+          // Set date for DatePicker
+          setDayOfBirth(data.dayOfBirth ? new Date(data.dayOfBirth) : null);
+          setIssueDate(data.issueDate ? new Date(data.issueDate) : null);
+          setOriginalData(editData);
+          setOriginalStudentClasses(
+            data.classes?.map((c: any) => ({
+              classId: c.classId || "",
+              status: c.status || "STUDYING",
+            })) || []
+          );
+
+          setStudentClasses(
+            data.classes?.map((c: any) => ({
+              classId: c.classId || "",
+              status: c.status || "STUDYING",
+            })) || []
+          );
+        } catch (err) {
+          console.error("Failed to load student for editing", err);
+        } finally {
+          setFormLoading(false);
+        }
       };
 
-      reset(editData);
-
-      // Set date for DatePicker
-      setDayOfBirth(student.dayOfBirth ? new Date(student.dayOfBirth) : null);
-      setIssueDate(student.issueDate ? new Date(student.issueDate) : null);
-      setOriginalData(editData);
-      setOriginalStudentClasses(
-        student.classes?.map((c: any) => ({
-          classId: c.classId || "",
-          status: c.status || "STUDYING",
-        })) || []
-      );
-
-      setStudentClasses(
-        student.classes?.map((c: any) => ({
-          classId: c.classId || "",
-          status: c.status || "STUDYING",
-        })) || []
-      );
-      } else {
+      loadStudent();
+    } else {
       // === CREATE MODE ===
       const createData: StudentRequest = {
         fullName: "",
@@ -155,49 +176,42 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
       setOriginalStudentClasses([]);
       setStudentClasses([]); // Không tự động thêm dòng lớp khi tạo mới
     }
-  }, [student, reset]);
+  }, [studentId, reset]);
 
 
 
-  const onSubmit = (data: StudentRequest) => {
-    const request: StudentRequest = {
-      ...data,
-      classes: studentClasses.filter(c => c.classId !== ""),
-      dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] + 'T00:00:00' : undefined,
-      issueDate: issueDate ? issueDate.toISOString().split('T')[0] + 'T00:00:00' : undefined,
-    };
-
-    if (student) {
-      updateStudentMutation.mutate(
-        { id: student.id, student: request },
-        { 
-          onSuccess: () => { 
-            reset(); 
-            setStudentClasses([]); 
-            setOriginalStudentClasses([]); 
-            onSuccess(); 
-          },
-          onError: (error: any) => {
-            const message = error?.response?.data?.message || "Cập nhật thất bại";
-            // Toast đã được xử lý trong hook, chỉ để đảm bảo
-          }
-        }
-      );
-    } else {
-      createStudentMutation.mutate(request, {
-        onSuccess: () => {
-          reset();
-          setStudentClasses([]);
-          setOriginalStudentClasses([]);
-          onSuccess();
-        },
-        onError: (error: any) => {
-          const message = error?.response?.data?.message || "Thêm học viên thất bại";
-          // Toast đã được xử lý trong hook
-        },
-      });
-    }
+const onSubmit = async (data: StudentRequest) => {
+  const request: StudentRequest = {
+    ...data,
+    classes: studentClasses.filter(c => c.classId !== ""),
+    dayOfBirth: dayOfBirth ? dayOfBirth.toISOString().split('T')[0] + 'T00:00:00' : undefined,
+    issueDate: issueDate ? issueDate.toISOString().split('T')[0] + 'T00:00:00' : undefined,
   };
+
+  setIsSubmitting(true);
+
+  try {
+    if (studentId) {
+      const result: any = await studentAdmin.updateStudent(studentId, request);
+      if (result?.success) {
+        reset();
+        setStudentClasses([]);
+        setOriginalStudentClasses([]);
+        onSuccess();
+      }
+    } else {
+      const result: any = await studentAdmin.createStudent(request);
+      if (result?.success) {
+        reset();
+        setStudentClasses([]);
+        setOriginalStudentClasses([]);
+        onSuccess();
+      }
+    }
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   const addClass = () => {
     setStudentClasses([...studentClasses, { classId: "", status: "STUDYING" }]);
@@ -224,6 +238,13 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
   };
 
   const selectClass = (index: number, classId: string) => {
+    const isDuplicate = studentClasses.some((cls, i) => i !== index && cls.classId === classId);
+
+    if (isDuplicate) {
+      toast.error("Lớp này đã được chọn. Không thể thêm trùng lặp.");
+      return;
+    }
+
     updateClassId(index, classId);
     setOpenDropdownIndex(null);
   };
@@ -243,7 +264,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [openDropdownIndex]);
 
-  const isEditMode = !!student;
+  const isEditMode = !!studentId;
 
   const hasChanges = useMemo(() => {
     if (!isEditMode || !originalData) return true;
@@ -287,6 +308,15 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
 
     return formChanged || classesChanged;
   }, [watchedValues, originalData, studentClasses, originalStudentClasses, isEditMode]);
+
+  if (isEditMode && formLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24">
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-orange-500 border-t-transparent mb-4"></div>
+        <p className="text-gray-500 font-medium">Đang tải thông tin học viên...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
@@ -502,8 +532,12 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               </button>
             </div>
 
-            {studentClasses.map((item, index) => (
-              <div key={index} className="border border-orange-200 rounded-xl p-5 mb-4 bg-orange-50">
+            {studentClasses.map((item, index) => {
+              const isOriginalClass = isEditMode && !!item.classId &&
+                originalStudentClasses.some(oc => oc.classId === item.classId);
+
+              return (
+              <div key={index} className="border border-orange-200 rounded-xl p-5 mb-4 bg-white">
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
                    <div className="sm:col-span-7">
                      <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
@@ -511,7 +545,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
                        <button
                          type="button"
                          onClick={() => toggleDropdown(index)}
-                         disabled={isEditMode && !!student?.classes?.[index]}
+                         disabled={isOriginalClass}
                          className="w-full border border-gray-300 rounded-md p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                        >
                          <span className={item.classId ? "text-gray-900" : "text-gray-400"}>
@@ -546,7 +580,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
 
 
                    {/* Chỉ hiển thị chọn status khi Edit và là lớp đã tồn tại */}
-                   {isEditMode && student?.classes?.[index] && (
+                   {isOriginalClass && (
                      <div className="sm:col-span-5">
                        <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
                        <select
@@ -554,9 +588,9 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
                          onChange={(e) => updateClassStatus(index, e.target.value)}
                          className="w-full border border-gray-300 rounded-md p-3"
                        >
-                         <option value="WAITING">WAITING</option>
-                         <option value="STUDYING">STUDYING</option>
-                         <option value="FINISHED">FINISHED</option>
+                         <option value="WAITING">Tạm dừng</option>
+                         <option value="STUDYING">Đang học</option>
+                         <option value="FINISHED">Đã hoàn thành</option>
                        </select>
                      </div>
                    )}
@@ -573,7 +607,8 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Submit Button */}
@@ -583,7 +618,7 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
               onClick={() => {
                 reset();
                 setStudentClasses(originalStudentClasses || []);
-                onSuccess();
+                onCancel?.();  // Chỉ đóng modal, không gọi onSuccess (không reload table)
               }}
               className="bg-gray-500 hover:bg-gray-600 text-white font-medium py-3 px-8 rounded-md shadow-sm transition-colors"
             >
@@ -592,17 +627,18 @@ export default function StudentForm({ onSuccess, student, isLoading = false }: S
             <button
               type="submit"
               disabled={
-                createStudentMutation.isPending || 
-                updateStudentMutation.isPending || 
-                isLoading ||
+                isSubmitting ||
+                formLoading ||
                 (isEditMode && !hasChanges)
               }
               className="bg-orange-500 hover:bg-orange-600 disabled:bg-orange-400 text-white font-medium py-3 px-10 rounded-md shadow-sm transition-colors flex items-center gap-2"
             >
-              {(createStudentMutation.isPending || updateStudentMutation.isPending) && (
+              {isSubmitting && (
                 <Loader2 className="w-5 h-5 animate-spin" />
               )}
-              {isEditMode ? "Cập nhật" : "Thêm mới"}
+              {isSubmitting
+                ? (isEditMode ? "Đang cập nhật..." : "Đang thêm mới...")
+                : (isEditMode ? "Cập nhật" : "Thêm mới")}
             </button>
           </div>
         </form>

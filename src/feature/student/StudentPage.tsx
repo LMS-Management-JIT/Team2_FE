@@ -14,9 +14,7 @@ import { Megaphone } from 'lucide-react';
 import SendNotificationModal from '../../components/class/SendNotificationModal';
 
 import type { StudentResponse } from '../../services/studentService';
-import { useStudent } from '../../hooks/student/useStudent';
-import { useStudentDetail } from '../../hooks/student/useStudentDetail';
-import { useDeleteStudent } from '../../hooks/student/useDeleteStudent';
+import { useStudentList, useStudentAdmin } from '../../hooks/useStudent';
 import { useClass } from '../../hooks/useClass';
 
 const ITEMS_PER_PAGE = 20;
@@ -64,7 +62,7 @@ export function StudentPage() {
     status: ''
   });
 
-  const { data, isLoading, error, refetch } = useStudent(
+  const { data, isLoading, error, refetch } = useStudentList(
     currentPage,
     ITEMS_PER_PAGE,
     activeFilters.keyword,
@@ -72,24 +70,19 @@ export function StudentPage() {
     activeFilters.status
   );
 
-  const { data: studentDetail, isLoading: isLoadingDetail } = useStudentDetail(detailStudentId || undefined);
-  const { data: editingStudentDetail, isLoading: isLoadingEdit } = useStudentDetail(editingStudentId || undefined);
-  const [editingStudent, setEditingStudent] = useState<StudentResponse | null>(null);
-  const deleteStudentMutation = useDeleteStudent();
-
-  // Load editing data
-  useEffect(() => {
-    if (editingStudentDetail) {
-      setEditingStudent(editingStudentDetail);
-    }
-  }, [editingStudentDetail]);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const studentAdmin = useStudentAdmin();
 
   // Load full list of classes for filter dropdown (same as StudentForm)
   useEffect(() => {
     fetchClasses({ size: 100 });
   }, [fetchClasses]);
 
-  // React Query automatically refetches when queryKey changes (page, filters)
+  // Load students when page or filters change (tương tự TeacherPage)
+  useEffect(() => {
+    setIsRefreshing(true);
+    refetch().finally(() => setIsRefreshing(false));
+  }, [currentPage, activeFilters, refetch]);
 
   // Close class dropdown when clicking outside
   useEffect(() => {
@@ -140,7 +133,6 @@ export function StudentPage() {
 
   const handleCreate = () => {
     setEditingStudentId(null);
-    setEditingStudent(null);
     setIsFormModalOpen(true);
   };
 
@@ -154,15 +146,13 @@ export function StudentPage() {
     setIsDeleteModalOpen(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (selectedStudent) {
-      deleteStudentMutation.mutate({
-        id: selectedStudent.id,
-        deletedBy: "admin",
-      });
+      setIsRefreshing(true);
+      await studentAdmin.deleteStudent(selectedStudent.id, "admin");
       setIsDeleteModalOpen(false);
       setSelectedStudent(null);
-      setTimeout(() => refetch(), 300);
+      setIsRefreshing(false);
     }
   };
 
@@ -324,10 +314,16 @@ export function StudentPage() {
         </div>
       )}
 
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-10 w-10 border-4 border-orange-500 border-t-transparent mb-4"></div>
-          <p className="text-gray-500 font-medium">Đang tải danh sách học viên...</p>
+      {isLoading || isRefreshing ? (
+        <div className="bg-white rounded-xl shadow-sm border border-orange-200 overflow-hidden">
+          <div className="bg-orange-500 text-white font-medium px-6 py-4 rounded-t-xl flex items-center gap-3">
+            <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+            Đang tải dữ liệu...
+          </div>
+          <div className="flex flex-col items-center justify-center py-24">
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-orange-500 border-t-transparent mb-6"></div>
+            <p className="text-orange-600 font-medium text-lg">Đang tải dữ liệu...</p>
+          </div>
         </div>
       ) : (
         <>
@@ -362,27 +358,24 @@ export function StudentPage() {
         onClose={() => {
           setIsFormModalOpen(false);
           setEditingStudentId(null);
-          setEditingStudent(null);
         }}
         title={editingStudentId ? "Chỉnh sửa học viên" : "Thêm học viên mới"}
       >
-        {isLoadingEdit ? (
-          <div className="flex flex-col items-center justify-center py-24">
-            <div className="animate-spin rounded-full h-10 w-10 border-4 border-orange-500 border-t-transparent mb-4"></div>
-            <p className="text-gray-500 font-medium">Đang tải thông tin học viên...</p>
-          </div>
-        ) : (
-          <StudentForm
-            student={editingStudent}
-            isLoading={isLoadingEdit}
-            onSuccess={() => {
-              setIsFormModalOpen(false);
-              setEditingStudentId(null);
-              setEditingStudent(null);
-              refetch();
-            }}
-          />
-        )}
+        <StudentForm
+          studentId={editingStudentId}
+          onSuccess={() => {
+            setIsFormModalOpen(false);
+            setEditingStudentId(null);
+            setIsRefreshing(true);
+            setTimeout(() => {
+              refetch().finally(() => setIsRefreshing(false));
+            }, 600);
+          }}
+          onCancel={() => {
+            setIsFormModalOpen(false);
+            setEditingStudentId(null);
+          }}
+        />
       </StudentModal>
 
       <StudentModal
@@ -390,11 +383,7 @@ export function StudentPage() {
         title="Chi tiết học viên"
         onClose={() => setDetailStudentId(null)}
       >
-        <StudentDetail 
-          studentId={detailStudentId} 
-          student={studentDetail} 
-          isLoading={isLoadingDetail}
-        />
+        <StudentDetail studentId={detailStudentId} />
       </StudentModal>
 
       <StudentDeleteModal
