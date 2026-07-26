@@ -53,6 +53,16 @@ interface BackendLesson {
   topicId?: string | null;
   order?: number;
   sortOrder?: number;
+  lessonOrder?: number;
+  lesson?: {
+    id?: string;
+    lessonId?: string;
+    name?: string;
+    title?: string;
+    type?: string;
+    durationMinutes?: number;
+    duration?: number;
+  };
 }
 
 const normalizeType = (type?: string): LessonType => {
@@ -61,14 +71,19 @@ const normalizeType = (type?: string): LessonType => {
   return 'VIDEO';
 };
 
-const normalizeLesson = (item: BackendLesson): LessonResponse => ({
-  id: item.id ?? item.lessonId ?? item._id ?? '',
-  name: item.name ?? item.title ?? item.lessonName ?? '',
-  type: normalizeType(item.type ?? item.lessonType),
-  durationMinutes: item.durationMinutes ?? item.duration ?? 0,
-  topicId: item.topicId ?? null,
-  order: item.order ?? item.sortOrder,
-});
+/** Prefer real lessonId over topic-lesson mapping id */
+const normalizeLesson = (item: BackendLesson): LessonResponse => {
+  const nested = item.lesson;
+  return {
+    id: item.lessonId ?? nested?.id ?? nested?.lessonId ?? item.id ?? item._id ?? '',
+    name: item.name ?? item.lessonName ?? item.title ?? nested?.name ?? nested?.title ?? '',
+    type: normalizeType(item.type ?? item.lessonType ?? nested?.type),
+    durationMinutes:
+      item.durationMinutes ?? item.duration ?? nested?.durationMinutes ?? nested?.duration ?? 0,
+    topicId: item.topicId ?? null,
+    order: item.order ?? item.sortOrder ?? item.lessonOrder,
+  };
+};
 
 const normalizePage = (
   response: BackendPage<BackendLesson> | BackendLesson[],
@@ -156,7 +171,7 @@ export const lessonService = {
   },
 
   saveTopicLessonOrder: async (topicId: string, lessonIds: string[]): Promise<string> => {
-    const { data } = await apiClient.put(`/topic-lessons/${topicId}`, { lessonIds });
+    const { data } = await apiClient.put(`/topic-lessons/${topicId}/reorder`, { lessonIds });
     return data;
   },
 
