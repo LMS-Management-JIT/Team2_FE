@@ -96,9 +96,10 @@ const normalizeStatus = (status?: string): TopicLessonStatus => {
 
 const normalizeItem = (item: BackendTopicLesson, topicId: string): TopicLessonItem => {
   const lesson = item.lesson;
+  // Always use lessonId (not topic_lesson mapping id)
   const lessonId = item.lessonId ?? lesson?.id ?? '';
   return {
-    id: item.id ?? item.mappingId ?? item.topicLessonId ?? `${topicId}-${lessonId}`,
+    id: lessonId || item.id || item.mappingId || item.topicLessonId || `${topicId}-unknown`,
     lessonId,
     topicId: item.topicId ?? topicId,
     name: item.name ?? item.lessonName ?? item.title ?? lesson?.name ?? lesson?.title ?? '',
