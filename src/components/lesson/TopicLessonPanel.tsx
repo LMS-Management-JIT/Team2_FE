@@ -172,7 +172,7 @@ const TopicLessonPanel: React.FC<TopicLessonPanelProps> = ({
             {topic.name}
           </h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            Drag lessons from the library into this topic.
+            Drag from library to add. Drag back to library to remove.
           </p>
         </div>
         <button

@@ -22,3 +22,4 @@ export const LESSON_TYPE_FILTERS: { value: LessonTypeFilter; label: string }[] =
 ];
 
 export const DROP_ZONE_ID = 'topic-drop-zone';
+export const LIBRARY_DROP_ZONE_ID = 'library-drop-zone';

@@ -93,6 +93,7 @@ const TopicLessonManagePage: React.FC = () => {
               typeFilter={m.typeFilter}
               isLoading={m.libraryLoading}
               disabled={!m.selectedTopic}
+              isOverDropZone={m.isOverLibraryDropZone}
               currentPage={m.libraryPage}
               totalPages={m.libraryTotalPages}
               onSearchChange={m.setLibrarySearchInput}
