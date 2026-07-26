@@ -9,6 +9,7 @@ import { useClass } from "../../hooks/useClass";
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Loader2, ChevronDown, Check } from "lucide-react";
+import { toast } from "sonner";
 
 type TeacherFormProps = {
   teacherId?: string | null;
@@ -209,7 +210,7 @@ const onSubmit = async (data: TeacherRequest) => {
     );
 
     if (isDuplicate) {
-      alert("Lớp này đã được chọn. Không thể thêm trùng lặp.");
+      toast.error("Lớp này đã được chọn. Không thể thêm trùng lặp.");
       return;
     }
 

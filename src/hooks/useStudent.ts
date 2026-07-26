@@ -27,14 +27,6 @@ export const useStudentList = (
   });
 };
 
-export const useStudentDetail = (id?: string) => {
-  return useQuery({
-    queryKey: ["student-detail", id],
-    queryFn: () => studentService.getStudentDetail(id!),
-    enabled: !!id,
-  });
-};
-
 // =========================================================
 // NHÓM 2: HOOK DÀNH CHO ADMIN (CRUD - Dùng state + service)
 // =========================================================
