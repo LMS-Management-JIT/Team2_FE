@@ -11,13 +11,18 @@ import {
 import { arrayMove } from '@dnd-kit/sortable';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { DROP_ZONE_ID, type LessonTypeFilter } from '../constants/lessonUi';
+import {
+  DROP_ZONE_ID,
+  LIBRARY_DROP_ZONE_ID,
+  type LessonTypeFilter,
+} from '../constants/lessonUi';
 import { lessonService, type LessonResponse } from '../services/lessonService';
 import { topicService, type TopicResponse } from '../services/topicService';
 import { getErrorMessage } from '../utils/errorMessage';
 import { useDebouncedValue } from './useDebouncedValue';
 
 const TOPIC_PAGE_SIZE = 20;
+const LIBRARY_PAGE_SIZE = 10;
 
 export type MobileTab = 'topics' | 'lessons' | 'library';
 
@@ -27,8 +32,9 @@ const topicKeys = {
 };
 
 const lessonKeys = {
+  all: ['lessons'] as const,
   byTopic: (topicId: string) => ['topic-lessons-manage', topicId] as const,
-  available: (topicId: string) => ['lessons-available', topicId] as const,
+  library: (page: number, name: string) => [...lessonKeys.all, 'library', page, name] as const,
 };
 
 const orderKey = (lessons: LessonResponse[]) => lessons.map((l) => l.id).join(',');
@@ -47,6 +53,7 @@ export function useTopicLessonManage() {
   const topicSearch = useDebouncedValue(topicSearchInput.trim());
 
   const [librarySearchInput, setLibrarySearchInput] = useState('');
+  const [libraryPage, setLibraryPage] = useState(1);
   const [typeFilter, setTypeFilter] = useState<LessonTypeFilter>('ALL');
   const librarySearch = useDebouncedValue(librarySearchInput.trim());
 
@@ -54,10 +61,16 @@ export function useTopicLessonManage() {
   const [savedOrderKey, setSavedOrderKey] = useState('');
   const [activeDragLesson, setActiveDragLesson] = useState<LessonResponse | null>(null);
   const [isOverDropZone, setIsOverDropZone] = useState(false);
+  const [isOverLibraryDropZone, setIsOverLibraryDropZone] = useState(false);
+  const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
 
   useEffect(() => {
     setTopicPage(1);
   }, [topicSearch]);
+
+  useEffect(() => {
+    setLibraryPage(1);
+  }, [librarySearch, typeFilter, selectedTopic?.id]);
 
   const topicsQuery = useQuery({
     queryKey: topicKeys.list(topicPage, topicSearch),
@@ -70,9 +83,9 @@ export function useTopicLessonManage() {
     enabled: !!selectedTopic?.id,
   });
 
-  const availableQuery = useQuery({
-    queryKey: lessonKeys.available(selectedTopic?.id ?? ''),
-    queryFn: () => lessonService.getAvailableLessons(selectedTopic!.id),
+  const libraryQuery = useQuery({
+    queryKey: lessonKeys.library(libraryPage, librarySearch),
+    queryFn: () => lessonService.getLessons(libraryPage - 1, LIBRARY_PAGE_SIZE, librarySearch),
     enabled: !!selectedTopic?.id,
   });
 
@@ -93,14 +106,13 @@ export function useTopicLessonManage() {
   const topicLessonIds = useMemo(() => new Set(localLessons.map((l) => l.id)), [localLessons]);
 
   const libraryLessons = useMemo(() => {
-    const raw = availableQuery.data ?? [];
+    const raw = libraryQuery.data?.data ?? [];
     return raw.filter((l) => {
       if (topicLessonIds.has(l.id)) return false;
-      if (librarySearch && !l.name.toLowerCase().includes(librarySearch.toLowerCase())) return false;
       if (typeFilter !== 'ALL' && l.type !== typeFilter) return false;
       return true;
     });
-  }, [availableQuery.data, topicLessonIds, librarySearch, typeFilter]);
+  }, [libraryQuery.data, topicLessonIds, typeFilter]);
 
   const hasOrderChanged =
     !!selectedTopic && localLessons.length > 0 && orderKey(localLessons) !== savedOrderKey;
@@ -109,7 +121,7 @@ export function useTopicLessonManage() {
     async (topicId: string) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: lessonKeys.byTopic(topicId) }),
-        queryClient.invalidateQueries({ queryKey: lessonKeys.available(topicId) }),
+        queryClient.invalidateQueries({ queryKey: lessonKeys.all }),
         queryClient.invalidateQueries({ queryKey: topicKeys.all }),
       ]);
     },
@@ -146,18 +158,6 @@ export function useTopicLessonManage() {
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to create topic')),
   });
 
-  const createLessonMutation = useMutation({
-    mutationFn: (name: string) =>
-      lessonService.createLesson({ name, type: 'VIDEO', durationMinutes: 10 }),
-    onSuccess: async () => {
-      toast.success('Lesson created');
-      if (selectedTopic) {
-        await queryClient.invalidateQueries({ queryKey: lessonKeys.available(selectedTopic.id) });
-      }
-    },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to create lesson')),
-  });
-
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const selectTopic = useCallback((topic: TopicResponse) => {
@@ -170,9 +170,12 @@ export function useTopicLessonManage() {
     if (name) createTopicMutation.mutate(name);
   };
 
-  const createLesson = () => {
-    const name = window.prompt('Lesson name')?.trim();
-    if (name) createLessonMutation.mutate(name);
+  const openCreateLessonModal = () => setIsLessonModalOpen(true);
+  const closeLessonModal = () => setIsLessonModalOpen(false);
+
+  const handleLessonCreated = async () => {
+    setLibraryPage(1);
+    await queryClient.invalidateQueries({ queryKey: lessonKeys.all });
   };
 
   const addLessonLocally = (lesson: LessonResponse, topicId: string, index?: number) => {
@@ -186,6 +189,10 @@ export function useTopicLessonManage() {
 
   const removeLessonLocally = (lessonId: string) => {
     setLocalLessons((prev) => withOrder(prev.filter((l) => l.id !== lessonId)));
+  };
+
+  const restoreLessons = (lessons: LessonResponse[]) => {
+    setLocalLessons(withOrder(lessons));
   };
 
   const assignLesson = async (lesson: LessonResponse) => {
@@ -206,6 +213,31 @@ export function useTopicLessonManage() {
     }
   };
 
+  const removeLessonFromTopic = async (lesson: LessonResponse) => {
+    if (!selectedTopic) return;
+
+    const previous = localLessons;
+    const nextLessons = withOrder(previous.filter((l) => l.id !== lesson.id));
+    setLocalLessons(nextLessons);
+    setSavedOrderKey(orderKey(nextLessons));
+
+    try {
+      await lessonService.removeLessonFromTopic(selectedTopic.id, lesson.id);
+      if (nextLessons.length > 0) {
+        await lessonService.saveTopicLessonOrder(
+          selectedTopic.id,
+          nextLessons.map((l) => l.id),
+        );
+      }
+      toast.success('Lesson removed from topic');
+      await invalidateTopicData(selectedTopic.id);
+    } catch (err) {
+      restoreLessons(previous);
+      setSavedOrderKey(orderKey(previous));
+      toast.error(getErrorMessage(err, 'Failed to remove lesson'));
+    }
+  };
+
   const saveOrder = () => {
     if (!selectedTopic || !hasOrderChanged) return;
     saveOrderMutation.mutate({
@@ -216,6 +248,7 @@ export function useTopicLessonManage() {
 
   const handleTypeFilterChange = (value: LessonTypeFilter) => {
     setTypeFilter(value);
+    setLibraryPage(1);
   };
 
   const isOverTopicArea = (overId: string | number | undefined) => {
@@ -224,29 +257,55 @@ export function useTopicLessonManage() {
     return id === DROP_ZONE_ID || localLessons.some((l) => l.id === id);
   };
 
+  const isOverLibraryArea = (overId: string | number | undefined) => {
+    if (overId == null) return false;
+    const id = String(overId);
+    return id === LIBRARY_DROP_ZONE_ID || id.startsWith('library-');
+  };
+
   const onDragStart = (event: DragStartEvent) => {
     setActiveDragLesson((event.active.data.current?.lesson as LessonResponse | undefined) ?? null);
   };
 
   const onDragOver = (event: DragOverEvent) => {
-    setIsOverDropZone(isOverTopicArea(event.over?.id));
+    const overId = event.over?.id;
+    const source = event.active.data.current?.source as string | undefined;
+    setIsOverDropZone(source === 'library' && isOverTopicArea(overId));
+    setIsOverLibraryDropZone(source === 'topic' && isOverLibraryArea(overId));
   };
 
   const onDragCancel = () => {
     setActiveDragLesson(null);
     setIsOverDropZone(false);
+    setIsOverLibraryDropZone(false);
   };
 
   const onDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     onDragCancel();
-    if (!over || !selectedTopic) return;
+    if (!selectedTopic) return;
 
     const source = active.data.current?.source as string | undefined;
     const dragged = active.data.current?.lesson as LessonResponse | undefined;
+    const isTopicLesson =
+      source === 'topic' || localLessons.some((l) => l.id === active.id);
+
+    // Drag topic lesson back to library → remove from topic + renumber
+    if (isTopicLesson && dragged) {
+      if (!over || isOverLibraryArea(over.id) || !isOverTopicArea(over.id)) {
+        await removeLessonFromTopic(dragged);
+        return;
+      }
+
+      const oldIndex = localLessons.findIndex((l) => l.id === active.id);
+      const newIndex = localLessons.findIndex((l) => l.id === over.id);
+      if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;
+      setLocalLessons((prev) => withOrder(arrayMove(prev, oldIndex, newIndex)));
+      return;
+    }
 
     if (source === 'library' && dragged) {
-      if (!isOverTopicArea(over.id)) return;
+      if (!over || !isOverTopicArea(over.id)) return;
       if (topicLessonIds.has(dragged.id)) {
         toast.info('Lesson already in this topic');
         return;
@@ -264,21 +323,13 @@ export function useTopicLessonManage() {
       } catch {
         removeLessonLocally(dragged.id);
       }
-      return;
-    }
-
-    if (source === 'topic' || localLessons.some((l) => l.id === active.id)) {
-      const oldIndex = localLessons.findIndex((l) => l.id === active.id);
-      const newIndex = localLessons.findIndex((l) => l.id === over.id);
-      if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;
-      setLocalLessons((prev) => withOrder(arrayMove(prev, oldIndex, newIndex)));
     }
   };
 
   const errorMessage =
     getErrorMessage(topicsQuery.error, '') ||
     getErrorMessage(topicLessonsQuery.error, '') ||
-    getErrorMessage(availableQuery.error, '') ||
+    getErrorMessage(libraryQuery.error, '') ||
     null;
 
   return {
@@ -296,7 +347,10 @@ export function useTopicLessonManage() {
     topicsLoading: topicsQuery.isLoading,
     librarySearchInput,
     setLibrarySearchInput,
-    libraryLoading: !!selectedTopic && availableQuery.isLoading,
+    libraryPage,
+    setLibraryPage,
+    libraryTotalPages: libraryQuery.data?.totalPages ?? 0,
+    libraryLoading: !!selectedTopic && libraryQuery.isLoading,
     typeFilter,
     handleTypeFilterChange,
     topicLessonsLoading: !!selectedTopic && topicLessonsQuery.isLoading,
@@ -304,12 +358,16 @@ export function useTopicLessonManage() {
     isSaving: saveOrderMutation.isPending,
     activeDragLesson,
     isOverDropZone,
+    isOverLibraryDropZone,
     errorMessage,
     sensors,
     collisionDetection: closestCenter,
     selectTopic,
     createTopic,
-    createLesson,
+    isLessonModalOpen,
+    openCreateLessonModal,
+    closeLessonModal,
+    handleLessonCreated,
     assignLesson,
     saveOrder,
     onDragStart,

@@ -84,9 +84,11 @@ interface BackendTopicLesson {
 }
 
 const normalizeType = (type?: string): LessonType => {
-  const value = (type ?? 'VIDEO').toUpperCase();
-  if (value === 'QUIZ' || value === 'READING' || value === 'ASSIGNMENT') return value;
-  return 'VIDEO';
+  const value = (type ?? 'READING').toUpperCase();
+  if (value === 'LECTURE' || value === 'PRACTICE') return value;
+  if (value === 'VIDEO') return 'LECTURE';
+  if (value === 'QUIZ' || value === 'ASSIGNMENT') return 'PRACTICE';
+  return 'READING';
 };
 
 const normalizeStatus = (status?: string): TopicLessonStatus => {

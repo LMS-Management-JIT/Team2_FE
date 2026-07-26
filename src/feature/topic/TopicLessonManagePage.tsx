@@ -1,6 +1,7 @@
 import React from 'react';
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { BookOpen, Layers, Library } from 'lucide-react';
+import LessonFormModal from '../../components/lesson/LessonFormModal';
 import LessonLibrary from '../../components/lesson/LessonLibrary';
 import TopicLessonPanel from '../../components/lesson/TopicLessonPanel';
 import TopicSidebar from '../../components/topic/TopicSidebar';
@@ -24,15 +25,6 @@ const TopicLessonManagePage: React.FC = () => {
 
   return (
     <div className="-m-3 flex h-[calc(100vh-4rem-1.5rem)] flex-col bg-[#F8FAFC] sm:-m-6 sm:h-[calc(100vh-4rem-3rem)]">
-      <header className="shrink-0 border-b border-slate-200/80 bg-white/80 px-4 py-3 backdrop-blur-sm sm:px-5">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-          Topic Lesson Management
-        </h1>
-        <p className="mt-0.5 text-sm text-slate-500">
-          Organize topics, drag lessons from the library, and save custom order.
-        </p>
-      </header>
-
       <nav className="flex gap-1 border-b border-slate-200 bg-white px-3 py-2 lg:hidden">
         {TABS.map((tab) => (
           <button
@@ -101,9 +93,13 @@ const TopicLessonManagePage: React.FC = () => {
               typeFilter={m.typeFilter}
               isLoading={m.libraryLoading}
               disabled={!m.selectedTopic}
+              isOverDropZone={m.isOverLibraryDropZone}
+              currentPage={m.libraryPage}
+              totalPages={m.libraryTotalPages}
               onSearchChange={m.setLibrarySearchInput}
               onTypeFilterChange={m.handleTypeFilterChange}
-              onAddLesson={m.createLesson}
+              onPageChange={m.setLibraryPage}
+              onAddLesson={m.openCreateLessonModal}
               onAssign={m.assignLesson}
             />
           </div>
@@ -122,6 +118,12 @@ const TopicLessonManagePage: React.FC = () => {
           )}
         </DragOverlay>
       </DndContext>
+
+      <LessonFormModal
+        isOpen={m.isLessonModalOpen}
+        onClose={m.closeLessonModal}
+        onSuccess={m.handleLessonCreated}
+      />
     </div>
   );
 };
