@@ -18,6 +18,7 @@ import { getErrorMessage } from '../utils/errorMessage';
 import { useDebouncedValue } from './useDebouncedValue';
 
 const TOPIC_PAGE_SIZE = 20;
+const LIBRARY_PAGE_SIZE = 10;
 
 export type MobileTab = 'topics' | 'lessons' | 'library';
 
@@ -27,8 +28,9 @@ const topicKeys = {
 };
 
 const lessonKeys = {
+  all: ['lessons'] as const,
   byTopic: (topicId: string) => ['topic-lessons-manage', topicId] as const,
-  available: (topicId: string) => ['lessons-available', topicId] as const,
+  library: (page: number, name: string) => [...lessonKeys.all, 'library', page, name] as const,
 };
 
 const orderKey = (lessons: LessonResponse[]) => lessons.map((l) => l.id).join(',');
@@ -47,6 +49,7 @@ export function useTopicLessonManage() {
   const topicSearch = useDebouncedValue(topicSearchInput.trim());
 
   const [librarySearchInput, setLibrarySearchInput] = useState('');
+  const [libraryPage, setLibraryPage] = useState(1);
   const [typeFilter, setTypeFilter] = useState<LessonTypeFilter>('ALL');
   const librarySearch = useDebouncedValue(librarySearchInput.trim());
 
@@ -54,10 +57,15 @@ export function useTopicLessonManage() {
   const [savedOrderKey, setSavedOrderKey] = useState('');
   const [activeDragLesson, setActiveDragLesson] = useState<LessonResponse | null>(null);
   const [isOverDropZone, setIsOverDropZone] = useState(false);
+  const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
 
   useEffect(() => {
     setTopicPage(1);
   }, [topicSearch]);
+
+  useEffect(() => {
+    setLibraryPage(1);
+  }, [librarySearch, typeFilter, selectedTopic?.id]);
 
   const topicsQuery = useQuery({
     queryKey: topicKeys.list(topicPage, topicSearch),
@@ -70,9 +78,9 @@ export function useTopicLessonManage() {
     enabled: !!selectedTopic?.id,
   });
 
-  const availableQuery = useQuery({
-    queryKey: lessonKeys.available(selectedTopic?.id ?? ''),
-    queryFn: () => lessonService.getAvailableLessons(selectedTopic!.id),
+  const libraryQuery = useQuery({
+    queryKey: lessonKeys.library(libraryPage, librarySearch),
+    queryFn: () => lessonService.getLessons(libraryPage - 1, LIBRARY_PAGE_SIZE, librarySearch),
     enabled: !!selectedTopic?.id,
   });
 
@@ -93,14 +101,13 @@ export function useTopicLessonManage() {
   const topicLessonIds = useMemo(() => new Set(localLessons.map((l) => l.id)), [localLessons]);
 
   const libraryLessons = useMemo(() => {
-    const raw = availableQuery.data ?? [];
+    const raw = libraryQuery.data?.data ?? [];
     return raw.filter((l) => {
       if (topicLessonIds.has(l.id)) return false;
-      if (librarySearch && !l.name.toLowerCase().includes(librarySearch.toLowerCase())) return false;
       if (typeFilter !== 'ALL' && l.type !== typeFilter) return false;
       return true;
     });
-  }, [availableQuery.data, topicLessonIds, librarySearch, typeFilter]);
+  }, [libraryQuery.data, topicLessonIds, typeFilter]);
 
   const hasOrderChanged =
     !!selectedTopic && localLessons.length > 0 && orderKey(localLessons) !== savedOrderKey;
@@ -109,7 +116,7 @@ export function useTopicLessonManage() {
     async (topicId: string) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: lessonKeys.byTopic(topicId) }),
-        queryClient.invalidateQueries({ queryKey: lessonKeys.available(topicId) }),
+        queryClient.invalidateQueries({ queryKey: lessonKeys.all }),
         queryClient.invalidateQueries({ queryKey: topicKeys.all }),
       ]);
     },
@@ -146,18 +153,6 @@ export function useTopicLessonManage() {
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to create topic')),
   });
 
-  const createLessonMutation = useMutation({
-    mutationFn: (name: string) =>
-      lessonService.createLesson({ name, type: 'VIDEO', durationMinutes: 10 }),
-    onSuccess: async () => {
-      toast.success('Lesson created');
-      if (selectedTopic) {
-        await queryClient.invalidateQueries({ queryKey: lessonKeys.available(selectedTopic.id) });
-      }
-    },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to create lesson')),
-  });
-
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const selectTopic = useCallback((topic: TopicResponse) => {
@@ -170,9 +165,12 @@ export function useTopicLessonManage() {
     if (name) createTopicMutation.mutate(name);
   };
 
-  const createLesson = () => {
-    const name = window.prompt('Lesson name')?.trim();
-    if (name) createLessonMutation.mutate(name);
+  const openCreateLessonModal = () => setIsLessonModalOpen(true);
+  const closeLessonModal = () => setIsLessonModalOpen(false);
+
+  const handleLessonCreated = async () => {
+    setLibraryPage(1);
+    await queryClient.invalidateQueries({ queryKey: lessonKeys.all });
   };
 
   const addLessonLocally = (lesson: LessonResponse, topicId: string, index?: number) => {
@@ -216,6 +214,7 @@ export function useTopicLessonManage() {
 
   const handleTypeFilterChange = (value: LessonTypeFilter) => {
     setTypeFilter(value);
+    setLibraryPage(1);
   };
 
   const isOverTopicArea = (overId: string | number | undefined) => {
@@ -278,7 +277,7 @@ export function useTopicLessonManage() {
   const errorMessage =
     getErrorMessage(topicsQuery.error, '') ||
     getErrorMessage(topicLessonsQuery.error, '') ||
-    getErrorMessage(availableQuery.error, '') ||
+    getErrorMessage(libraryQuery.error, '') ||
     null;
 
   return {
@@ -296,7 +295,10 @@ export function useTopicLessonManage() {
     topicsLoading: topicsQuery.isLoading,
     librarySearchInput,
     setLibrarySearchInput,
-    libraryLoading: !!selectedTopic && availableQuery.isLoading,
+    libraryPage,
+    setLibraryPage,
+    libraryTotalPages: libraryQuery.data?.totalPages ?? 0,
+    libraryLoading: !!selectedTopic && libraryQuery.isLoading,
     typeFilter,
     handleTypeFilterChange,
     topicLessonsLoading: !!selectedTopic && topicLessonsQuery.isLoading,
@@ -309,7 +311,10 @@ export function useTopicLessonManage() {
     collisionDetection: closestCenter,
     selectTopic,
     createTopic,
-    createLesson,
+    isLessonModalOpen,
+    openCreateLessonModal,
+    closeLessonModal,
+    handleLessonCreated,
     assignLesson,
     saveOrder,
     onDragStart,

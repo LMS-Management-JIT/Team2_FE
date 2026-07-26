@@ -9,6 +9,7 @@ import {
 } from '../../constants/lessonUi';
 import type { LessonResponse } from '../../services/lessonService';
 import { cn } from '../../utils/cn';
+import MiniPagination from '../common/MiniPagination';
 
 export type { LessonTypeFilter };
 
@@ -18,8 +19,11 @@ interface LessonLibraryProps {
   typeFilter: LessonTypeFilter;
   isLoading: boolean;
   disabled?: boolean;
+  currentPage: number;
+  totalPages: number;
   onSearchChange: (value: string) => void;
   onTypeFilterChange: (value: LessonTypeFilter) => void;
+  onPageChange: (page: number) => void;
   onAddLesson: () => void;
   onAssign: (lesson: LessonResponse) => void;
 }
@@ -102,8 +106,11 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
   typeFilter,
   isLoading,
   disabled,
+  currentPage,
+  totalPages,
   onSearchChange,
   onTypeFilterChange,
+  onPageChange,
   onAddLesson,
   onAssign,
 }) => (
@@ -174,7 +181,7 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
             <BookOpen size={22} />
           </div>
           <p className="text-sm font-medium text-slate-600">No available lessons</p>
-          <p className="mt-1 text-xs text-slate-400">All lessons are already in this topic</p>
+          <p className="mt-1 text-xs text-slate-400">Try another page or create a new lesson</p>
         </div>
       )}
 
@@ -189,6 +196,14 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
           />
         ))}
     </div>
+
+    {!disabled && (
+      <MiniPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
+    )}
   </aside>
 );
 

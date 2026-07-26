@@ -1,21 +1,40 @@
 import { apiClient } from './apiClient';
 
-export type LessonType = 'VIDEO' | 'QUIZ' | 'READING' | 'ASSIGNMENT';
+export type LessonType = 'READING' | 'LECTURE' | 'PRACTICE';
 
-export interface LessonResponse {
-  id: string;
-  name: string;
+/** Matches backend LessonRequest */
+export interface LessonRequest {
+  lessonName: string;
+  published: boolean;
+  content?: string | null;
+  videoUrl?: string | null;
+  imageUrl?: string | null;
+  duration?: number | null;
+  description?: string | null;
+  starterCode?: string | null;
+  language?: string | null;
   type: LessonType;
-  durationMinutes: number;
-  topicId?: string | null;
-  order?: number;
 }
 
-export interface LessonRequest {
+/** Normalized lesson for UI (maps backend LessonResponse + topic-lesson joins) */
+export interface LessonResponse {
+  id: string;
+  lessonName: string;
+  /** alias of lessonName */
   name: string;
   type: LessonType;
+  published: boolean;
+  content?: string | null;
+  videoUrl?: string | null;
+  imageUrl?: string | null;
+  duration: number;
+  /** alias of duration */
   durationMinutes: number;
+  description?: string | null;
+  starterCode?: string | null;
+  language?: string | null;
   topicId?: string | null;
+  order?: number;
 }
 
 export interface LessonPageResponse {
@@ -48,8 +67,15 @@ interface BackendLesson {
   lessonName?: string;
   type?: string;
   lessonType?: string;
+  published?: boolean;
+  content?: string | null;
+  videoUrl?: string | null;
+  imageUrl?: string | null;
   durationMinutes?: number;
   duration?: number;
+  description?: string | null;
+  starterCode?: string | null;
+  language?: string | null;
   topicId?: string | null;
   order?: number;
   sortOrder?: number;
@@ -59,27 +85,56 @@ interface BackendLesson {
     lessonId?: string;
     name?: string;
     title?: string;
+    lessonName?: string;
     type?: string;
+    published?: boolean;
+    content?: string | null;
+    videoUrl?: string | null;
+    imageUrl?: string | null;
     durationMinutes?: number;
     duration?: number;
+    description?: string | null;
+    starterCode?: string | null;
+    language?: string | null;
   };
 }
 
 const normalizeType = (type?: string): LessonType => {
-  const value = (type ?? 'VIDEO').toUpperCase();
-  if (value === 'QUIZ' || value === 'READING' || value === 'ASSIGNMENT') return value;
-  return 'VIDEO';
+  const value = (type ?? 'READING').toUpperCase();
+  if (value === 'LECTURE' || value === 'PRACTICE') return value;
+  if (value === 'VIDEO') return 'LECTURE';
+  if (value === 'QUIZ' || value === 'ASSIGNMENT') return 'PRACTICE';
+  return 'READING';
 };
 
 /** Prefer real lessonId over topic-lesson mapping id */
 const normalizeLesson = (item: BackendLesson): LessonResponse => {
   const nested = item.lesson;
+  const lessonName =
+    item.lessonName ??
+    item.name ??
+    item.title ??
+    nested?.lessonName ??
+    nested?.name ??
+    nested?.title ??
+    '';
+  const duration =
+    item.duration ?? item.durationMinutes ?? nested?.duration ?? nested?.durationMinutes ?? 0;
+
   return {
     id: item.lessonId ?? nested?.id ?? nested?.lessonId ?? item.id ?? item._id ?? '',
-    name: item.name ?? item.lessonName ?? item.title ?? nested?.name ?? nested?.title ?? '',
+    lessonName,
+    name: lessonName,
     type: normalizeType(item.type ?? item.lessonType ?? nested?.type),
-    durationMinutes:
-      item.durationMinutes ?? item.duration ?? nested?.durationMinutes ?? nested?.duration ?? 0,
+    published: item.published ?? nested?.published ?? false,
+    content: item.content ?? nested?.content ?? null,
+    videoUrl: item.videoUrl ?? nested?.videoUrl ?? null,
+    imageUrl: item.imageUrl ?? nested?.imageUrl ?? null,
+    duration,
+    durationMinutes: duration,
+    description: item.description ?? nested?.description ?? null,
+    starterCode: item.starterCode ?? nested?.starterCode ?? null,
+    language: item.language ?? nested?.language ?? null,
     topicId: item.topicId ?? null,
     order: item.order ?? item.sortOrder ?? item.lessonOrder,
   };
@@ -101,7 +156,8 @@ const normalizePage = (
   }
 
   const rawData = response.content ?? response.data ?? response.items ?? [];
-  const totalElements = response.totalElements ?? response.totalItems ?? response.totalRecords ?? rawData.length;
+  const totalElements =
+    response.totalElements ?? response.totalItems ?? response.totalRecords ?? rawData.length;
 
   return {
     data: rawData.map(normalizeLesson),
@@ -155,14 +211,14 @@ export const lessonService = {
     return normalizeLesson(data);
   },
 
-  createLesson: async (payload: LessonRequest): Promise<string> => {
+  createLesson: async (payload: LessonRequest): Promise<LessonResponse> => {
     const { data } = await apiClient.post('/lessons', payload);
-    return data;
+    return normalizeLesson(data);
   },
 
-  updateLesson: async (id: string, payload: LessonRequest): Promise<string> => {
+  updateLesson: async (id: string, payload: LessonRequest): Promise<LessonResponse> => {
     const { data } = await apiClient.put(`/lessons/${id}`, payload);
-    return data;
+    return normalizeLesson(data);
   },
 
   deleteLesson: async (id: string): Promise<string> => {

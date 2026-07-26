@@ -9,15 +9,15 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   BookOpen,
   Clock,
+  Code2,
   FileText,
   GripVertical,
-  HelpCircle,
   Layers,
   Loader2,
   Save,
   Video,
 } from 'lucide-react';
-import { DROP_ZONE_ID, LESSON_TYPE_BADGE } from '../../constants/lessonUi';
+import { DROP_ZONE_ID, LESSON_TYPE_BADGE, LESSON_TYPE_LABEL } from '../../constants/lessonUi';
 import type { LessonResponse, LessonType } from '../../services/lessonService';
 import type { TopicResponse } from '../../services/topicService';
 import { cn } from '../../utils/cn';
@@ -33,10 +33,9 @@ interface TopicLessonPanelProps {
 }
 
 const TYPE_ICON: Record<LessonType, React.ReactNode> = {
-  VIDEO: <Video size={12} />,
-  QUIZ: <HelpCircle size={12} />,
   READING: <FileText size={12} />,
-  ASSIGNMENT: <Layers size={12} />,
+  LECTURE: <Video size={12} />,
+  PRACTICE: <Code2 size={12} />,
 };
 
 const SkeletonRow = () => (
@@ -111,7 +110,7 @@ function SortableLessonCard({
         )}
       >
         {TYPE_ICON[lesson.type]}
-        {lesson.type}
+        {LESSON_TYPE_LABEL[lesson.type]}
       </span>
     </li>
   );

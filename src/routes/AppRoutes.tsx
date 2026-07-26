@@ -109,6 +109,9 @@ export function AppRoutes() {
             element={
               <ProtectedRoute>
                 <TopicLessonListPage />
+              </ProtectedRoute>
+            }
+          />
           {/* ================= TEACHER ROUTES ================= */}
           <Route
             path="/teachers/dashboard"
