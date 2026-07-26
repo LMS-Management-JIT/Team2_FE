@@ -4,8 +4,9 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '../components/layout/Sidebar'
 import type { NavItem } from '../components/layout/Sidebar'
 import { Topbar } from '../components/layout/Topbar'
-
-const navItems: NavItem[] = [
+import { useAuth } from "../services/authService";
+// 1. MENU DÀNH CHO ADMIN
+const adminNavItems: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Lớp học', href: '/classes', icon: School },
   { label: 'Giảng viên', href: '/teachers', icon: Users },
@@ -15,14 +16,32 @@ const navItems: NavItem[] = [
   { label: 'Báo Cáo', href: '/reports', icon: BarChart2 },
 ]
 
+// 2. MENU DÀNH CHO TEACHER
+const teacherNavItems: NavItem[] = [
+  { label: 'Dashboard', href: '/teachers/dashboard', icon: LayoutDashboard },
+  { label: 'Lớp học', href: '/teachers/classes', icon: School },
+  { label: 'Module', href: '/teachers/modules', icon: BookOpen },
+]
+
 export function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const location = useLocation()
 
+  const { isAdmin, isTeacher, isStudent } = useAuth()
+
   useEffect(() => {
     setSidebarOpen(false)
   }, [location.pathname])
+
+  let currentNavItems: NavItem[] = []
+  if (isAdmin) {
+    currentNavItems = adminNavItems
+  } else if (isTeacher) {
+    currentNavItems = teacherNavItems
+  } else if (isStudent) {
+    currentNavItems = studentNavItems
+  }
 
   return (
     <div className="h-screen overflow-hidden bg-neutral-100 font-[Inter,Helvetica,sans-serif] text-[#1f1315]">
@@ -36,7 +55,7 @@ export function MainLayout() {
       >
         <Sidebar
           collapsed={collapsed}
-          items={navItems}
+          items={currentNavItems}
           setCollapsed={setCollapsed}
           setSidebarOpen={setSidebarOpen}
           sidebarOpen={sidebarOpen}

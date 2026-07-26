@@ -201,11 +201,11 @@ export function StudentPage() {
       {isFilterOpen && (
         <form 
           onSubmit={applyFilters} 
-          className="bg-white p-6 rounded-xl shadow-sm border border-orange-200 mb-6"
+          className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-orange-200 mb-6"
         >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
             {/* Tìm kiếm chung */}
-            <div className="md:col-span-5">
+            <div className="sm:col-span-5 lg:col-span-4">
               <label className="block text-sm font-medium text-gray-700 mb-1">Tìm kiếm</label>
               <div className="relative">
                 <input 
@@ -214,20 +214,20 @@ export function StudentPage() {
                   value={tempFilters.keyword} 
                   onChange={handleFilterChange} 
                   placeholder="Tìm theo tên, email hoặc số điện thoại..." 
-                  className="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm h-11"
                 />
                 <Search className="absolute left-3.5 top-3.5 text-gray-400 w-5 h-5" />
               </div>
             </div>
 
-            {/* Lớp học - Custom Dropdown giống StudentForm */}
-            <div className="md:col-span-3">
+            {/* Lớp học - Custom Dropdown */}
+            <div className="sm:col-span-4 lg:col-span-3">
               <label className="block text-sm font-medium text-gray-700 mb-1">Lớp học</label>
               <div className="relative" ref={classDropdownRef}>
                 <button
                   type="button"
                   onClick={() => setOpenClassDropdown(!openClassDropdown)}
-                  className="w-full border border-gray-300 rounded-xl p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full border border-gray-300 rounded-xl p-3 text-left flex items-center justify-between bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm h-11"
                 >
                   <span className={tempFilters.classId ? "text-gray-900" : "text-gray-400"}>
                     {tempFilters.classId 
@@ -270,13 +270,13 @@ export function StudentPage() {
             </div>
 
             {/* Trạng thái */}
-            <div className="md:col-span-2">
+            <div className="sm:col-span-3 lg:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
               <select 
                 name="status" 
                 value={tempFilters.status} 
                 onChange={handleFilterChange} 
-                className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white text-sm"
+                className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white text-sm h-11"
               >
                 <option value="">Tất cả</option>
                 <option value="ACTIVE">Hoạt động</option>
@@ -285,10 +285,10 @@ export function StudentPage() {
             </div>
 
             {/* Buttons */}
-            <div className="md:col-span-2 flex gap-2">
+            <div className="sm:col-span-12 lg:col-span-3 flex gap-2 pt-1 lg:pt-0">
               <button 
                 type="submit" 
-                className="flex-1 px-6 py-3 text-white bg-orange-500 hover:bg-orange-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="flex-1 px-6 py-3 text-white bg-orange-500 hover:bg-orange-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 shadow-sm h-11"
               >
                 <Search size={18} /> Lọc
               </button>
@@ -296,7 +296,7 @@ export function StudentPage() {
                 <button 
                   type="button" 
                   onClick={clearFilters} 
-                  className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 shadow-sm h-11"
                 >
                   <X size={18} />
                 </button>
@@ -314,8 +314,9 @@ export function StudentPage() {
       )}
 
       {isLoading ? (
-        <div className="flex justify-center p-10 text-gray-500">
-          Đang tải dữ liệu từ máy chủ...
+        <div className="flex flex-col items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-10 w-10 border-4 border-orange-500 border-t-transparent mb-4"></div>
+          <p className="text-gray-500 font-medium">Đang tải danh sách học viên...</p>
         </div>
       ) : (
         <>
@@ -355,7 +356,10 @@ export function StudentPage() {
         title={editingStudentId ? "Chỉnh sửa học viên" : "Thêm học viên mới"}
       >
         {isLoadingEdit ? (
-          <div className="py-20 text-center text-gray-500">Đang tải thông tin...</div>
+          <div className="flex flex-col items-center justify-center py-24">
+            <div className="animate-spin rounded-full h-10 w-10 border-4 border-orange-500 border-t-transparent mb-4"></div>
+            <p className="text-gray-500 font-medium">Đang tải thông tin học viên...</p>
+          </div>
         ) : (
           <StudentForm
             student={editingStudent}

@@ -4,6 +4,8 @@ import ModuleListPage from '../feature/module/ModuleListPage'
 import LoginPage from '../feature/login/LoginPage'
 import DashboardPage from '../feature/dashboard/DashboardPage'
 import ClassListPage from '../feature/class/ClassListPage'
+import TeacherDashboardPage from '../feature/teacher/TeacherDashboardPage'
+import TeacherClassPage from '../feature/teacher/TeacherClassPage'
 import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
 
@@ -12,7 +14,8 @@ import TopicListPage from '../feature/topic/TopicListPage'
 import TopicLessonListPage from '../feature/topic/TopicLessonListPage'
 import TopicLessonManagePage from '../feature/topic/TopicLessonManagePage'
 import ForbiddenPage from '../pages/ForbiddenPage'
-
+import TeacherPage from '../feature/teacher/TeacherPage'
+import ReportPage from '../feature/report/ReportPage'
 export function AppRoutes() {
   return (
     <BrowserRouter>
@@ -31,29 +34,52 @@ export function AppRoutes() {
         <Route path="/403" element={<ForbiddenPage />} />
 
         <Route element={<MainLayout />}>
+          {/* ================= ADMIN ROUTES ================= */}
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
                 <DashboardPage />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/classes"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
                 <ClassListPage />
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/students"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
                 <StudentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <TeacherPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/modules"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <ModuleListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <ReportPage />
               </ProtectedRoute>
             }
           />
@@ -83,6 +109,20 @@ export function AppRoutes() {
             element={
               <ProtectedRoute>
                 <TopicLessonListPage />
+          {/* ================= TEACHER ROUTES ================= */}
+          <Route
+            path="/teachers/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['TEACHER']}>
+                <TeacherDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers/classes"
+            element={
+              <ProtectedRoute allowedRoles={['TEACHER']}>
+                <TeacherClassPage />
               </ProtectedRoute>
             }
           />

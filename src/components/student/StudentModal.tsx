@@ -19,7 +19,7 @@ export default function StudentModal({
           onClick={onClose}
         >
         <div
-          className="relative max-h-[90vh] w-[900px] overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+          className="relative max-h-[90vh] w-full max-w-[900px] mx-4 sm:mx-0 overflow-y-auto rounded-xl bg-white p-4 sm:p-6 shadow-xl"
           onClick={(e) => e.stopPropagation()}
         >
         <div className="mb-6 flex items-center justify-between">

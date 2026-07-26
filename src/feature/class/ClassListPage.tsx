@@ -238,24 +238,23 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
 
       {error && <div className="text-red-500 mb-4 p-3 bg-red-50 rounded-md border border-red-200">{error}</div>}
 
-      {isLoading ? (
-        <div className="flex justify-center p-10 text-gray-500">Đang tải dữ liệu từ máy chủ...</div>
-      ) : (
-        <>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <ClassTable data={classes} onEdit={handleEdit} onDelete={handleDeleteClick} onRowClick={handleViewDetail} />
-            {classes.length === 0 && (
-              <div className="p-8 text-center text-gray-500">Không tìm thấy lớp học nào phù hợp với điều kiện lọc.</div>
-            )}
-          </div>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-4">
+              <ClassTable
+                data={classes}
+                onEdit={handleEdit}
+                onDelete={handleDeleteClick}
+                onRowClick={handleViewDetail}
+                currentPage={currentPage}
+                itemsPerPage={ITEMS_PER_PAGE}
+                isLoading={isLoading}
+              />
+            </div>
 
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={handlePageChange}
           />
-        </>
-      )}
 
         <ClassDetailModal
         isOpen={detailModalId !== null}

@@ -26,11 +26,16 @@ export async function login(email: string, password: string): Promise<string | n
 }
 
 export async function getCurrentUser(): Promise<User | null> {
+  if (!document.cookie.includes('accessToken=')) {
+    return null;
+  }
+
   try {
     const { data } = await apiClient.get<User>('/auth/me');
     return data;
   } catch (error: any) {
     if (error.response?.status === 401 || error.response?.status === 403) {
+      document.cookie = 'accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC';
       return null;
     }
     throw error;
@@ -82,6 +87,7 @@ export function useAuth() {
     user,
     isAuthenticated: !!user && !error,
     isAdmin: user?.role === 'ADMIN' || user?.roleId === 'ADMIN',
+    isTeacher: user?.role === 'TEACHER' || user?.roleId === 'TEACHER',
     isLoading: queryIsLoading || isFetching,
     error,
     login: loginMutation.mutateAsync,
