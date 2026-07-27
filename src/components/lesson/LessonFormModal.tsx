@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { LESSON_TYPE_LABEL } from '../../constants/lessonUi';
@@ -63,6 +63,10 @@ const LessonFormModal: React.FC<LessonFormModalProps> = ({
 
   const isEditMode = !!lessonId;
 
+  // keep the latest onClose without re-running the load effect on every parent render
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -77,7 +81,7 @@ const LessonFormModal: React.FC<LessonFormModalProps> = ({
         })
         .catch((err) => {
           toast.error(getErrorMessage(err, 'Failed to load lesson'));
-          onClose();
+          onCloseRef.current();
         })
         .finally(() => setIsLoadingDetail(false));
       return;
@@ -85,7 +89,7 @@ const LessonFormModal: React.FC<LessonFormModalProps> = ({
 
     setFormData(EMPTY_FORM);
     setOriginalData(EMPTY_FORM);
-  }, [isOpen, lessonId, onClose]);
+  }, [isOpen, lessonId]);
 
   if (!isOpen) return null;
 

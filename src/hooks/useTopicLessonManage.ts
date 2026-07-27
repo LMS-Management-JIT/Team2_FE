@@ -17,7 +17,7 @@ import {
   type LessonTypeFilter,
 } from '../constants/lessonUi';
 import { lessonService, type LessonResponse } from '../services/lessonService';
-import { topicService, type TopicResponse } from '../services/topicService';
+import { topicService, type TopicRequest, type TopicResponse } from '../services/topicService';
 import { getErrorMessage } from '../utils/errorMessage';
 import { useDebouncedValue } from './useDebouncedValue';
 
@@ -63,6 +63,12 @@ export function useTopicLessonManage() {
   const [isOverDropZone, setIsOverDropZone] = useState(false);
   const [isOverLibraryDropZone, setIsOverLibraryDropZone] = useState(false);
   const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
+  const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
+  const [lessonPendingDelete, setLessonPendingDelete] = useState<LessonResponse | null>(null);
+
+  const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
+  const [editingTopic, setEditingTopic] = useState<TopicResponse | null>(null);
+  const [topicPendingDelete, setTopicPendingDelete] = useState<TopicResponse | null>(null);
 
   useEffect(() => {
     setTopicPage(1);
@@ -149,13 +155,15 @@ export function useTopicLessonManage() {
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to save order')),
   });
 
-  const createTopicMutation = useMutation({
-    mutationFn: (name: string) => topicService.createTopic({ name, status: 'DRAFT' }),
-    onSuccess: async () => {
-      toast.success('Topic created');
+  const deleteTopicMutation = useMutation({
+    mutationFn: (id: string) => topicService.deleteTopic(id),
+    onSuccess: async (_data, id) => {
+      toast.success('Topic deleted');
+      setTopicPendingDelete(null);
+      if (selectedTopic?.id === id) setSelectedTopic(null);
       await queryClient.invalidateQueries({ queryKey: topicKeys.all });
     },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to create topic')),
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to delete topic')),
   });
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -165,17 +173,81 @@ export function useTopicLessonManage() {
     setMobileTab('lessons');
   }, []);
 
-  const createTopic = () => {
-    const name = window.prompt('Topic name')?.trim();
-    if (name) createTopicMutation.mutate(name);
+  const openCreateTopicModal = () => {
+    setEditingTopic(null);
+    setIsTopicModalOpen(true);
   };
 
-  const openCreateLessonModal = () => setIsLessonModalOpen(true);
-  const closeLessonModal = () => setIsLessonModalOpen(false);
+  const openEditTopicModal = (topic: TopicResponse) => {
+    setEditingTopic(topic);
+    setIsTopicModalOpen(true);
+  };
 
-  const handleLessonCreated = async () => {
-    setLibraryPage(1);
-    await queryClient.invalidateQueries({ queryKey: lessonKeys.all });
+  const closeTopicModal = () => {
+    setIsTopicModalOpen(false);
+    setEditingTopic(null);
+  };
+
+  const submitTopicForm = async (payload: TopicRequest) => {
+    try {
+      if (editingTopic) {
+        await topicService.updateTopic(editingTopic.id, payload);
+        if (selectedTopic?.id === editingTopic.id) {
+          setSelectedTopic((prev) => (prev ? { ...prev, ...payload } : prev));
+        }
+      } else {
+        await topicService.createTopic(payload);
+      }
+      await queryClient.invalidateQueries({ queryKey: topicKeys.all });
+      return { success: true as const };
+    } catch (err: unknown) {
+      const message = getErrorMessage(
+        err,
+        editingTopic ? 'Failed to update topic' : 'Failed to create topic',
+      );
+      return { success: false as const, message };
+    }
+  };
+
+  const requestDeleteTopic = (topic: TopicResponse) => setTopicPendingDelete(topic);
+
+  const cancelDeleteTopic = () => {
+    if (deleteTopicMutation.isPending) return;
+    setTopicPendingDelete(null);
+  };
+
+  const confirmDeleteTopic = () => {
+    if (!topicPendingDelete) return;
+    deleteTopicMutation.mutate(topicPendingDelete.id);
+  };
+
+  const openCreateLessonModal = () => {
+    setEditingLessonId(null);
+    setIsLessonModalOpen(true);
+  };
+
+  const openEditLessonModal = (lesson: LessonResponse) => {
+    setEditingLessonId(lesson.id);
+    setIsLessonModalOpen(true);
+  };
+
+  const closeLessonModal = () => {
+    setIsLessonModalOpen(false);
+    setEditingLessonId(null);
+  };
+
+  const handleLessonSaved = async (lesson?: LessonResponse) => {
+    if (!editingLessonId) setLibraryPage(1);
+    if (editingLessonId && lesson) {
+      // keep the topic panel in sync when an assigned lesson is renamed/retyped
+      setLocalLessons((prev) =>
+        prev.map((l) =>
+          l.id === editingLessonId ? { ...l, ...lesson, topicId: l.topicId, order: l.order } : l,
+        ),
+      );
+    }
+    if (selectedTopic) await invalidateTopicData(selectedTopic.id);
+    else await queryClient.invalidateQueries({ queryKey: lessonKeys.all });
   };
 
   const addLessonLocally = (lesson: LessonResponse, topicId: string, index?: number) => {
@@ -193,6 +265,30 @@ export function useTopicLessonManage() {
 
   const restoreLessons = (lessons: LessonResponse[]) => {
     setLocalLessons(withOrder(lessons));
+  };
+
+  const deleteLessonMutation = useMutation({
+    mutationFn: (lessonId: string) => lessonService.deleteLesson(lessonId),
+    onSuccess: async (_data, lessonId) => {
+      toast.success('Lesson deleted');
+      setLessonPendingDelete(null);
+      removeLessonLocally(lessonId);
+      if (selectedTopic) await invalidateTopicData(selectedTopic.id);
+      else await queryClient.invalidateQueries({ queryKey: lessonKeys.all });
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to delete lesson')),
+  });
+
+  const requestDeleteLesson = (lesson: LessonResponse) => setLessonPendingDelete(lesson);
+
+  const cancelDeleteLesson = () => {
+    if (deleteLessonMutation.isPending) return;
+    setLessonPendingDelete(null);
+  };
+
+  const confirmDeleteLesson = () => {
+    if (!lessonPendingDelete) return;
+    deleteLessonMutation.mutate(lessonPendingDelete.id);
   };
 
   const assignLesson = async (lesson: LessonResponse) => {
@@ -363,11 +459,28 @@ export function useTopicLessonManage() {
     sensors,
     collisionDetection: closestCenter,
     selectTopic,
-    createTopic,
+    isTopicModalOpen,
+    editingTopic,
+    openCreateTopicModal,
+    openEditTopicModal,
+    closeTopicModal,
+    submitTopicForm,
+    topicPendingDelete,
+    isDeletingTopic: deleteTopicMutation.isPending,
+    requestDeleteTopic,
+    cancelDeleteTopic,
+    confirmDeleteTopic,
     isLessonModalOpen,
+    editingLessonId,
     openCreateLessonModal,
+    openEditLessonModal,
     closeLessonModal,
-    handleLessonCreated,
+    handleLessonSaved,
+    lessonPendingDelete,
+    isDeletingLesson: deleteLessonMutation.isPending,
+    requestDeleteLesson,
+    cancelDeleteLesson,
+    confirmDeleteLesson,
     assignLesson,
     saveOrder,
     onDragStart,

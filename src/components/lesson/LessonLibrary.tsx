@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { BookOpen, Clock, GripVertical, Plus, Search } from 'lucide-react';
+import { BookOpen, Clock, GripVertical, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import {
   LESSON_TYPE_BADGE,
   LESSON_TYPE_FILTERS,
@@ -28,6 +28,8 @@ interface LessonLibraryProps {
   onPageChange: (page: number) => void;
   onAddLesson: () => void;
   onAssign: (lesson: LessonResponse) => void;
+  onEditLesson: (lesson: LessonResponse) => void;
+  onDeleteLesson: (lesson: LessonResponse) => void;
 }
 
 const SkeletonCard = () => (
@@ -41,10 +43,14 @@ function LibraryLessonCard({
   lesson,
   disabled,
   onAssign,
+  onEdit,
+  onDelete,
 }: {
   lesson: LessonResponse;
   disabled?: boolean;
   onAssign: (lesson: LessonResponse) => void;
+  onEdit: (lesson: LessonResponse) => void;
+  onDelete: (lesson: LessonResponse) => void;
 }) {
   const canDrag = !disabled;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -64,6 +70,27 @@ function LibraryLessonCard({
           : 'cursor-grab border-slate-200/80 bg-white hover:border-orange-200 hover:bg-orange-50/40 hover:shadow-sm active:cursor-grabbing',
       )}
     >
+      <div className="absolute right-2 top-2 z-10 flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <button
+          type="button"
+          onClick={() => onEdit(lesson)}
+          aria-label={`Edit ${lesson.name}`}
+          title="Edit lesson"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-slate-400 shadow-sm ring-1 ring-slate-200 transition hover:bg-sky-50 hover:text-sky-600"
+        >
+          <Pencil size={13} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(lesson)}
+          aria-label={`Delete ${lesson.name}`}
+          title="Delete lesson"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-slate-400 shadow-sm ring-1 ring-slate-200 transition hover:bg-red-50 hover:text-red-600"
+        >
+          <Trash2 size={13} />
+        </button>
+      </div>
+
       <button
         type="button"
         disabled={!canDrag}
@@ -80,7 +107,7 @@ function LibraryLessonCard({
             )}
           />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-slate-900">{lesson.name}</p>
+            <p className="truncate pr-14 text-sm font-semibold text-slate-900">{lesson.name}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span
                 className={cn(
@@ -116,6 +143,8 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
   onPageChange,
   onAddLesson,
   onAssign,
+  onEditLesson,
+  onDeleteLesson,
 }) => {
   const { setNodeRef, isOver } = useDroppable({
     id: LIBRARY_DROP_ZONE_ID,
@@ -226,6 +255,8 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
               lesson={lesson}
               disabled={disabled}
               onAssign={onAssign}
+              onEdit={onEditLesson}
+              onDelete={onDeleteLesson}
             />
           ))}
       </div>

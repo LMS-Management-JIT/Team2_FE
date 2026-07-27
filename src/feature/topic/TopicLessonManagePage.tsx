@@ -1,9 +1,12 @@
 import React from 'react';
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { BookOpen, Layers, Library } from 'lucide-react';
+import DeleteLessonModal from '../../components/lesson/DeleteLessonModal';
 import LessonFormModal from '../../components/lesson/LessonFormModal';
 import LessonLibrary from '../../components/lesson/LessonLibrary';
 import TopicLessonPanel from '../../components/lesson/TopicLessonPanel';
+import DeleteTopicModal from '../../components/topic/DeleteTopicModal';
+import TopicFormModal from '../../components/topic/TopicFormModal';
 import TopicSidebar from '../../components/topic/TopicSidebar';
 import {
   useTopicLessonManage,
@@ -69,7 +72,9 @@ const TopicLessonManagePage: React.FC = () => {
               totalPages={m.topicTotalPages}
               onSearchChange={m.setTopicSearchInput}
               onSelect={m.selectTopic}
-              onCreate={m.createTopic}
+              onCreate={m.openCreateTopicModal}
+              onEdit={m.openEditTopicModal}
+              onDelete={m.requestDeleteTopic}
               onPageChange={m.setTopicPage}
             />
           </div>
@@ -101,6 +106,8 @@ const TopicLessonManagePage: React.FC = () => {
               onPageChange={m.setLibraryPage}
               onAddLesson={m.openCreateLessonModal}
               onAssign={m.assignLesson}
+              onEditLesson={m.openEditLessonModal}
+              onDeleteLesson={m.requestDeleteLesson}
             />
           </div>
         </div>
@@ -121,8 +128,32 @@ const TopicLessonManagePage: React.FC = () => {
 
       <LessonFormModal
         isOpen={m.isLessonModalOpen}
+        lessonId={m.editingLessonId}
         onClose={m.closeLessonModal}
-        onSuccess={m.handleLessonCreated}
+        onSuccess={m.handleLessonSaved}
+      />
+
+      <DeleteLessonModal
+        isOpen={!!m.lessonPendingDelete}
+        lessonName={m.lessonPendingDelete?.name ?? ''}
+        isDeleting={m.isDeletingLesson}
+        onClose={m.cancelDeleteLesson}
+        onConfirm={m.confirmDeleteLesson}
+      />
+
+      <TopicFormModal
+        isOpen={m.isTopicModalOpen}
+        topic={m.editingTopic}
+        onClose={m.closeTopicModal}
+        onSubmit={m.submitTopicForm}
+      />
+
+      <DeleteTopicModal
+        isOpen={!!m.topicPendingDelete}
+        topicName={m.topicPendingDelete?.topicName ?? ''}
+        isDeleting={m.isDeletingTopic}
+        onClose={m.cancelDeleteTopic}
+        onConfirm={m.confirmDeleteTopic}
       />
     </div>
   );
