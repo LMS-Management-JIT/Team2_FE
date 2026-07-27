@@ -1,18 +1,17 @@
 import { apiClient } from './apiClient';
 
-export type TopicStatus = 'PUBLISHED' | 'DRAFT';
-
 export interface TopicResponse {
   id: string;
-  name: string;
-  status: TopicStatus;
+  topicName: string;
+  description: string;
+  createdBy: string;
   lessonCount: number;
   totalDurationMinutes: number;
 }
 
 export interface TopicRequest {
-  name: string;
-  status?: TopicStatus;
+  topicName: string;
+  description?: string;
 }
 
 export interface TopicPageResponse {
@@ -43,7 +42,8 @@ interface BackendTopic {
   name?: string;
   topicName?: string;
   title?: string;
-  status?: string;
+  description?: string;
+  createdBy?: string;
   lessonCount?: number;
   lessonsCount?: number;
   totalLessons?: number;
@@ -52,15 +52,11 @@ interface BackendTopic {
   totalDuration?: number;
 }
 
-const normalizeStatus = (status?: string): TopicStatus => {
-  const value = (status ?? 'DRAFT').toUpperCase();
-  return value === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT';
-};
-
 const normalizeTopic = (item: BackendTopic): TopicResponse => ({
   id: item.id ?? item.topicId ?? item._id ?? '',
-  name: item.name ?? item.topicName ?? item.title ?? '',
-  status: normalizeStatus(item.status),
+  topicName: item.name ?? item.topicName ?? item.title ?? '',
+  description: item.description ?? '',
+  createdBy: item.createdBy ?? '',
   lessonCount: item.lessonCount ?? item.lessonsCount ?? item.totalLessons ?? 0,
   totalDurationMinutes: item.totalDurationMinutes ?? item.durationMinutes ?? item.totalDuration ?? 0,
 });

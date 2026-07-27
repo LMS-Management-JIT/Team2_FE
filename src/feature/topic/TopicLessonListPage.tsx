@@ -115,7 +115,7 @@ const TopicLessonListPage: React.FC = () => {
             Quay lại Topics
           </Link>
           <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">
-            {topic?.name || 'Topic Lessons'}
+            {topic?.topicName || 'Topic Lessons'}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             Quản lý lesson trong topic · kéo thả để sắp xếp thứ tự

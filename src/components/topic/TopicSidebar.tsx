@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Clock, Plus, Search } from 'lucide-react';
+import { BookOpen, Clock, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import type { TopicResponse } from '../../services/topicService';
 import { cn } from '../../utils/cn';
 import { formatDuration } from '../../utils/formatDuration';
@@ -15,6 +15,8 @@ interface TopicSidebarProps {
   onSearchChange: (value: string) => void;
   onSelect: (topic: TopicResponse) => void;
   onCreate: () => void;
+  onEdit: (topic: TopicResponse) => void;
+  onDelete: (topic: TopicResponse) => void;
   onPageChange: (page: number) => void;
 }
 
@@ -36,6 +38,8 @@ const TopicSidebar: React.FC<TopicSidebarProps> = ({
   onSearchChange,
   onSelect,
   onCreate,
+  onEdit,
+  onDelete,
   onPageChange,
 }) => (
   <aside className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:w-[280px] lg:shrink-0">
@@ -84,47 +88,65 @@ const TopicSidebar: React.FC<TopicSidebarProps> = ({
         topics.map((topic) => {
           const selected = topic.id === selectedTopicId;
           return (
-            <button
+            <div
               key={topic.id}
-              type="button"
-              onClick={() => onSelect(topic)}
               className={cn(
-                'group w-full rounded-2xl border px-3.5 py-3 text-left transition-all duration-200',
+                'group relative rounded-2xl border transition-all duration-200',
                 selected
-                  ? 'border-l-4 border-orange-200 border-l-[#F97316] bg-orange-50 pl-3 shadow-sm ring-1 ring-orange-200/60'
+                  ? 'border-l-4 border-orange-200 border-l-[#F97316] bg-orange-50 shadow-sm ring-1 ring-orange-200/60'
                   : 'border-slate-200/80 bg-white hover:border-orange-200 hover:bg-slate-50/80 hover:shadow-sm',
               )}
             >
-              <p
-                className={cn(
-                  'truncate text-sm font-semibold',
-                  selected ? 'text-orange-900' : 'text-slate-900',
-                )}
-              >
-                {topic.name}
-              </p>
-              <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <BookOpen size={12} className="text-slate-400" />
-                  {topic.lessonCount} lessons
-                </span>
-                <span className="text-slate-300">·</span>
-                <span className="inline-flex items-center gap-1">
-                  <Clock size={12} className="text-slate-400" />
-                  {formatDuration(topic.totalDurationMinutes)}
-                </span>
+              <div className="absolute right-2 top-2 z-10 flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                <button
+                  type="button"
+                  onClick={() => onEdit(topic)}
+                  aria-label={`Edit ${topic.topicName}`}
+                  title="Edit topic"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-slate-400 shadow-sm ring-1 ring-slate-200 transition hover:bg-sky-50 hover:text-sky-600"
+                >
+                  <Pencil size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(topic)}
+                  aria-label={`Delete ${topic.topicName}`}
+                  title="Delete topic"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-slate-400 shadow-sm ring-1 ring-slate-200 transition hover:bg-red-50 hover:text-red-600"
+                >
+                  <Trash2 size={13} />
+                </button>
               </div>
-              <span
-                className={cn(
-                  'mt-2 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
-                  topic.status === 'PUBLISHED'
-                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100'
-                    : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200/80',
-                )}
-              >
-                {topic.status === 'PUBLISHED' ? 'Published' : 'Draft'}
-              </span>
-            </button>
+
+                <button
+                  type="button"
+                  onClick={() => onSelect(topic)}
+                  className={cn('w-full px-3.5 py-3 text-left', selected && 'pl-3')}
+                >
+                  <p
+                    className={cn(
+                      'truncate pr-14 text-sm font-semibold',
+                      selected ? 'text-orange-900' : 'text-slate-900',
+                    )}
+                  >
+                    {topic.topicName}
+                  </p>
+                  {topic.description && (
+                    <p className="mt-1.5 truncate text-xs text-slate-500">{topic.description}</p>
+                  )}
+                  <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <BookOpen size={12} className="text-slate-400" />
+                      {topic.lessonCount} lessons
+                    </span>
+                    <span className="text-slate-300">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock size={12} className="text-slate-400" />
+                      {formatDuration(topic.totalDurationMinutes)}
+                    </span>
+                  </div>
+                </button>
+            </div>
           );
         })}
     </div>
