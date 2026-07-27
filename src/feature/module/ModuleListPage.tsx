@@ -7,6 +7,7 @@ import ModuleTable from '../../components/module/ModuleTable';
 import ModuleDetailModal from '../../components/module/ModuleDetailModal';
 import ModuleFormModal from '../../components/module/ModuleFormModal';
 import ModuleDeleteModal from '../../components/module/ModuleDeleteModal';
+import ModuleTopicModal from '../../components/module/ModuleTopicModal';
 
 
 const ModuleListPage: React.FC = () => {
@@ -18,6 +19,8 @@ const ModuleListPage: React.FC = () => {
   const [detailModalId, setDetailModalId] = useState<string | null>(null);
   const [isFormModalOpen, setFormModalOpen] = useState(false);
   const [formModalId, setFormModalId] = useState<string | null>(null);
+
+  const [topicModalModule, setTopicModalModule] = useState<{ id: string; name: string; code: string } | null>(null);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -53,6 +56,10 @@ const ModuleListPage: React.FC = () => {
   const handleEdit = (id: string) => {
     setFormModalId(id);
     setFormModalOpen(true);
+  };
+
+  const handleAddTopic = (id: string, name: string, code: string) => {
+    setTopicModalModule({ id, name, code });
   };
 
   const handleViewDetail = (id: string) => {
@@ -170,6 +177,7 @@ const ModuleListPage: React.FC = () => {
             <ModuleTable
               data={modules}
               onEdit={handleEdit}
+              onAddTopic={handleAddTopic}
               onDelete={handleDeleteClick}
               onRowClick={handleViewDetail}
               currentPage={currentPage}
@@ -200,6 +208,13 @@ const ModuleListPage: React.FC = () => {
         moduleName={selectedModule?.name || ''}
         onClose={() => { setDeleteModalOpen(false); setSelectedModule(null); }}
         onConfirm={confirmDelete}
+      />
+      <ModuleTopicModal
+        isOpen={topicModalModule !== null}
+        moduleId={topicModalModule?.id}
+        moduleName={topicModalModule?.name}
+        moduleCode={topicModalModule?.code}
+        onClose={() => setTopicModalModule(null)}
       />
     </div>
   );
