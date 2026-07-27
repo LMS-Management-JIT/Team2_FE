@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { ListPlus, Pencil, Trash2 } from 'lucide-react';
 import type { ModuleResponse } from '../../services/moduleService';
 
 interface ModuleTableProps {
   data: ModuleResponse[];
   onEdit: (id: string) => void;
+  onAddTopic: (id: string, name: string, code: string) => void;
   onDelete: (id: string, name: string, code: string) => void;
   onRowClick?: (id: string) => void;
   currentPage?: number;
@@ -15,6 +16,7 @@ interface ModuleTableProps {
 const ModuleTable: React.FC<ModuleTableProps> = ({
   data,
   onEdit,
+  onAddTopic,
   onDelete,
   onRowClick,
   currentPage = 1,
@@ -55,6 +57,16 @@ const ModuleTable: React.FC<ModuleTableProps> = ({
                       title="Chỉnh sửa"
                     >
                       <Pencil size={16} />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAddTopic(module.id, module.name, module.code);
+                      }}
+                      className="text-sky-600 hover:text-sky-800 bg-sky-100 hover:bg-sky-200 p-1.5 rounded transition-colors"
+                      title="Thêm topic"
+                    >
+                      <ListPlus size={16} />
                     </button>
                     <button
                       onClick={(e) => {
