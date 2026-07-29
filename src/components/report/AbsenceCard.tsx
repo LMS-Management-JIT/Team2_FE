@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { UserX, X, Loader2, ChevronRight, CalendarDays, Inbox, StickyNote } from 'lucide-react'
 import type { ClassAbsenceReportResponse, StudentAbsence } from '../../services/reportService'
-import type { ClassItem } from '../../services/ClassService'
+import type { ClassItem } from '../../services/classService'
 
 type Props = {
   data: ClassAbsenceReportResponse | null | undefined

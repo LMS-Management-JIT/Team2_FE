@@ -1,11 +1,11 @@
 import React from 'react';
 
-type TeacherDeleteModalProps = {
-  isOpen: boolean;
-  teacherName: string;
-  onClose: () => void;
-  onConfirm: () => void;
-};
+// type TeacherDeleteModalProps = {
+//   isOpen: boolean;
+//   teacherName: string;
+//   onClose: () => void;
+//   onConfirm: () => void;
+// };
 
 const TeacherDeleteModal: React.FC<{
   isOpen: boolean;

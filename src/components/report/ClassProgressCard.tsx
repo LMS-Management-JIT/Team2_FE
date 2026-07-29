@@ -1,6 +1,6 @@
 import { TrendingUp, Loader2, Users, Inbox } from 'lucide-react'
 import type { ClassProgressReportResponse } from '../../services/reportService'
-import type { ClassItem } from '../../services/ClassService'
+import type { ClassItem } from '../../services/classService'
 
 type Props = {
   data: ClassProgressReportResponse | null | undefined

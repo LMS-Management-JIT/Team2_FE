@@ -1,9 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
-import { useClass } from '../../hooks/UseClass';
+import { useClass } from '../../hooks/useClass';
 import { useTeacher } from '../../hooks/useTeacher';
 
 import { Pagination } from '../../components/common/Pagination';
@@ -159,7 +158,7 @@ export function TeacherPage() {
   const confirmDelete = async () => {
     if (selectedTeacher) {
       setIsRefreshing(true);
-      const result = await deleteTeacher(selectedTeacher.id, "admin");
+      await deleteTeacher(selectedTeacher.id, "admin");
       setIsRefreshing(false);
       setIsDeleteModalOpen(false);
       setSelectedTeacher(null);

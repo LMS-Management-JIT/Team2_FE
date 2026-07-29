@@ -38,10 +38,10 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-const formatDateForBE = (dateStr: string, isEnd: boolean = false) =>
+const formatDateForBE = (dateStr: string | undefined, isEnd: boolean = false) =>
   dateStr ? `${dateStr}${isEnd ? 'T17:00:00' : 'T00:00:00'}` : null;
 
-const formatDateForUI = (dateStr: string) =>
+const formatDateForUI = (dateStr: string | undefined) =>
   dateStr ? new Date(dateStr).toISOString().split('T')[0] : 'N/A';
 
 export const classService = {

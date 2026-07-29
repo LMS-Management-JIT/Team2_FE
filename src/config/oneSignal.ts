@@ -7,12 +7,11 @@ let authOperationPromise: Promise<void> = Promise.resolve();
 
 export const setupOneSignal = async (accountId: string, externalIdHash?: string) => {
   if (!accountId) return;
-  if (currentLoggedInAccountId === accountId && OneSignal.initialized) return;
+  if (currentLoggedInAccountId === accountId && isInitStarted) return;
 
   authOperationPromise = authOperationPromise.then(async () => {
     try {
-      // 🟢 Bọc kỹ condition kiểm tra đã Init hay chưa
-      if (!isInitStarted && !OneSignal.initialized) {
+      if (!isInitStarted) {
         isInitStarted = true;
 
         await OneSignal.init({

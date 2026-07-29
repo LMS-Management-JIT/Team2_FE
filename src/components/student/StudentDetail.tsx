@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import type { StudentResponse } from "../../services/studentService";
 import { getStudentDetail } from "../../services/studentService";
 
+const formatDate = (value?: string) => value?.split("T")[0] || undefined;
+
 type StudentDetailProps = {
   studentId?: string | null;
 };
 
-export const InfoRow = ({ label, value }: { label: string; value: string | number | undefined | null }) => (
+export const InfoRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <div className="grid grid-cols-12 gap-4 py-3 border-b border-gray-100 last:border-b-0">
     <div className="col-span-4 lg:col-span-3 font-semibold text-gray-800">{label}</div>
     <div className="col-span-8 lg:col-span-9 text-gray-700 font-medium">
@@ -39,6 +41,7 @@ export default function StudentDetail({ studentId }: StudentDetailProps) {
       loadStudent();
     } else {
       setStudent(null);
+      setError(null);
     }
   }, [studentId]);
 
@@ -67,10 +70,10 @@ export default function StudentDetail({ studentId }: StudentDetailProps) {
           <InfoRow label="Họ và tên" value={student.fullName} />
           <InfoRow label="Số điện thoại" value={student.phoneNumber} />
           <InfoRow label="Email" value={student.email} />
-          <InfoRow label="Ngày sinh" value={student.dayOfBirth?.split("T")[0]} />
+          <InfoRow label="Ngày sinh" value={formatDate(student.dayOfBirth)} />
           <InfoRow label="Giới tính" value={student.gender} />
           <InfoRow label="CCCD" value={student.identityNumber} />
-          <InfoRow label="Ngày cấp" value={student.issueDate?.split("T")[0]} />
+          <InfoRow label="Ngày cấp" value={formatDate(student.issueDate)} />
           <InfoRow label="Nơi cấp" value={student.issuePlace} />
           <InfoRow label="Địa chỉ" value={student.address} />
           <InfoRow label="Trình độ học vấn" value={student.educationLevel} />

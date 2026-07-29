@@ -28,7 +28,9 @@ export function MainLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const location = useLocation()
 
-  const { isAdmin, isTeacher, isStudent } = useAuth()
+  const { isAdmin, isTeacher
+    // , isStudent 
+  } = useAuth()
 
   useEffect(() => {
     setSidebarOpen(false)
@@ -38,10 +40,10 @@ export function MainLayout() {
   if (isAdmin) {
     currentNavItems = adminNavItems
   } else if (isTeacher) {
-    currentNavItems = teacherNavItems
-  } else if (isStudent) {
-    currentNavItems = studentNavItems
-  }
+    currentNavItems = teacherNavItems}
+  // } else if (isStudent) {
+   // currentNavItems = studentNavItems
+  // }
 
   return (
     <div className="h-screen overflow-hidden bg-neutral-100 font-[Inter,Helvetica,sans-serif] text-[#1f1315]">

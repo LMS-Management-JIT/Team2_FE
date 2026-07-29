@@ -134,7 +134,7 @@ const ClassForm: React.FC<ClassFormProps> = ({ isEditMode = false, initialData, 
                 <label className="font-medium text-gray-700">Ngày bắt đầu <span className="text-red-500">*</span></label>
                 <DatePicker
                   selected={formData.startDate ? new Date(formData.startDate) : null}
-                  onChange={(date) => setFormData(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
+                  onChange={(date : any) => setFormData(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
                   dateFormat="dd/MM/yyyy" className="w-full border border-gray-300 rounded-md p-2 md:text-center focus:outline-none focus:ring-1 focus:ring-orange-500"
                   placeholderText="dd/mm/yyyy" required
                 />
@@ -143,7 +143,7 @@ const ClassForm: React.FC<ClassFormProps> = ({ isEditMode = false, initialData, 
                 <label className="font-medium text-gray-700 md:text-right md:pr-2">Dự kiến kết thúc <span className="text-red-500">*</span></label>
                 <DatePicker
                   selected={formData.endDate ? new Date(formData.endDate) : null}
-                  onChange={(date) => setFormData(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
+                  onChange={(date : any) => setFormData(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
                   dateFormat="dd/MM/yyyy" className="w-full border border-gray-300 rounded-md p-2 md:text-center focus:outline-none focus:ring-1 focus:ring-orange-500"
                   placeholderText="dd/mm/yyyy" required
                 />

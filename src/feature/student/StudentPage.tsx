@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
 import { Pagination } from '../../components/common/Pagination';
@@ -15,7 +14,7 @@ import SendNotificationModal from '../../components/class/SendNotificationModal'
 
 import type { StudentResponse } from '../../services/studentService';
 import { useStudentList, useStudentAdmin } from '../../hooks/useStudent';
-import { useClass } from '../../hooks/UseClass';
+import { useClass } from '../../hooks/useClass';
 
 const ITEMS_PER_PAGE = 20;
 

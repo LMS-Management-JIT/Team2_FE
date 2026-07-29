@@ -1,11 +1,11 @@
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useEffect, useState, useMemo, useRef } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import type { TeacherRequest, TeacherResponse } from "../../services/teacherService";
+import type { TeacherRequest } from "../../services/teacherService";
 import { getTeacherById } from "../../services/teacherService";
 import { useTeacher } from "../../hooks/useTeacher";
-import { useClass } from "../../hooks/UseClass";
+import { useClass } from "../../hooks/useClass";
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Loader2, ChevronDown, Check } from "lucide-react";

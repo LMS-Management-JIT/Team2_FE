@@ -57,65 +57,6 @@ interface LessonFormModalProps {
   onSuccess?: (lesson?: LessonResponse) => void;
 }
 
-const EditorToolbar = ({ editor }: { editor: ReturnType<typeof useEditor> }) => {
-  if (!editor) return null;
-
-  const btn =
-    'inline-flex items-center justify-center rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 disabled:opacity-40';
-
-  return (
-    <div className="flex flex-wrap items-center gap-1 border-b border-gray-200 bg-gray-50 px-2 py-1.5">
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} disabled={!editor.can().chain().focus().toggleHeading({ level: 1 }).run()}>
-        <span className="text-xs font-bold">H1</span>
-      </button>
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} disabled={!editor.can().chain().focus().toggleHeading({ level: 2 }).run()}>
-        <span className="text-xs font-bold">H2</span>
-      </button>
-      <div className="mx-1 h-4 w-px bg-gray-300" />
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleBold().run()} disabled={!editor.can().chain().focus().toggleBold().run()}>
-        <span className="text-sm font-bold">B</span>
-      </button>
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleItalic().run()} disabled={!editor.can().chain().focus().toggleItalic().run()}>
-        <span className="text-sm italic">I</span>
-      </button>
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleStrike().run()} disabled={!editor.can().chain().focus().toggleStrike().run()}>
-        <span className="text-sm line-through">S</span>
-      </button>
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleHighlight().run()} disabled={!editor.can().chain().focus().toggleHighlight().run()}>
-        <span className="text-sm">H</span>
-      </button>
-      <div className="mx-1 h-4 w-px bg-gray-300" />
-      <button type="button" className={btn} onClick={() => editor.chain().focus().setTextAlign('left').run()} disabled={!editor.can().chain().focus().setTextAlign('left').run()}>
-        <span className="text-sm">Left</span>
-      </button>
-      <button type="button" className={btn} onClick={() => editor.chain().focus().setTextAlign('center').run()} disabled={!editor.can().chain().focus().setTextAlign('center').run()}>
-        <span className="text-sm">Center</span>
-      </button>
-      <button type="button" className={btn} onClick={() => editor.chain().focus().setTextAlign('right').run()} disabled={!editor.can().chain().focus().setTextAlign('right').run()}>
-        <span className="text-sm">Right</span>
-      </button>
-      <div className="mx-1 h-4 w-px bg-gray-300" />
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleBulletList().run()} disabled={!editor.can().chain().focus().toggleBulletList().run()}>
-        <span className="text-sm">• List</span>
-      </button>
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleOrderedList().run()} disabled={!editor.can().chain().focus().toggleOrderedList().run()}>
-        <span className="text-sm">1. List</span>
-      </button>
-      <div className="mx-1 h-4 w-px bg-gray-300" />
-      <button type="button" className={btn} onClick={() => { const url = window.prompt('Nhập URL liên kết:'); if (url) editor.chain().focus().setLink({ href: url }).run(); }} disabled={!editor.can().chain().focus().setLink({ href: '' }).run()}>
-        <span className="text-sm underline">Link</span>
-      </button>
-      <button type="button" className={btn} onClick={() => { const url = window.prompt('Nhập URL hình ảnh:'); if (url) editor.chain().focus().setImage({ src: url }).run(); }}>
-        <span className="text-sm">🖼 Image</span>
-      </button>
-      <div className="mx-1 h-4 w-px bg-gray-300" />
-      <button type="button" className={btn} onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}>
-        <span className="text-xs">Clear</span>
-      </button>
-    </div>
-  );
-};
-
 const LessonFormModal: React.FC<LessonFormModalProps> = ({
   isOpen,
   lessonId = null,
@@ -185,7 +126,7 @@ const LessonFormModal: React.FC<LessonFormModalProps> = ({
   useEffect(() => {
     if (!editor) return;
     if (formData.content !== editor.getHTML()) {
-      editor.commands.setContent(formData.content ?? '', false);
+      editor.commands.setContent(formData.content ?? '');
     }
   }, [isOpen, lessonId, formData.content, editor]);
 
@@ -453,3 +394,62 @@ const LessonFormModal: React.FC<LessonFormModalProps> = ({
 };
 
 export default LessonFormModal;
+
+const EditorToolbar = ({ editor }: { editor: ReturnType<typeof useEditor> }) => {
+  if (!editor) return null;
+
+  const btn =
+    'inline-flex items-center justify-center rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 disabled:opacity-40';
+
+  return (
+    <div className="flex flex-wrap items-center gap-1 border-b border-gray-200 bg-gray-50 px-2 py-1.5">
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} disabled={!editor.can().chain().focus().toggleHeading({ level: 1 }).run()}>
+        <span className="text-xs font-bold">H1</span>
+      </button>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} disabled={!editor.can().chain().focus().toggleHeading({ level: 2 }).run()}>
+        <span className="text-xs font-bold">H2</span>
+      </button>
+      <div className="mx-1 h-4 w-px bg-gray-300" />
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleBold().run()} disabled={!editor.can().chain().focus().toggleBold().run()}>
+        <span className="text-sm font-bold">B</span>
+      </button>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleItalic().run()} disabled={!editor.can().chain().focus().toggleItalic().run()}>
+        <span className="text-sm italic">I</span>
+      </button>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleStrike().run()} disabled={!editor.can().chain().focus().toggleStrike().run()}>
+        <span className="text-sm line-through">S</span>
+      </button>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleHighlight().run()} disabled={!editor.can().chain().focus().toggleHighlight().run()}>
+        <span className="text-sm">H</span>
+      </button>
+      <div className="mx-1 h-4 w-px bg-gray-300" />
+      <button type="button" className={btn} onClick={() => editor.chain().focus().setTextAlign('left').run()} disabled={!editor.can().chain().focus().setTextAlign('left').run()}>
+        <span className="text-sm">Left</span>
+      </button>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().setTextAlign('center').run()} disabled={!editor.can().chain().focus().setTextAlign('center').run()}>
+        <span className="text-sm">Center</span>
+      </button>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().setTextAlign('right').run()} disabled={!editor.can().chain().focus().setTextAlign('right').run()}>
+        <span className="text-sm">Right</span>
+      </button>
+      <div className="mx-1 h-4 w-px bg-gray-300" />
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleBulletList().run()} disabled={!editor.can().chain().focus().toggleBulletList().run()}>
+        <span className="text-sm">• List</span>
+      </button>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleOrderedList().run()} disabled={!editor.can().chain().focus().toggleOrderedList().run()}>
+        <span className="text-sm">1. List</span>
+      </button>
+      <div className="mx-1 h-4 w-px bg-gray-300" />
+      <button type="button" className={btn} onClick={() => { const url = window.prompt('Nhập URL liên kết:'); if (url) editor.chain().focus().setLink({ href: url }).run(); }} disabled={!editor.can().chain().focus().setLink({ href: '' }).run()}>
+        <span className="text-sm underline">Link</span>
+      </button>
+      <button type="button" className={btn} onClick={() => { const url = window.prompt('Nhập URL hình ảnh:'); if (url) editor.chain().focus().setImage({ src: url }).run(); }}>
+        <span className="text-sm">🖼 Image</span>
+      </button>
+      <div className="mx-1 h-4 w-px bg-gray-300" />
+      <button type="button" className={btn} onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}>
+        <span className="text-xs">Clear</span>
+      </button>
+    </div>
+  );
+};

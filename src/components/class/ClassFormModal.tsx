@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import * as yup from 'yup';
 import ClassForm from './ClassForm';
-import { useClass } from '../../hooks/UseClass';
+import { useClass } from '../../hooks/useClass';
 import { classService } from '../../services/classService';
 import NotificationModal from './NotificationModal';
 import type { NotificationProps } from './NotificationModal';
@@ -155,7 +155,7 @@ const classSchema = yup.object().shape({
       }
     setIsSubmitting(true);
     try {
-      if (isEditMode) {
+      if (isEditMode ) {
         await classService.updateClass(classId, data);
         setNotify({
           isOpen: true,

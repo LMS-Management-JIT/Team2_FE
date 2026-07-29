@@ -1,5 +1,5 @@
 import { Calendar, UserX, TrendingUp, Users } from 'lucide-react'
-import type { ClassItem } from '../../services/ClassService'
+import type { ClassItem } from '../../services/classService'
 
 type Props = {
   from: string

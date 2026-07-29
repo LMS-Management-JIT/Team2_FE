@@ -1,5 +1,4 @@
-import React from 'react'
-import { Package, MoreVertical, Presentation, MapPin } from 'lucide-react'
+import { Package, Presentation, MapPin } from 'lucide-react'
 
 interface ScheduleCardProps {
   time: string
@@ -18,7 +17,7 @@ export function ScheduleCard({
   desc,
   footerText,
   isAnnouncement = false,
-  onActionClick
+  // onActionClick
 }: ScheduleCardProps) {
   return (
     <div className="relative rounded-xl border border-amber-400/60 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">

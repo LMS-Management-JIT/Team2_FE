@@ -28,10 +28,9 @@ interface TopicLessonTableProps {
 }
 
 const typeClass: Record<LessonType, string> = {
-  VIDEO: 'bg-blue-100 text-blue-700',
-  QUIZ: 'bg-purple-100 text-purple-700',
+  LECTURE: 'bg-blue-100 text-blue-700',
   READING: 'bg-yellow-100 text-yellow-800',
-  ASSIGNMENT: 'bg-red-100 text-red-700',
+  PRACTICE: 'bg-red-100 text-red-700',
 };
 
 function SortableRow({

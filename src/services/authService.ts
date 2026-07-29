@@ -9,6 +9,8 @@ export type User = {
   status?: string;
   deleted?: boolean;
   name?: string;
+  accountId?: string;
+  oneSignalHash?: string;
 };
 
 export async function login(email: string, password: string): Promise<string | null> {
@@ -85,9 +87,12 @@ export function useAuth() {
 
   return {
     user,
+    accountId: user?.accountId ?? user?.id,
+    oneSignalHash: user?.oneSignalHash,
     isAuthenticated: !!user && !error,
     isAdmin: user?.role === 'ADMIN' || user?.roleId === 'ADMIN',
     isTeacher: user?.role === 'TEACHER' || user?.roleId === 'TEACHER',
+    isStudent: user?.role === 'STUDENT' || user?.roleId === 'STUDENT',
     isLoading: queryIsLoading || isFetching,
     error,
     login: loginMutation.mutateAsync,

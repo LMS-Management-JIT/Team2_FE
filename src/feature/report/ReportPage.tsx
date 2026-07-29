@@ -6,7 +6,7 @@ import {
   useClassProgressReport,
 } from '../../hooks/useReport'
 import type { NewStudentCompareMode, NewStudentPeriodType } from '../../services/reportService'
-import { classService, type ClassItem } from '../../services/ClassService'
+import { classService, type ClassItem } from '../../services/classService'
 import { AbsenceCard } from '../../components/report/AbsenceCard'
 import { NewStudentsCard } from '../../components/report/NewStudentsCard'
 import { ClassProgressCard } from '../../components/report/ClassProgressCard'
