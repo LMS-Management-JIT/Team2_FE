@@ -5,7 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import type { TeacherRequest, TeacherResponse } from "../../services/teacherService";
 import { getTeacherById } from "../../services/teacherService";
 import { useTeacher } from "../../hooks/useTeacher";
-import { useClass } from "../../hooks/useClass";
+import { useClass } from "../../hooks/UseClass";
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Loader2, ChevronDown, Check } from "lucide-react";

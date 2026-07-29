@@ -26,10 +26,10 @@ const DeleteTopicModal: React.FC<DeleteTopicModalProps> = ({
             <AlertTriangle size={20} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-semibold text-slate-900">Delete topic?</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Xóa chủ đề?</h3>
             <p className="mt-1.5 text-sm text-slate-600">
-              <strong className="text-slate-900">{topicName}</strong> and its lesson assignments
-              will be permanently deleted. This action cannot be undone.
+              <strong className="text-slate-900">{topicName}</strong> và các bài học được gán
+              sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.
             </p>
           </div>
         </div>
@@ -41,7 +41,7 @@ const DeleteTopicModal: React.FC<DeleteTopicModalProps> = ({
             disabled={isDeleting}
             className="rounded-xl bg-gray-100 px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-50"
           >
-            Cancel
+            Hủy
           </button>
           <button
             type="button"
@@ -50,7 +50,7 @@ const DeleteTopicModal: React.FC<DeleteTopicModalProps> = ({
             className="inline-flex min-w-[110px] items-center justify-center gap-2 rounded-xl bg-red-500 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:bg-gray-400"
           >
             {isDeleting && <Loader2 size={15} className="animate-spin" />}
-            {isDeleting ? 'Deleting...' : 'Delete'}
+            {isDeleting ? 'Đang xóa...' : 'Xóa'}
           </button>
         </div>
       </div>

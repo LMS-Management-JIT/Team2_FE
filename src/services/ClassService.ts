@@ -9,6 +9,7 @@ export interface Instructor {
 export interface ClassItem {
   id: string;
   name: string;
+  teachers?: Instructor[];
   program: string;
   startDate: string;
   endDate: string;

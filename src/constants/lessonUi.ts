@@ -1,9 +1,9 @@
 import type { LessonType } from '../services/lessonService';
 
 export const LESSON_TYPE_LABEL: Record<LessonType, string> = {
-  READING: 'Reading',
-  LECTURE: 'Lecture',
-  PRACTICE: 'Practice',
+  READING: 'Đọc',
+  LECTURE: 'Bài giảng',
+  PRACTICE: 'Thực hành',
 };
 
 export const LESSON_TYPE_BADGE: Record<LessonType, string> = {
@@ -15,10 +15,10 @@ export const LESSON_TYPE_BADGE: Record<LessonType, string> = {
 export type LessonTypeFilter = 'ALL' | LessonType;
 
 export const LESSON_TYPE_FILTERS: { value: LessonTypeFilter; label: string }[] = [
-  { value: 'ALL', label: 'All' },
-  { value: 'READING', label: 'Reading' },
-  { value: 'LECTURE', label: 'Lecture' },
-  { value: 'PRACTICE', label: 'Practice' },
+  { value: 'ALL', label: 'Tất cả' },
+  { value: 'READING', label: 'Đọc' },
+  { value: 'LECTURE', label: 'Bài giảng' },
+  { value: 'PRACTICE', label: 'Thực hành' },
 ];
 
 export const DROP_ZONE_ID = 'topic-drop-zone';

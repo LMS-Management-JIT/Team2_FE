@@ -75,7 +75,7 @@ function LibraryLessonCard({
           type="button"
           onClick={() => onEdit(lesson)}
           aria-label={`Edit ${lesson.name}`}
-          title="Edit lesson"
+          title="Sửa bài học"
           className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-slate-400 shadow-sm ring-1 ring-slate-200 transition hover:bg-sky-50 hover:text-sky-600"
         >
           <Pencil size={13} />
@@ -84,7 +84,7 @@ function LibraryLessonCard({
           type="button"
           onClick={() => onDelete(lesson)}
           aria-label={`Delete ${lesson.name}`}
-          title="Delete lesson"
+          title="Xóa bài học"
           className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-slate-400 shadow-sm ring-1 ring-slate-200 transition hover:bg-red-50 hover:text-red-600"
         >
           <Trash2 size={13} />
@@ -165,14 +165,20 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
       )}
     >
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
-        <h2 className="text-base font-semibold tracking-tight text-slate-900">Lesson Library</h2>
+        <h2 className="text-base font-semibold tracking-tight text-slate-900">Thư viện bài học</h2>
         <button
           type="button"
           onClick={onAddLesson}
-          className="inline-flex items-center gap-1 rounded-xl bg-[#F97316] px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-600 active:scale-[0.98]"
+          disabled={disabled}
+          className={cn(
+            'inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold shadow-sm transition active:scale-[0.98]',
+            disabled
+              ? 'cursor-not-allowed bg-gray-300 text-gray-500'
+              : 'bg-[#F97316] text-white hover:bg-orange-600',
+          )}
         >
           <Plus size={14} strokeWidth={2.5} />
-          Lesson
+          Bài học
         </button>
       </div>
 
@@ -185,7 +191,7 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
           <input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search lessons..."
+            placeholder="Tìm kiếm bài học..."
             disabled={disabled}
             className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-2 pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-orange-300 focus:bg-white focus:ring-2 focus:ring-orange-100 disabled:opacity-50"
           />
@@ -222,14 +228,14 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
               <BookOpen size={22} />
             </div>
-            <p className="text-sm font-medium text-slate-600">Select a topic first</p>
-            <p className="mt-1 text-xs text-slate-400">Available lessons will show here</p>
+            <p className="text-sm font-medium text-slate-600">Chọn chủ đề trước</p>
+            <p className="mt-1 text-xs text-slate-400">Các bài học có sẵn sẽ hiển thị ở đây</p>
           </div>
         )}
 
         {!disabled && highlight && (
           <div className="rounded-xl border border-dashed border-rose-300 bg-rose-50 px-3 py-2 text-center text-xs font-medium text-rose-700">
-            Drop here to remove from topic
+            Thả vào đây để xóa khỏi chủ đề
           </div>
         )}
 
@@ -240,9 +246,9 @@ const LessonLibrary: React.FC<LessonLibraryProps> = ({
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
               <BookOpen size={22} />
             </div>
-            <p className="text-sm font-medium text-slate-600">No available lessons</p>
+            <p className="text-sm font-medium text-slate-600">Không có bài học nào</p>
             <p className="mt-1 text-xs text-slate-400">
-              Drag a topic lesson here to remove it
+              Kéo bài học của chủ đề vào đây để xóa
             </p>
           </div>
         )}

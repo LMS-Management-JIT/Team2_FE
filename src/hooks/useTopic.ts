@@ -12,7 +12,7 @@ export const useTopic = () => {
     setError(null);
     try {
       const page = ((params?.page as number) ?? 1) - 1;
-      const size = (params?.size as number) ?? 50;
+      const size = (params?.size as number) ?? 10;
       const name = (params?.name as string) ?? '';
       const response = await topicService.getTopics(page, size, name);
       setTopics(response.data);
