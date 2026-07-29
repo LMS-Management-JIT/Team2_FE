@@ -7,12 +7,14 @@ let authOperationPromise: Promise<void> = Promise.resolve();
 
 export const setupOneSignal = async (accountId: string, externalIdHash?: string) => {
   if (!accountId) return;
-  if (currentLoggedInAccountId === accountId && OneSignal.initialized) return;
+
+  // 🟢 SỬA TẠI ĐÂY: đổi initialized thành isInitialized
+  if (currentLoggedInAccountId === accountId && OneSignal.isInitialized) return;
 
   authOperationPromise = authOperationPromise.then(async () => {
     try {
-      // 🟢 Bọc kỹ condition kiểm tra đã Init hay chưa
-      if (!isInitStarted && !OneSignal.initialized) {
+      // 🟢 SỬA TẠI ĐÂY: đổi initialized thành isInitialized
+      if (!isInitStarted && !OneSignal.isInitialized) {
         isInitStarted = true;
 
         await OneSignal.init({
@@ -85,3 +87,15 @@ async function loginWithRetry(accountId: string, attempt = 1): Promise<void> {
     throw error;
   }
 }
+
+export const logoutOneSignal = async () => {
+  authOperationPromise = authOperationPromise.then(async () => {
+    try {
+      await OneSignal.logout();
+      currentLoggedInAccountId = null;
+    } catch (error) {
+      console.error("Lỗi đăng xuất OneSignal:", error);
+    }
+  });
+  return authOperationPromise;
+};

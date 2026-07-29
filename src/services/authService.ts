@@ -4,13 +4,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 export type User = {
   id: string;
   email: string;
-  role?: string;        // added fallback
+  role?: string;
   roleId?: string;
   status?: string;
   deleted?: boolean;
   name?: string;
+  accountId?: string;      // Bổ sung
+  oneSignalHash?: string;  // Bổ sung
 };
-
 export async function login(email: string, password: string): Promise<string | null> {
   const response = await apiClient.post('/auth/login', { email, password });
 
@@ -84,15 +85,17 @@ export function useAuth() {
   });
 
   return {
-    user,
-    isAuthenticated: !!user && !error,
-    isAdmin: user?.role === 'ADMIN' || user?.roleId === 'ADMIN',
-    isTeacher: user?.role === 'TEACHER' || user?.roleId === 'TEACHER',
-    isLoading: queryIsLoading || isFetching,
-    error,
-    login: loginMutation.mutateAsync,
-    logout: logoutMutation.mutateAsync,
-    isLoggingIn: loginMutation.isPending,
-    isLoggingOut: logoutMutation.isPending,
-  };
+      user,
+      accountId: user?.accountId || user?.id, // Tự động lấy id nếu accountId bị rỗng
+      oneSignalHash: user?.oneSignalHash || localStorage.getItem('oneSignalHash'), // Lấy thêm từ localStorage dự phòng
+      isAuthenticated: !!user && !error,
+      isAdmin: user?.role === 'ADMIN' || user?.roleId === 'ADMIN',
+      isTeacher: user?.role === 'TEACHER' || user?.roleId === 'TEACHER',
+      isLoading: queryIsLoading || isFetching,
+      error,
+      login: loginMutation.mutateAsync,
+      logout: logoutMutation.mutateAsync,
+      isLoggingIn: loginMutation.isPending,
+      isLoggingOut: logoutMutation.isPending,
+    };
 }

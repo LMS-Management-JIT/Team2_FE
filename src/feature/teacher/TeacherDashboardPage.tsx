@@ -1,10 +1,9 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { School, GraduationCap } from 'lucide-react'
 import { StatCard } from '../../components/dashboard/StatCard'
 import { ScheduleCard } from '../../components/teacher/ScheduleCard'
 
 import { useAuth } from '../../services/authService'
-import { setupOneSignal } from '../../config/oneSignal'
 import {
   useTeacherId,
   useTeacherDetail,
@@ -13,19 +12,7 @@ import {
 } from '../../hooks/useTeacher'
 
 export default function TeacherDashboardPage() {
-  const { user, accountId, oneSignalHash } = useAuth();
-
-    // Lấy ID tài khoản linh hoạt
-    const currentAccountId = accountId || user?.uid || (user as any)?.id;
-
-    useEffect(() => {
-      if (currentAccountId) {
-        setupOneSignal(String(currentAccountId), oneSignalHash)
-          .catch((err) => console.error("❌ Lỗi khởi tạo OneSignal:", err));
-      } else {
-        console.warn("⚠️ Không tìm thấy Account ID để khởi tạo OneSignal!");
-      }
-    }, [currentAccountId, oneSignalHash]);
+  const { accountId } = useAuth();
 
   const teacherId = useTeacherId(accountId);
 
@@ -86,18 +73,8 @@ export default function TeacherDashboardPage() {
     <section aria-label="Teacher Dashboard" className="mx-auto w-full max-w-7xl space-y-8 p-4">
       {/* 1. THỐNG KÊ */}
       <div className="grid w-full max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
-        <StatCard
-          id="teacher-classes"
-          label="Tổng lớp học của bạn"
-          value={totalClasses}
-          icon={School}
-        />
-        <StatCard
-          id="teacher-students"
-          label="Tổng học viên"
-          value={totalStudents}
-          icon={GraduationCap}
-        />
+        <StatCard id="teacher-classes" label="Tổng lớp học của bạn" value={totalClasses} icon={School} />
+        <StatCard id="teacher-students" label="Tổng học viên" value={totalStudents} icon={GraduationCap} />
       </div>
 
       {/* 2. THÔNG TIN CHUYÊN MÔN  */}
