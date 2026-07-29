@@ -134,9 +134,9 @@ export default function ReportPage() {
     classId: progressClassId || undefined,
   })
 
-  const absenceLoading = absenceQuery.isLoading || absenceQuery.isFetching
-  const newStudentLoading = newStudentQuery.isLoading || newStudentQuery.isFetching
-  const progressLoading = progressQuery.isLoading || progressQuery.isFetching
+  const absenceLoading = absenceQuery.isLoading
+  const newStudentLoading = newStudentQuery.isLoading
+  const progressLoading = progressQuery.isLoading
 
   const averageProgress = useMemo(() => {
     const students = progressQuery.data?.students ?? []
@@ -149,53 +149,6 @@ export default function ReportPage() {
 
   return (
     <section className="mx-auto w-full max-w-[1400px] space-y-5 pb-12" aria-label="Báo cáo thống kê">
-      <header className="flex flex-wrap items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
-          <BarChart3 size={22} />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold text-[#1f1315] sm:text-2xl">Báo cáo &amp; Thống kê</h1>
-          <p className="mt-0.5 text-xs text-[#8a8880] sm:text-sm">
-            Theo dõi tình hình chuyên cần, tuyển sinh và tiến độ học tập theo từng lớp.
-          </p>
-        </div>
-      </header>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <OverviewTile
-          label="Tổng lượt vắng"
-          value={absenceQuery.data?.totalAbsences ?? 0}
-          hint={absenceQuery.data ? `${absenceQuery.data.className} · ${from} → ${to}` : undefined}
-          icon={UserX}
-          accent="red"
-          loading={absenceLoading}
-        />
-        <OverviewTile
-          label="Học viên đăng ký mới"
-          value={newStudentQuery.data?.currentTotal ?? 0}
-          hint={
-            newStudentQuery.data
-              ? `${newStudentQuery.data.currentLabel} · ${growth >= 0 ? '+' : ''}${growth}% so với kỳ trước`
-              : undefined
-          }
-          icon={UserPlus}
-          accent="orange"
-          loading={newStudentLoading}
-        />
-        <OverviewTile
-          label="Tiến độ trung bình"
-          value={`${averageProgress}%`}
-          hint={
-            progressQuery.data
-              ? `${progressQuery.data.className} · ${progressQuery.data.totalStudents} học viên`
-              : undefined
-          }
-          icon={TrendingUp}
-          accent="green"
-          loading={progressLoading}
-        />
-      </div>
-
       {(absenceQuery.error || newStudentQuery.error || progressQuery.error) && (
         <div
           role="alert"

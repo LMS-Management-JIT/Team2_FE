@@ -214,14 +214,14 @@ export function AbsenceCard({
           </div>
         ) : (
           <>
-            <div className="mb-4 grid grid-cols-2 gap-3">
+            <div className="mb-4 grid grid-cols-1 gap-3">
               <div className="rounded-xl border border-red-100 bg-red-50 px-3.5 py-3">
                 <p className="text-[11px] font-medium text-red-600">Tổng lượt vắng</p>
                 <p className="mt-1 text-xl font-bold leading-none text-red-700 sm:text-2xl">
                   {data.totalAbsences}
                 </p>
               </div>
-              <div className="rounded-xl border border-orange-100 bg-orange-50 px-3.5 py-3">
+              <div className="hidden rounded-xl border border-orange-100 bg-orange-50 px-3.5 py-3">
                 <p className="text-[11px] font-medium text-orange-600">Số HS nghỉ</p>
                 <p className="mt-1 text-xl font-bold leading-none text-orange-700 sm:text-2xl">
                   {data.totalStudentsAbsent}
