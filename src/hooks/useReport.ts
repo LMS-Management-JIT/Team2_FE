@@ -13,11 +13,16 @@ export function useAbsenceReport({
   to: string
 }) {
   const { isAuthenticated, user } = useAuth()
+
   return useQuery({
     queryKey: ['reports', 'absences', classId ?? '', from, to],
     queryFn: () => reportService.getClassAbsences(classId!, from, to),
     enabled: isAuthenticated && !!user && !!classId && !!from && !!to && from <= to,
-    staleTime: 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
   })
 }
 
@@ -38,10 +43,16 @@ export function useNewStudentReport(params: NewStudentReportParams) {
 
 export function useClassProgressReport({ classId }: { classId?: string }) {
   const { isAuthenticated, user } = useAuth()
+
   return useQuery({
     queryKey: ['reports', 'progress', classId ?? ''],
     queryFn: () => reportService.getClassProgress(classId!),
     enabled: isAuthenticated && !!user && !!classId,
-    staleTime: 60 * 1000,
+
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
   })
 }
