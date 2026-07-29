@@ -9,8 +9,12 @@ export function useDashboard() {
   return useQuery({
     queryKey: ['dashboard'],
     queryFn: getDashboardData,
-    enabled: !!user && isAuthenticated,  // only fetch after successful /auth/me
+    enabled: !!user && isAuthenticated,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
   })
 }

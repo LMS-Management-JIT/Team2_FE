@@ -134,9 +134,9 @@ export default function ReportPage() {
     classId: progressClassId || undefined,
   })
 
-  const absenceLoading = absenceQuery.isLoading || absenceQuery.isFetching
-  const newStudentLoading = newStudentQuery.isLoading || newStudentQuery.isFetching
-  const progressLoading = progressQuery.isLoading || progressQuery.isFetching
+  const absenceLoading = absenceQuery.isLoading
+  const newStudentLoading = newStudentQuery.isLoading
+  const progressLoading = progressQuery.isLoading
 
   const averageProgress = useMemo(() => {
     const students = progressQuery.data?.students ?? []
