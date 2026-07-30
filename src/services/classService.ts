@@ -104,15 +104,15 @@ export const classService = {
     const response = await apiClient.post<string>('/classes', {
       className: data.name,
       programe: data.program,
-      startDateClass: formatDateForBE(data.startDate),
-      endDateClass: formatDateForBE(data.endDate, true),
+      startDateClass: data.startDate ? formatDateForBE(data.startDate) : undefined,
+      endDateClass: data.endDate ? formatDateForBE(data.endDate, true) : undefined,
       status: data.status,
       description: data.description,
       note: data.note,
       courseId: data.courseId,
       scheduleDays: data.scheduleDays,
-            startTime: data.startTime,
-            endTime: data.endTime
+      startTime: data.startTime,
+      endTime: data.endTime
     });
     return response.data;
   },
@@ -121,15 +121,15 @@ export const classService = {
     const response = await apiClient.put<string>(`/classes/${id}`, {
       className: data.name,
       programe: data.program,
-      startDateClass: formatDateForBE(data.startDate),
-      endDateClass: formatDateForBE(data.endDate, true),
+      startDateClass: data.startDate ? formatDateForBE(data.startDate) : undefined,
+      endDateClass: data.endDate ? formatDateForBE(data.endDate, true) : undefined,
       status: data.status,
       description: data.description,
       note: data.note,
       courseId: data.courseId,
       scheduleDays: data.scheduleDays,
-            startTime: data.startTime,
-            endTime: data.endTime
+      startTime: data.startTime,
+      endTime: data.endTime
     });
     return response.data;
   },

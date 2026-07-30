@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Filter, X, Search } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -6,10 +6,9 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { Pagination } from '../../components/common/Pagination';
 import ClassTable from '../../components/class/ClassTable';
 import ClassDetailModal from '../../components/class/ClassDetailModal';
-import { classService } from '../../services/classService';
+import { classService } from '../../services/ClassService';
 import { useAuth } from '../../services/authService';
 import { useTeacherId, useTeacherClasses } from '../../hooks/useTeacher';
-import { useNavigate } from 'react-router-dom';
 import ClassScheduleModal from '../../components/class/ClassScheduleModal';
 import AttendanceModal from '../../components/class/AttendanceModal';
 import SendNotificationModal from '../../components/class/SendNotificationModal';
@@ -26,7 +25,6 @@ const ITEMS_PER_PAGE = 20;
 
 
 const TeacherClassPage: React.FC = () => {
-  const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   const teacherId = useTeacherId(currentUser?.id);
 
@@ -178,7 +176,7 @@ const [sendNotifyResult, setSendNotifyResult] = useState<{
             <label className="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu</label>
             <DatePicker
               selected={tempFilters.startDate}
-              onChange={(date) => handleDateFilterChange('startDate', date)}
+              onChange={(date: Date | null) => handleDateFilterChange('startDate', date)}
               dateFormat="dd/MM/yyyy"
               placeholderText="dd/mm/yyyy"
               className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500"
@@ -189,7 +187,7 @@ const [sendNotifyResult, setSendNotifyResult] = useState<{
             <label className="block text-sm font-medium text-gray-700 mb-1">Ngày kết thúc</label>
             <DatePicker
               selected={tempFilters.endDate}
-              onChange={(date) => handleDateFilterChange('endDate', date)}
+              onChange={(date: Date | null) => handleDateFilterChange('endDate', date)}
               dateFormat="dd/MM/yyyy"
               placeholderText="dd/mm/yyyy"
               className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500"

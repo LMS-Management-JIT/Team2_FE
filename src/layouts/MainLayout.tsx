@@ -28,7 +28,7 @@ export function MainLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const location = useLocation()
 
-  const { isAdmin, isTeacher, isStudent } = useAuth()
+  const { isAdmin, isTeacher } = useAuth()
 
   useEffect(() => {
     setSidebarOpen(false)
@@ -39,8 +39,6 @@ export function MainLayout() {
     currentNavItems = adminNavItems
   } else if (isTeacher) {
     currentNavItems = teacherNavItems
-  } else if (isStudent) {
-    currentNavItems = studentNavItems
   }
 
   return (

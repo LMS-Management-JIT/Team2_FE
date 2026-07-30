@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { moduleService, type ModuleResponse, type ModuleRequest } from '../services/moduleService';
+import { moduleService, type ModuleResponse, type ModuleRequest } from '../services/ModuleService';
 
 export const useModule = () => {
   const [modules, setModules] = useState<ModuleResponse[]>([]);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { TeacherResponse } from "../../services/teacherService";
 import { getTeacherById } from "../../services/teacherService";
 import { InfoRow } from '../student/StudentDetail';
