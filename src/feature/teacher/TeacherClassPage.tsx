@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Filter, X, Search } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -6,10 +6,9 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { Pagination } from '../../components/common/Pagination';
 import ClassTable from '../../components/class/ClassTable';
 import ClassDetailModal from '../../components/class/ClassDetailModal';
-import { classService } from '../../services/classService';
+import { classService } from '../../services/ClassService';
 import { useAuth } from '../../services/authService';
 import { useTeacherId, useTeacherClasses } from '../../hooks/useTeacher';
-import { useNavigate } from 'react-router-dom';
 import ClassScheduleModal from '../../components/class/ClassScheduleModal';
 import AttendanceModal from '../../components/class/AttendanceModal';
 import SendNotificationModal from '../../components/class/SendNotificationModal';

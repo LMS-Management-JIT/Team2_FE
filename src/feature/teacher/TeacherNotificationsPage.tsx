@@ -76,7 +76,7 @@ export default function TeacherNotificationsPage() {
 
   useEffect(() => {
     if (accountId) {
-      setupOneSignal(accountId, oneSignalHash);
+      setupOneSignal(accountId, oneSignalHash ?? undefined);
     }
   }, [accountId, oneSignalHash]);
 
