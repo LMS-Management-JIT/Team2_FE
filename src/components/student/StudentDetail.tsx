@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { StudentResponse } from "../../services/studentService";
 import { getStudentDetail } from "../../services/studentService";
 
@@ -6,7 +6,7 @@ type StudentDetailProps = {
   studentId?: string | null;
 };
 
-export const InfoRow = ({ label, value }: { label: string; value: string | number | undefined | null }) => (
+export const InfoRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <div className="grid grid-cols-12 gap-4 py-3 border-b border-gray-100 last:border-b-0">
     <div className="col-span-4 lg:col-span-3 font-semibold text-gray-800">{label}</div>
     <div className="col-span-8 lg:col-span-9 text-gray-700 font-medium">

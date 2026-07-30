@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AlertCircle, BarChart3, Loader2, TrendingUp, UserPlus, UserX } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AlertCircle } from 'lucide-react'
 import {
   useAbsenceReport,
   useNewStudentReport,
@@ -31,45 +31,6 @@ function defaultRange() {
 }
 
 /** Ô tổng quan nhỏ ở đầu trang, chỉ hiển thị lại dữ liệu đã tải từ 3 báo cáo bên dưới. */
-function OverviewTile({
-  label,
-  value,
-  hint,
-  icon: Icon,
-  accent,
-  loading,
-}: {
-  label: string
-  value: string | number
-  hint?: string
-  icon: typeof UserX
-  accent: 'red' | 'orange' | 'green'
-  loading?: boolean
-}) {
-  const accents = {
-    red: 'bg-red-100 text-red-600',
-    orange: 'bg-orange-100 text-orange-600',
-    green: 'bg-green-100 text-green-600',
-  } as const
-
-  return (
-    <div className="flex items-center gap-3.5 rounded-2xl border border-[#ececec] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,15,14,0.04)]">
-      <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${accents[accent]}`}>
-        <Icon size={20} />
-      </span>
-      <div className="min-w-0">
-        <p className="truncate text-[11px] font-medium uppercase tracking-wide text-[#8a8880]">{label}</p>
-        {loading ? (
-          <Loader2 className="mt-1.5 animate-spin text-[#c9c7c1]" size={18} />
-        ) : (
-          <p className="mt-0.5 text-2xl font-bold leading-none text-[#1f1315]">{value}</p>
-        )}
-        {hint && !loading ? <p className="mt-1 truncate text-[11px] text-[#a8a6a0]">{hint}</p> : null}
-      </div>
-    </div>
-  )
-}
-
 export default function ReportPage() {
   const initial = defaultRange()
   const [from, setFrom] = useState(initial.from)
@@ -138,14 +99,6 @@ export default function ReportPage() {
   const newStudentLoading = newStudentQuery.isLoading
   const progressLoading = progressQuery.isLoading
 
-  const averageProgress = useMemo(() => {
-    const students = progressQuery.data?.students ?? []
-    if (students.length === 0) return 0
-    const sum = students.reduce((acc, s) => acc + s.progressPercent, 0)
-    return Math.round(sum / students.length)
-  }, [progressQuery.data])
-
-  const growth = newStudentQuery.data?.growthPercent ?? 0
 
   return (
     <section className="mx-auto w-full max-w-[1400px] space-y-5 pb-12" aria-label="Báo cáo thống kê">

@@ -1,4 +1,3 @@
-import React from 'react'
 import { School, GraduationCap } from 'lucide-react'
 import { StatCard } from '../../components/dashboard/StatCard'
 import { ScheduleCard } from '../../components/teacher/ScheduleCard'

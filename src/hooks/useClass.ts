@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { classService, type ClassItem } from '../services/classService';
+import { classService, type ClassItem } from '../services/ClassService';
 
 export const useClass = () => {
   const [classes, setClasses] = useState<ClassItem[]>([]);
