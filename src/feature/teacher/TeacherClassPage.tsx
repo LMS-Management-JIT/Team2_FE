@@ -25,6 +25,7 @@ const ITEMS_PER_PAGE = 20;
 
 
 const TeacherClassPage: React.FC = () => {
+   useNavigate();
   const { user: currentUser } = useAuth();
   const teacherId = useTeacherId(currentUser?.id);
 
@@ -176,7 +177,7 @@ const [sendNotifyResult, setSendNotifyResult] = useState<{
             <label className="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu</label>
             <DatePicker
               selected={tempFilters.startDate}
-              onChange={(date: Date | null) => handleDateFilterChange('startDate', date)}
+              onChange={(date : any) => handleDateFilterChange('startDate', date)}
               dateFormat="dd/MM/yyyy"
               placeholderText="dd/mm/yyyy"
               className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500"
@@ -187,7 +188,7 @@ const [sendNotifyResult, setSendNotifyResult] = useState<{
             <label className="block text-sm font-medium text-gray-700 mb-1">Ngày kết thúc</label>
             <DatePicker
               selected={tempFilters.endDate}
-              onChange={(date: Date | null) => handleDateFilterChange('endDate', date)}
+              onChange={(date : any) => handleDateFilterChange('endDate', date)}
               dateFormat="dd/MM/yyyy"
               placeholderText="dd/mm/yyyy"
               className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500"

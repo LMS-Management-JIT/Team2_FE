@@ -128,7 +128,7 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
             className="grid h-9 w-9 place-items-center rounded-[18px] border-2 border-[#ffffff80] bg-orange-200 text-[13px] font-bold text-orange-700 transition-all duration-150 hover:bg-orange-100 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200"
             aria-label="Tài khoản"
           >
-            {userInitials}
+            {user?.name?.substring(0, 2).toUpperCase() || 'GV'}
           </button>
 
           {showProfileMenu && (

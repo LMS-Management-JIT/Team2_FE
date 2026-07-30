@@ -9,6 +9,7 @@ export interface Instructor {
 export interface ClassItem {
   id: string;
   name: string;
+  teachers?: Instructor[];
   program: string;
   startDate: string;
   endDate: string;
@@ -37,10 +38,10 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-const formatDateForBE = (dateStr: string, isEnd: boolean = false) =>
+const formatDateForBE = (dateStr: string | undefined, isEnd: boolean = false) =>
   dateStr ? `${dateStr}${isEnd ? 'T17:00:00' : 'T00:00:00'}` : null;
 
-const formatDateForUI = (dateStr: string) =>
+const formatDateForUI = (dateStr: string | undefined) =>
   dateStr ? new Date(dateStr).toISOString().split('T')[0] : 'N/A';
 
 export const classService = {
@@ -104,15 +105,15 @@ export const classService = {
     const response = await apiClient.post<string>('/classes', {
       className: data.name,
       programe: data.program,
-      startDateClass: data.startDate ? formatDateForBE(data.startDate) : undefined,
-      endDateClass: data.endDate ? formatDateForBE(data.endDate, true) : undefined,
+      startDateClass: formatDateForBE(data.startDate),
+      endDateClass: formatDateForBE(data.endDate, true),
       status: data.status,
       description: data.description,
       note: data.note,
       courseId: data.courseId,
       scheduleDays: data.scheduleDays,
-      startTime: data.startTime,
-      endTime: data.endTime
+            startTime: data.startTime,
+            endTime: data.endTime
     });
     return response.data;
   },
@@ -121,15 +122,15 @@ export const classService = {
     const response = await apiClient.put<string>(`/classes/${id}`, {
       className: data.name,
       programe: data.program,
-      startDateClass: data.startDate ? formatDateForBE(data.startDate) : undefined,
-      endDateClass: data.endDate ? formatDateForBE(data.endDate, true) : undefined,
+      startDateClass: formatDateForBE(data.startDate),
+      endDateClass: formatDateForBE(data.endDate, true),
       status: data.status,
       description: data.description,
       note: data.note,
       courseId: data.courseId,
       scheduleDays: data.scheduleDays,
-      startTime: data.startTime,
-      endTime: data.endTime
+            startTime: data.startTime,
+            endTime: data.endTime
     });
     return response.data;
   },

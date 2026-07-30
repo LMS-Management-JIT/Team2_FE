@@ -18,6 +18,7 @@ const loginSchema = Yup.object({
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const { login, isLoggingIn } = useAuth()
+   useNavigate()
 
   const floatingOrbs = useMemo(
     () => [

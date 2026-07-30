@@ -41,11 +41,11 @@ const TopicFormModal: React.FC<TopicFormModalProps> = ({ isOpen, topic = null, o
     e.preventDefault();
     const topicName = formData.topicName.trim();
     if (!topicName) {
-      toast.error('Topic name is required');
+      toast.error('Tên chủ đề là bắt buộc');
       return;
     }
     if (topicName.length > 255) {
-      toast.error('Topic name must not exceed 255 characters');
+      toast.error('Tên chủ đề không được vượt quá 255 ký tự');
       return;
     }
 
@@ -53,10 +53,10 @@ const TopicFormModal: React.FC<TopicFormModalProps> = ({ isOpen, topic = null, o
     try {
       const result = await onSubmit(formData);
       if (result.success) {
-        toast.success(isEditMode ? 'Topic updated successfully' : 'Topic created successfully');
+        toast.success(isEditMode ? 'Cập nhật chủ đề thành công' : 'Tạo chủ đề thành công');
         onClose();
       } else {
-        toast.error(result.message ?? (isEditMode ? 'Failed to update topic' : 'Failed to create topic'));
+        toast.error(result.message ?? (isEditMode ? 'Không thể cập nhật chủ đề' : 'Không thể tạo chủ đề'));
       }
     } finally {
       setIsSubmitting(false);
@@ -80,20 +80,20 @@ const TopicFormModal: React.FC<TopicFormModalProps> = ({ isOpen, topic = null, o
 
         <div className="p-6 md:p-8">
           <h2 className="mb-6 text-2xl font-bold text-gray-900">
-            {isEditMode ? 'Update Topic' : 'Create Topic'}
+            {isEditMode ? 'Cập nhật chủ đề' : 'Tạo chủ đề'}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Topic name <span className="text-red-500">*</span>
+                Tên chủ đề <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 maxLength={255}
                 value={formData.topicName}
                 onChange={(e) => setField('topicName', e.target.value)}
-                placeholder="e.g. Introduction to JavaScript"
+                  placeholder="ví dụ: Giới thiệu về JavaScript"
                 disabled={isSubmitting}
                 autoFocus
                 className={inputClass}
@@ -101,11 +101,11 @@ const TopicFormModal: React.FC<TopicFormModalProps> = ({ isOpen, topic = null, o
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">Description</label>
+              <label className="mb-1.5 block text-sm font-medium text-gray-700">Mô tả</label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setField('description', e.target.value)}
-                placeholder="Basic concepts of JavaScript programming"
+                  placeholder="Các khái niệm cơ bản về lập trình JavaScript"
                 disabled={isSubmitting}
                 rows={3}
                 className={inputClass}
@@ -118,7 +118,7 @@ const TopicFormModal: React.FC<TopicFormModalProps> = ({ isOpen, topic = null, o
                 disabled={isSubmitting}
                 className="rounded-xl bg-gray-100 px-6 py-2.5 font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-50"
               >
-                Cancel
+                Hủy
               </button>
               <button
                 type="submit"
@@ -126,7 +126,7 @@ const TopicFormModal: React.FC<TopicFormModalProps> = ({ isOpen, topic = null, o
                 className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-8 py-2.5 font-medium text-white transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-gray-400"
               >
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isSubmitting ? 'Saving...' : isEditMode ? 'Update' : 'Create'}
+                {isSubmitting ? 'Đang lưu...' : isEditMode ? 'Cập nhật' : 'Tạo'}
               </button>
             </div>
           </form>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   closestCenter,
   PointerSensor,
@@ -59,6 +59,7 @@ export function useTopicLessonManage() {
 
   const [localLessons, setLocalLessons] = useState<LessonResponse[]>([]);
   const [savedOrderKey, setSavedOrderKey] = useState('');
+  const savedLessonIdsRef = useRef<string[]>([]);
   const [activeDragLesson, setActiveDragLesson] = useState<LessonResponse | null>(null);
   const [isOverDropZone, setIsOverDropZone] = useState(false);
   const [isOverLibraryDropZone, setIsOverLibraryDropZone] = useState(false);
@@ -99,6 +100,7 @@ export function useTopicLessonManage() {
     if (!selectedTopic) {
       setLocalLessons([]);
       setSavedOrderKey('');
+      savedLessonIdsRef.current = [];
       return;
     }
     if (!topicLessonsQuery.data) return;
@@ -106,6 +108,7 @@ export function useTopicLessonManage() {
     const sorted = [...topicLessonsQuery.data].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     setLocalLessons(sorted);
     setSavedOrderKey(orderKey(sorted));
+    savedLessonIdsRef.current = sorted.map((l) => l.id);
   }, [selectedTopic, topicLessonsQuery.data]);
 
   const topics = topicsQuery.data?.data ?? [];
@@ -121,7 +124,7 @@ export function useTopicLessonManage() {
   }, [libraryQuery.data, topicLessonIds, typeFilter]);
 
   const hasOrderChanged =
-    !!selectedTopic && localLessons.length > 0 && orderKey(localLessons) !== savedOrderKey;
+    !!selectedTopic && orderKey(localLessons) !== savedOrderKey;
 
   const invalidateTopicData = useCallback(
     async (topicId: string) => {
@@ -134,36 +137,40 @@ export function useTopicLessonManage() {
     [queryClient],
   );
 
-  const assignMutation = useMutation({
-    mutationFn: ({ topicId, lessonId }: { topicId: string; lessonId: string }) =>
-      lessonService.assignLessonToTopic(topicId, lessonId),
-    onSuccess: async (_data, vars) => {
-      toast.success('Lesson added to topic');
-      await invalidateTopicData(vars.topicId);
-    },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to add lesson')),
-  });
-
   const saveOrderMutation = useMutation({
-    mutationFn: ({ topicId, lessonIds }: { topicId: string; lessonIds: string[] }) =>
-      lessonService.saveTopicLessonOrder(topicId, lessonIds),
-    onSuccess: async (_data, vars) => {
-      toast.success('Lesson order saved');
-      setSavedOrderKey(vars.lessonIds.join(','));
-      await invalidateTopicData(vars.topicId);
+    mutationFn: async ({ topicId, lessonIds }: { topicId: string; lessonIds: string[] }) => {
+      const currentIds = lessonIds;
+      const previousIds = savedLessonIdsRef.current;
+
+      const addedIds = currentIds.filter((id) => !previousIds.includes(id));
+      const removedIds = previousIds.filter((id) => !currentIds.includes(id));
+
+      await Promise.all([
+        ...addedIds.map((id) => lessonService.assignLessonToTopic(topicId, id)),
+        ...removedIds.map((id) => lessonService.removeLessonFromTopic(topicId, id)),
+        lessonService.saveTopicLessonOrder(topicId, currentIds),
+      ]);
     },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to save order')),
+    onSuccess: async (_data, vars) => {
+      toast.success('Đã lưu thay đổi bài học');
+      setSavedOrderKey(vars.lessonIds.join(','));
+      savedLessonIdsRef.current = vars.lessonIds;
+      await invalidateTopicData(vars.topicId);
+      await queryClient.refetchQueries({ queryKey: lessonKeys.byTopic(vars.topicId) });
+      await queryClient.refetchQueries({ queryKey: lessonKeys.library(libraryPage, librarySearch) });
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Không thể lưu thay đổi')),
   });
 
   const deleteTopicMutation = useMutation({
     mutationFn: (id: string) => topicService.deleteTopic(id),
     onSuccess: async (_data, id) => {
-      toast.success('Topic deleted');
+      toast.success('Đã xóa chủ đề');
       setTopicPendingDelete(null);
       if (selectedTopic?.id === id) setSelectedTopic(null);
       await queryClient.invalidateQueries({ queryKey: topicKeys.all });
     },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to delete topic')),
+    onError: (err) => toast.error(getErrorMessage(err, 'Không thể xóa chủ đề')),
   });
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -263,20 +270,16 @@ export function useTopicLessonManage() {
     setLocalLessons((prev) => withOrder(prev.filter((l) => l.id !== lessonId)));
   };
 
-  const restoreLessons = (lessons: LessonResponse[]) => {
-    setLocalLessons(withOrder(lessons));
-  };
-
   const deleteLessonMutation = useMutation({
     mutationFn: (lessonId: string) => lessonService.deleteLesson(lessonId),
     onSuccess: async (_data, lessonId) => {
-      toast.success('Lesson deleted');
+      toast.success('Đã xóa bài học');
       setLessonPendingDelete(null);
       removeLessonLocally(lessonId);
       if (selectedTopic) await invalidateTopicData(selectedTopic.id);
       else await queryClient.invalidateQueries({ queryKey: lessonKeys.all });
     },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to delete lesson')),
+    onError: (err) => toast.error(getErrorMessage(err, 'Không thể xóa bài học')),
   });
 
   const requestDeleteLesson = (lesson: LessonResponse) => setLessonPendingDelete(lesson);
@@ -293,20 +296,15 @@ export function useTopicLessonManage() {
 
   const assignLesson = async (lesson: LessonResponse) => {
     if (!selectedTopic) {
-      toast.error('Select a topic first');
+      toast.error('Chọn chủ đề trước');
       return;
     }
     if (topicLessonIds.has(lesson.id)) {
-      toast.info('Lesson already in this topic');
+      toast.info('Bài học đã có trong chủ đề này');
       return;
     }
 
     addLessonLocally(lesson, selectedTopic.id);
-    try {
-      await assignMutation.mutateAsync({ topicId: selectedTopic.id, lessonId: lesson.id });
-    } catch {
-      removeLessonLocally(lesson.id);
-    }
   };
 
   const removeLessonFromTopic = async (lesson: LessonResponse) => {
@@ -315,23 +313,6 @@ export function useTopicLessonManage() {
     const previous = localLessons;
     const nextLessons = withOrder(previous.filter((l) => l.id !== lesson.id));
     setLocalLessons(nextLessons);
-    setSavedOrderKey(orderKey(nextLessons));
-
-    try {
-      await lessonService.removeLessonFromTopic(selectedTopic.id, lesson.id);
-      if (nextLessons.length > 0) {
-        await lessonService.saveTopicLessonOrder(
-          selectedTopic.id,
-          nextLessons.map((l) => l.id),
-        );
-      }
-      toast.success('Lesson removed from topic');
-      await invalidateTopicData(selectedTopic.id);
-    } catch (err) {
-      restoreLessons(previous);
-      setSavedOrderKey(orderKey(previous));
-      toast.error(getErrorMessage(err, 'Failed to remove lesson'));
-    }
   };
 
   const saveOrder = () => {
@@ -403,7 +384,7 @@ export function useTopicLessonManage() {
     if (source === 'library' && dragged) {
       if (!over || !isOverTopicArea(over.id)) return;
       if (topicLessonIds.has(dragged.id)) {
-        toast.info('Lesson already in this topic');
+      toast.info('Bài học đã có trong chủ đề này');
         return;
       }
 
@@ -414,11 +395,6 @@ export function useTopicLessonManage() {
           : Math.max(0, localLessons.findIndex((l) => l.id === overId));
 
       addLessonLocally(dragged, selectedTopic.id, insertIndex);
-      try {
-        await assignMutation.mutateAsync({ topicId: selectedTopic.id, lessonId: dragged.id });
-      } catch {
-        removeLessonLocally(dragged.id);
-      }
     }
   };
 

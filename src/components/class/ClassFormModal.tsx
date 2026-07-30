@@ -155,7 +155,7 @@ const classSchema = yup.object().shape({
       }
     setIsSubmitting(true);
     try {
-      if (isEditMode) {
+      if (isEditMode ) {
         await classService.updateClass(classId, data);
         setNotify({
           isOpen: true,

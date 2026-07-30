@@ -66,12 +66,12 @@ export default function TeacherDetail({ teacherId }: TeacherDetailProps) {
         <InfoRow label="Số điện thoại" value={teacher.phoneNumber} />
         <InfoRow label="Email" value={teacher.email} />
         <InfoRow label="Ngày sinh" value={teacher.dayOfBirth ? teacher.dayOfBirth.split("T")[0] : 'Không có'} />
-        <InfoRow label="Giới tính" value={teacher.gender} />
-        <InfoRow label="Địa chỉ" value={teacher.address} />
-        <InfoRow label="Chuyên môn" value={teacher.specialization} />
-        <InfoRow label="Bằng cấp / Học vị" value={teacher.qualification} />
-        <InfoRow label="Chứng chỉ" value={teacher.certifications} />
-        
+        <InfoRow label="Giới tính" value={teacher.gender ? teacher.gender : 'Không có'} />
+        <InfoRow label="Địa chỉ" value={teacher.address ? teacher.address : 'Không có'} />
+        <InfoRow label="Chuyên môn" value={teacher.specialization ? teacher.specialization : 'Không có'} />
+        <InfoRow label="Bằng cấp / Học vị" value={teacher.qualification ? teacher.qualification : 'Không có'} />
+        <InfoRow label="Chứng chỉ" value={teacher.certifications ? teacher.certifications : 'Không có'} />
+
         <div className="grid grid-cols-12 gap-4 py-3 border-b border-gray-100 last:border-b-0">
           <div className="col-span-4 lg:col-span-3 font-semibold text-gray-800">Tình trạng</div>
           <div className="col-span-8 lg:col-span-9 text-gray-700 font-medium">

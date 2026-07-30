@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
+import 'react-datepicker/dist/react-datepicker.css';
 
 import { Pagination } from '../../components/common/Pagination';
 import StudentTable from '../../components/student/StudentTable';

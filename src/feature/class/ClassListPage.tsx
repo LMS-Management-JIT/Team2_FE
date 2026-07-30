@@ -217,11 +217,11 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
           </div>
           <div className="flex-1 min-w-[140px]">
             <label className="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu</label>
-            <DatePicker selected={tempFilters.startDate} onChange={(date: Date | null) => handleDateFilterChange('startDate', date)} dateFormat="dd/MM/yyyy" placeholderText="dd/mm/yyyy" className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" isClearable />
+            <DatePicker selected={tempFilters.startDate} onChange={(date:any) => handleDateFilterChange('startDate', date)} dateFormat="dd/MM/yyyy" placeholderText="dd/mm/yyyy" className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" isClearable />
           </div>
           <div className="flex-1 min-w-[140px]">
             <label className="block text-sm font-medium text-gray-700 mb-1">Ngày kết thúc</label>
-            <DatePicker selected={tempFilters.endDate} onChange={(date: Date | null) => handleDateFilterChange('endDate', date)} dateFormat="dd/MM/yyyy" placeholderText="dd/mm/yyyy" className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" isClearable />
+            <DatePicker selected={tempFilters.endDate} onChange={(date:any) => handleDateFilterChange('endDate', date)} dateFormat="dd/MM/yyyy" placeholderText="dd/mm/yyyy" className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" isClearable />
           </div>
           <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
             <button type="submit" className="px-4 py-2 text-white bg-orange-500 hover:bg-orange-600 rounded-md font-medium transition-colors flex items-center justify-center gap-1 h-[42px] flex-1 sm:flex-none">

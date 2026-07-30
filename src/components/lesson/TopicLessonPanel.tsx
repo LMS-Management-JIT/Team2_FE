@@ -84,7 +84,7 @@ function SortableLessonCard({
         type="button"
         className="inline-flex cursor-grab items-center justify-center rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
         disabled={disabled}
-        aria-label="Drag to reorder"
+        aria-label="Kéo để sắp xếp lại"
         {...attributes}
         {...listeners}
       >
@@ -126,9 +126,9 @@ const EmptyDropState = () => (
         <Layers size={14} />
       </div>
     </div>
-    <p className="text-sm font-semibold text-slate-700">Drop lessons here</p>
+    <p className="text-sm font-semibold text-slate-700">Thả bài học vào đây</p>
     <p className="mt-1.5 max-w-[240px] text-xs leading-relaxed text-slate-400">
-      Drag lessons from the library into this topic, or drag to reorder existing ones.
+      Kéo bài học từ thư viện vào chủ đề này, hoặc kéo để sắp xếp lại các bài học hiện có.
     </p>
   </div>
 );
@@ -155,9 +155,9 @@ const TopicLessonPanel: React.FC<TopicLessonPanelProps> = ({
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-sky-50 text-sky-500 ring-1 ring-sky-100">
             <Layers size={28} strokeWidth={1.5} />
           </div>
-          <p className="text-base font-semibold text-slate-800">Select a topic</p>
+          <p className="text-base font-semibold text-slate-800">Chọn một chủ đề</p>
           <p className="mt-1.5 max-w-xs text-sm text-slate-500">
-            Choose a topic from the left sidebar to manage its lessons.
+            Chọn một chủ đề từ thanh bên trái để quản lý bài học của nó.
           </p>
         </div>
       </section>
@@ -187,7 +187,7 @@ const TopicLessonPanel: React.FC<TopicLessonPanelProps> = ({
           )}
         >
           {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-          Save Order
+          Lưu thay đổi
         </button>
       </div>
 

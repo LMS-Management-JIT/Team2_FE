@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef } from 'react';
-import { Filter, Plus, X, Search, ChevronDown, Check, Megaphone } from 'lucide-react';
+import React, { useEffect, useState, useRef } from 'react';
+import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
+import 'react-datepicker/dist/react-datepicker.css';
 
-import { useClass } from '../../hooks/UseClass';
+import { useClass } from '../../hooks/useClass';
 import { useTeacher } from '../../hooks/useTeacher';
 
 import { Pagination } from '../../components/common/Pagination';
