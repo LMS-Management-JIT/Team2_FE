@@ -21,7 +21,7 @@ import { topicService, type TopicRequest, type TopicResponse } from '../services
 import { getErrorMessage } from '../utils/errorMessage';
 import { useDebouncedValue } from './useDebouncedValue';
 
-const LIBRARY_PAGE_SIZE = 8;
+const LIBRARY_PAGE_SIZE = 10;
 
 const libraryKeys = {
   all: ['topics', 'module-picker'] as const,
