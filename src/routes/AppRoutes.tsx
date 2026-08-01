@@ -93,8 +93,6 @@ export function AppRoutes() {
             }
           />
 
-          <Route path="/modules" element={<ModuleListPage />} />
-
           <Route
             path="/topics"
             element={
@@ -126,6 +124,14 @@ export function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={['TEACHER']}>
                 <TeacherClassPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers/modules"
+            element={
+              <ProtectedRoute allowedRoles={['TEACHER']}>
+                <ModuleListPage />
               </ProtectedRoute>
             }
           />
