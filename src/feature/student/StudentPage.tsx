@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -14,7 +14,7 @@ import SendNotificationModal from '../../components/class/SendNotificationModal'
 
 import type { StudentResponse } from '../../services/studentService';
 import { useStudentList, useStudentAdmin } from '../../hooks/useStudent';
-import { useClass } from '../../hooks/useClass';
+import { useClass } from '../../hooks/UseClass';
 
 const ITEMS_PER_PAGE = 20;
 

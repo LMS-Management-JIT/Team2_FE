@@ -7,7 +7,7 @@ interface ScheduleCardProps {
   desc: string
   footerText: string
   isAnnouncement?: boolean
-  onActionClick?: () => void // Bắt sự kiện khi bấm nút ...
+  onActionClick?: () => void
 }
 
 export function ScheduleCard({
@@ -20,7 +20,13 @@ export function ScheduleCard({
   // onActionClick
 }: ScheduleCardProps) {
   return (
-    <div className="relative rounded-xl border border-amber-400/60 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div
+      onClick={onActionClick}
+      className={[
+        'relative rounded-xl border border-amber-400/60 bg-white p-5 shadow-sm transition-shadow',
+        onActionClick ? 'cursor-pointer hover:shadow-md' : 'hover:shadow-md',
+      ].join(' ')}
+    >
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-medium text-gray-400">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { classService, type ClassItem } from '../../services/classService';
+import { classService, type ClassItem } from '../../services/ClassService';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Loader2 } from 'lucide-react';

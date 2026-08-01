@@ -84,3 +84,15 @@ async function loginWithRetry(accountId: string, attempt = 1): Promise<void> {
     throw error;
   }
 }
+
+export const logoutOneSignal = async () => {
+  authOperationPromise = authOperationPromise.then(async () => {
+    try {
+      await OneSignal.logout();
+      currentLoggedInAccountId = null;
+    } catch (error) {
+      console.error("Lỗi đăng xuất OneSignal:", error);
+    }
+  });
+  return authOperationPromise;
+};
