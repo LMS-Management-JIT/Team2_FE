@@ -51,7 +51,6 @@ const ModuleDetailModal: React.FC<ModuleDetailModalProps> = ({ isOpen, moduleId,
 
             <div className="border border-orange-400 rounded-2xl p-6 lg:p-8 mb-8 shadow-sm">
               <div className="flex flex-col">
-                <InfoRow label="ID" value={moduleDetail.id} />
                 <InfoRow label="Mã module" value={moduleDetail.code} />
                 <InfoRow label="Tên module" value={moduleDetail.name} />
                 <InfoRow label="Mô tả" value={moduleDetail.description} />

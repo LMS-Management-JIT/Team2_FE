@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout'
 import ModuleListPage from '../feature/module/ModuleListPage'
+import CourseListPage from '../feature/course/CourseListPage'
 import LoginPage from '../feature/login/LoginPage'
 import DashboardPage from '../feature/dashboard/DashboardPage'
 import ClassListPage from '../feature/class/ClassListPage'
@@ -72,6 +73,14 @@ export function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
                 <ModuleListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/courses"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'TEACHER']}>
+                <CourseListPage />
               </ProtectedRoute>
             }
           />
