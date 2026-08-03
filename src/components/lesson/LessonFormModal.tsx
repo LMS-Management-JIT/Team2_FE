@@ -103,13 +103,22 @@ const LessonFormModal: React.FC<LessonFormModalProps> = ({
   };
 
   const editor = useEditor({
+    // immediatelyRender: false,
     extensions: [
       StarterKit,
       Image,
-      Link,
-      Placeholder.configure({ placeholder: 'Nội dung bài học...' }),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Placeholder.configure({
+        placeholder: 'Nội dung bài học...',
+      }),
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+      }),
       Highlight,
+      Link.configure({
+        openOnClick: false,
+        autolink: true,
+        linkOnPaste: true,
+      }),
     ],
     content: formData.content ?? '',
     editable: !isSubmitting,
@@ -124,11 +133,14 @@ const LessonFormModal: React.FC<LessonFormModalProps> = ({
   });
 
   useEffect(() => {
-    if (!editor) return;
-    if (formData.content !== editor.getHTML()) {
-      editor.commands.setContent(formData.content ?? '');
+    if (!editor || editor.isDestroyed) return;
+
+    const html = formData.content ?? '';
+
+    if (editor.getHTML() !== html) {
+      editor.commands.setContent(html);
     }
-  }, [isOpen, lessonId, formData.content, editor]);
+  }, [editor, lessonId]);
 
   if (!isOpen) return null;
 
@@ -410,7 +422,7 @@ const EditorToolbar = ({ editor }: { editor: ReturnType<typeof useEditor> }) => 
         <span className="text-xs font-bold">H2</span>
       </button>
       <div className="mx-1 h-4 w-px bg-gray-300" />
-      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleBold().run()} disabled={!editor.can().chain().focus().toggleBold().run()}>
+      <button type="button" className={btn} onClick={() => editor.chain().focus().toggleBold().run()} disabled={!editor?.can().chain().focus().toggleBold().run()}>
         <span className="text-sm font-bold">B</span>
       </button>
       <button type="button" className={btn} onClick={() => editor.chain().focus().toggleItalic().run()} disabled={!editor.can().chain().focus().toggleItalic().run()}>

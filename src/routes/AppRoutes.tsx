@@ -11,7 +11,6 @@ import { ProtectedRoute } from '../components/auth/PrivateRoute'
 import { PublicRoute } from '../components/auth/PublicRoute'
 
 import StudentPage from '../feature/student/StudentPage'
-import TopicLessonListPage from '../feature/topic/TopicLessonListPage'
 import TopicLessonManagePage from '../feature/topic/TopicLessonManagePage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 import TeacherPage from '../feature/teacher/TeacherPage'
@@ -91,15 +90,6 @@ export function AppRoutes() {
             element={
               <ProtectedRoute>
                 <TopicLessonManagePage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/topics/:topicId/lessons"
-            element={
-              <ProtectedRoute>
-                <TopicLessonListPage />
               </ProtectedRoute>
             }
           />
