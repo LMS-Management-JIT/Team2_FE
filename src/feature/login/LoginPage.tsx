@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, ArrowRight, Mail, Lock } from 'lucide-react'
 import { ErrorMessage, Field, Form, Formik } from 'formik'
+import { useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
 import { useAuth } from '../../services/authService'
 import { toast } from 'sonner'
@@ -189,4 +189,3 @@ export default function LoginPage() {
     </div>
   )
 }
-

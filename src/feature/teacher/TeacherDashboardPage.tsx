@@ -18,7 +18,7 @@ export default function TeacherDashboardPage() {
   useEffect(() => {
     if (accountId) {
       setupOneSignal(String(accountId), oneSignalHash)
-        .catch((err: any) => console.error("❌ Lỗi khởi tạo OneSignal:", err));
+        .catch((err) => console.error("❌ Lỗi khởi tạo OneSignal:", err));
     } else {
       console.warn("⚠️ Không tìm thấy Account ID để khởi tạo OneSignal!");
     }

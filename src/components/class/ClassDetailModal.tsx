@@ -106,8 +106,8 @@ const formatSchedule = (days?: number[]) => {
               <div>
                 <h2 className="text-xl font-bold text-gray-900 mb-4">Giảng viên</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {classDetail.instructors && classDetail.instructors.length > 0 ? (
-                    classDetail.instructors.map((teacher) => (
+                  {classDetail.teachers && classDetail.teachers.length > 0 ? (
+                    classDetail.teachers.map((teacher: any) => (
                       <div
                         key={teacher.id}
                         className="border border-orange-200 rounded-xl p-6 flex flex-col items-center justify-center bg-white shadow-sm hover:shadow-md transition-shadow"
