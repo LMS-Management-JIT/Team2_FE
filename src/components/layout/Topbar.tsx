@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../services/authService'
 import { getTeacherNotifications } from '../../services/teacherNotificationService'
+// 💡 THÊM IMPORT ONESIGNAL VÀO ĐÂY
+import { setupOneSignal } from '../../config/oneSignal'
 
 type TopbarProps = {
   sidebarOpen: boolean
@@ -19,6 +21,17 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
   const { logout, user } = useAuth()
   const abortRef = useRef<AbortController | null>(null)
 
+  // 🚀 TỰ ĐỘNG KHỞI TẠO ONESIGNAL KHI VỪA CÓ USER (SAU LOGIN HOẶC KHI F5)
+  useEffect(() => {
+    // Tự động tìm ID của user (tùy cấu trúc DB của bạn)
+    const currentAccountId = (user as any)?.accountId || user?.id;
+
+    if (currentAccountId) {
+      setupOneSignal(String(currentAccountId), (user as any)?.oneSignalHash)
+        .catch(err => console.error("Lỗi OneSignal:", err));
+    }
+  }, [user]); // Bất cứ khi nào biến user có data, code này sẽ chạy
+
   // 📥 Tải danh sách thông báo chưa đọc
   const fetchUnreadCount = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort()
@@ -26,7 +39,7 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
 
     try {
       const data = await getTeacherNotifications(undefined, abortRef.current.signal)
-      const count = data.filter((n) => !n.is_read).length
+      const count = data.filter((n: any) => !n.is_read).length
       setUnreadCount(count)
     } catch (err: any) {
       if (err?.name === 'CanceledError' || err?.name === 'AbortError' || err?.code === 'ERR_CANCELED') return
@@ -36,8 +49,6 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
 
   useEffect(() => {
     fetchUnreadCount()
-
-    // 🟢 Lắng nghe đúng sự kiện app:new-notification và app:read-notification
     const handleNotificationChange = () => fetchUnreadCount()
 
     window.addEventListener('app:new-notification', handleNotificationChange)
@@ -63,8 +74,13 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
     }
   }
 
+  // Khắc phục lỗi avatar khi user name bị rỗng
+  const displayString = (user as any)?.name || user?.email || 'GV';
+  const userInitials = displayString.substring(0, 2).toUpperCase();
+
   return (
     <header className="sticky top-0 z-30 grid h-16 grid-cols-[auto_1fr_auto] items-center gap-4 bg-orange-500 px-4 text-white shadow-[0px_2px_12px_#f973162e] lg:grid-cols-[240px_minmax(280px,1fr)_auto] lg:gap-6 lg:px-11">
+      {/* ... (GIỮ NGUYÊN PHẦN JSX RENDER HTML CỦA BẠN BÊN DƯỚI) ... */}
       <div className="flex items-center gap-3">
         <button
           className="rounded-lg p-2 text-white transition-all duration-150 hover:bg-white/20 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200 lg:hidden"
@@ -100,14 +116,12 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
       </div>
 
       <div className="flex items-center justify-end gap-3">
-        {/* Nút chuyển tới trang thông báo */}
         <Link to="/teachers/notifications" title="Thông báo Giảng viên">
           <IconBadge count={unreadCount} label="Thông báo">
             <Bell size={18} />
           </IconBadge>
         </Link>
 
-        {/* Avatar + Dropdown Menu */}
         <div className="relative">
           <button
             onClick={() => setShowProfileMenu(!showProfileMenu)}

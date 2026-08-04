@@ -4,7 +4,6 @@ import { StatCard } from '../../components/dashboard/StatCard'
 import { ScheduleCard } from '../../components/teacher/ScheduleCard'
 
 import { useAuth } from '../../services/authService'
-import { setupOneSignal } from '../../config/oneSignal'
 import {
   useTeacherId,
   useTeacherDetail,
