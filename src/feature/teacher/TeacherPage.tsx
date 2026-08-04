@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
+import { Filter, Plus, X, Search, ChevronDown, Check, Megaphone } from 'lucide-react';
 import 'react-datepicker/dist/react-datepicker.css';
 
 import { useClass } from '../../hooks/useClass';
@@ -11,7 +11,6 @@ import TeacherDeleteModal from '../../components/teacher/TeacherDeleteModal';
 import TeacherDetail from '../../components/teacher/TeacherDetail';
 import TeacherModal from '../../components/teacher/TeacherModal';
 import TeacherForm from '../../components/teacher/TeacherForm';
-import { Megaphone } from 'lucide-react';
 import SendNotificationModal from '../../components/class/SendNotificationModal';
 import NotificationModal from '../../components/class/NotificationModal';
 

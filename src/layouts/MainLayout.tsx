@@ -11,6 +11,7 @@ const adminNavItems: NavItem[] = [
   { label: 'Lớp học', href: '/classes', icon: School },
   { label: 'Giảng viên', href: '/teachers', icon: Users },
   { label: 'Module', href: '/modules', icon: BookOpen },
+  { label: 'Khóa học', href: '/courses', icon: GraduationCap },
   { label: 'Topics', href: '/topics', icon: Library },
   { label: 'Học viên', href: '/students', icon: GraduationCap },
   { label: 'Báo Cáo', href: '/reports', icon: BarChart2 },
@@ -21,6 +22,7 @@ const teacherNavItems: NavItem[] = [
   { label: 'Dashboard', href: '/teachers/dashboard', icon: LayoutDashboard },
   { label: 'Lớp học', href: '/teachers/classes', icon: School },
   { label: 'Module', href: '/teachers/modules', icon: BookOpen },
+  { label: 'Khóa học', href: '/courses', icon: GraduationCap },
 ]
 
 export function MainLayout() {

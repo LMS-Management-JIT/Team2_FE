@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 export type User = {
   id: string;
   email: string;
-  role?: string;        // added fallback
+  role?: string;
   roleId?: string;
   status?: string;
   deleted?: boolean;
@@ -12,7 +12,6 @@ export type User = {
   accountId?: string;
   oneSignalHash?: string;
 };
-
 export async function login(email: string, password: string): Promise<string | null> {
   const response = await apiClient.post('/auth/login', { email, password });
 
