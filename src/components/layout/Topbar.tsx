@@ -75,8 +75,8 @@ export function Topbar({ sidebarOpen, onSidebarToggle }: TopbarProps) {
   }
 
   // Khắc phục lỗi avatar khi user name bị rỗng
-  const displayString = (user as any)?.name || user?.email || 'GV';
-  const userInitials = displayString.substring(0, 2).toUpperCase();
+
+
 
   return (
     <header className="sticky top-0 z-30 grid h-16 grid-cols-[auto_1fr_auto] items-center gap-4 bg-orange-500 px-4 text-white shadow-[0px_2px_12px_#f973162e] lg:grid-cols-[240px_minmax(280px,1fr)_auto] lg:gap-6 lg:px-11">

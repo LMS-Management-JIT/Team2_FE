@@ -4,6 +4,7 @@ import { StatCard } from '../../components/dashboard/StatCard'
 import { ScheduleCard } from '../../components/teacher/ScheduleCard'
 
 import { useAuth } from '../../services/authService'
+import { setupOneSignal } from '../../config/oneSignal'
 import {
   useTeacherId,
   useTeacherDetail,
@@ -17,7 +18,7 @@ export default function TeacherDashboardPage() {
   useEffect(() => {
     if (accountId) {
       setupOneSignal(String(accountId), oneSignalHash)
-        .catch((err) => console.error("❌ Lỗi khởi tạo OneSignal:", err));
+        .catch((err: any) => console.error("❌ Lỗi khởi tạo OneSignal:", err));
     } else {
       console.warn("⚠️ Không tìm thấy Account ID để khởi tạo OneSignal!");
     }

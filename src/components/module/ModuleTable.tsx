@@ -1,6 +1,6 @@
 import React from 'react';
 import { ListPlus, Pencil, Trash2 } from 'lucide-react';
-import type { ModuleResponse } from '../../services/ModuleService';
+import type { ModuleResponse } from '../../services/moduleService';
 
 interface ModuleTableProps {
   data: ModuleResponse[];

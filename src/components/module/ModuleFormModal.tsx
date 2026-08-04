@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useModule } from '../../hooks/useModule';
-import type { ModuleRequest } from '../../services/ModuleService';
+import type { ModuleRequest } from '../../services/moduleService';
 
 interface ModuleFormModalProps {
   isOpen: boolean;

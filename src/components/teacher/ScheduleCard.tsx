@@ -17,7 +17,7 @@ export function ScheduleCard({
   desc,
   footerText,
   isAnnouncement = false,
-  // onActionClick
+  onActionClick
 }: ScheduleCardProps) {
   return (
     <div

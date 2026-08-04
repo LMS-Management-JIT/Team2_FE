@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import * as yup from 'yup';
 import ClassForm from './ClassForm';
-import { useClass } from '../../hooks/UseClass';
-import { classService } from '../../services/ClassService';
+import { useClass } from '../../hooks/useClass';
+import { classService } from '../../services/classService';
 import NotificationModal from './NotificationModal';
 import type { NotificationProps } from './NotificationModal';
 interface ClassFormModalProps {

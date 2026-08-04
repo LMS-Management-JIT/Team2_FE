@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Filter, Plus, X, Search, ChevronDown, Check } from 'lucide-react';
+import { Filter, Plus, X, Search, ChevronDown, Check, Megaphone } from 'lucide-react';
 import 'react-datepicker/dist/react-datepicker.css';
 
 import { useClass } from '../../hooks/useClass';

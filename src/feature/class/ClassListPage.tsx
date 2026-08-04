@@ -11,8 +11,8 @@ import ClassDetailModal from '../../components/class/ClassDetailModal';
 import ClassFormModal from '../../components/class/ClassFormModal';
 import NotificationModal from '../../components/class/NotificationModal';
 import type { NotificationProps } from '../../components/class/NotificationModal';
-import { useClass } from '../../hooks/UseClass';
-import { classService } from '../../services/ClassService';
+import { useClass } from '../../hooks/useClass';
+import { classService } from '../../services/classService';
 
 interface FilterState {
   name: string;

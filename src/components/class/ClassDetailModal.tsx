@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, CircleUser } from 'lucide-react';
-import { useClass } from '../../hooks/UseClass';
+import { useClass } from '../../hooks/useClass';
 import NotificationModal from './NotificationModal';
 
 interface ClassDetailModalProps {
