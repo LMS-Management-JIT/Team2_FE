@@ -1,0 +1,272 @@
+import React, { useEffect, useState } from 'react';
+import { Filter, Plus, X, Search } from 'lucide-react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+
+import { Pagination } from '../../components/common/Pagination';
+
+import ClassTable from '../../components/class/ClassTable';
+import ClassDeleteModal from '../../components/class/ClassDeleteModal';
+import ClassDetailModal from '../../components/class/ClassDetailModal';
+import ClassFormModal from '../../components/class/ClassFormModal';
+import NotificationModal from '../../components/class/NotificationModal';
+import type { NotificationProps } from '../../components/class/NotificationModal';
+import { useClass } from '../../hooks/useClass';
+import { classService } from '../../services/classService';
+
+interface FilterState {
+  name: string;
+  program: string;
+  status: string;
+  startDate: Date | null;
+  endDate: Date | null;
+}
+
+const ITEMS_PER_PAGE = 20;
+
+const ClassListPage: React.FC = () => {
+  const { classes, totalPages, isLoading, error, fetchClasses, removeClass } = useClass();
+
+  const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [selectedClass, setSelectedClass] = useState<{ id: string, name: string } | null>(null);
+
+  const [detailModalId, setDetailModalId] = useState<string | null>(null);
+  const [isFormModalOpen, setFormModalOpen] = useState(false);
+  const [formModalId, setFormModalId] = useState<string | null>(null);
+
+  const [notify, setNotify] = useState<Omit<NotificationProps, 'onClose'>>({
+    isOpen: false, type: 'success', title: '', message: ''
+  });
+
+  const [courses, setCourses] = useState<{ id: string; name: string }[]>([]);
+
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [tempFilters, setTempFilters] = useState<FilterState>({
+    name: '', program: '', status: '', startDate: null, endDate: null
+  });
+
+  const [activeFilters, setActiveFilters] = useState<FilterState>({
+    name: '', program: '', status: '', startDate: null, endDate: null
+  });
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const data = await classService.getAllCourses();
+        setCourses(data);
+      } catch (err) {
+        console.error("Lỗi tải danh sách chương trình học:", err);
+      }
+    };
+    fetchCourses();
+  }, []);
+
+  useEffect(() => {
+    const formatDateForBE = (date: Date | null) => {
+      if (!date) return undefined;
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    fetchClasses({
+      page: currentPage,
+      size: ITEMS_PER_PAGE,
+      name: activeFilters.name || undefined,
+      program: activeFilters.program || undefined,
+      status: activeFilters.status || undefined,
+      startDate: formatDateForBE(activeFilters.startDate),
+      endDate: formatDateForBE(activeFilters.endDate)
+    });
+  }, [currentPage, activeFilters, fetchClasses]);
+
+  const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setTempFilters(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleDateFilterChange = (name: 'startDate' | 'endDate', date: Date | null) => {
+    setTempFilters(prev => ({ ...prev, [name]: date }));
+  };
+
+  const applyFilters = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setCurrentPage(1);
+    setActiveFilters(tempFilters);
+  };
+
+const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyFilters(e);
+    }
+  };
+
+  const clearFilters = () => {
+    const resetValues = { name: '', program: '', status: '', startDate: null, endDate: null };
+    setTempFilters(resetValues);
+    setActiveFilters(resetValues);
+    setCurrentPage(1);
+  };
+
+  const isFiltering = activeFilters.name || activeFilters.program || activeFilters.status || activeFilters.startDate !== null || activeFilters.endDate !== null;
+
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const handleViewDetail = (id: string) => setDetailModalId(id);
+  const handleCreate = () => { setFormModalId(null); setFormModalOpen(true); };
+  const handleEdit = (id: string) => { setFormModalId(id); setFormModalOpen(true); };
+
+  const handleDeleteClick = (id: string) => {
+    const classToDel = classes.find(c => c.id === id);
+    if (classToDel) {
+      setSelectedClass({ id: classToDel.id, name: classToDel.name });
+      setDeleteModalOpen(true);
+    }
+  };
+
+  const confirmDelete = async () => {
+      if (selectedClass) {
+        // Nhận về cục result chi tiết từ hook
+        const result = await removeClass(selectedClass.id);
+        setDeleteModalOpen(false);
+
+        if (result.success) {
+          setNotify({
+            isOpen: true,
+            type: 'success',
+            title: 'Đã xóa thành công',
+            message: `Lớp học "${selectedClass.name}" đã được xóa.`
+          });
+          fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE });
+        } else {
+          if (result.status === 404 || (result.status === 400 && typeof result.message === 'string' && result.message.includes("không tồn tại"))) {
+            setNotify({
+              isOpen: true,
+              type: 'error',
+              title: 'Dữ liệu không tồn tại',
+              message: 'Lớp học này đã bị xóa hoặc không còn tồn tại trên hệ thống!'
+            });
+            fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE });
+          } else {
+            setNotify({
+              isOpen: true,
+              type: 'error',
+              title: 'Xóa thất bại',
+              message: result.message || "Có lỗi xảy ra khi xóa lớp học!"
+            });
+          }
+        }
+      }
+    };
+
+  const handleCloseNotification = () => setNotify(prev => ({ ...prev, isOpen: false }));
+
+  return (
+    <div className="p-6 bg-gray-50 min-h-screen relative">
+      <div className="flex justify-between items-end mb-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-800">Lớp học</h1>
+          <p className="text-gray-500 mt-1">Quản lý danh sách lớp học tại đây</p>
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={() => setIsFilterOpen(!isFilterOpen)}
+            className={`p-2 rounded-md transition-colors shadow-sm ${
+              isFiltering || isFilterOpen ? 'bg-orange-600 text-white' : 'bg-orange-500 text-white hover:bg-orange-600'
+            }`}
+          >
+            <Filter size={20} />
+          </button>
+          <button onClick={handleCreate} className="bg-orange-500 text-white p-2 rounded-md hover:bg-orange-600 transition-colors shadow-sm">
+            <Plus size={20} />
+          </button>
+        </div>
+      </div>
+
+      {isFilterOpen && (
+        <form onSubmit={applyFilters} onKeyDown={handleKeyDown} className="bg-white p-5 rounded-xl shadow-sm border border-orange-200 mb-6 flex flex-wrap gap-4 items-end animate-in fade-in slide-in-from-top-4 duration-200">
+          <div className="flex-1 min-w-[180px]">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tên lớp</label>
+            <input type="text" name="name" value={tempFilters.name} onChange={handleFilterChange} placeholder="Nhập tên lớp..." className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" />
+          </div>
+          <div className="flex-1 min-w-[180px]">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Chương trình học</label>
+            <select name="program" value={tempFilters.program} onChange={handleFilterChange} className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white">
+              <option value="">Tất cả</option>
+              {courses.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+            </select>
+          </div>
+          <div className="flex-1 min-w-[140px]">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
+            <select name="status" value={tempFilters.status} onChange={handleFilterChange} className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white">
+              <option value="">Tất cả</option>
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="INACTIVE">Tạm dừng</option>
+              <option value="COMPLETED">Hoàn thành</option>
+              <option value="CANCELLED">Hủy bỏ</option>
+            </select>
+          </div>
+          <div className="flex-1 min-w-[140px]">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu</label>
+            <DatePicker selected={tempFilters.startDate} onChange={(date:any) => handleDateFilterChange('startDate', date)} dateFormat="dd/MM/yyyy" placeholderText="dd/mm/yyyy" className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" isClearable />
+          </div>
+          <div className="flex-1 min-w-[140px]">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Ngày kết thúc</label>
+            <DatePicker selected={tempFilters.endDate} onChange={(date:any) => handleDateFilterChange('endDate', date)} dateFormat="dd/MM/yyyy" placeholderText="dd/mm/yyyy" className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-orange-500" isClearable />
+          </div>
+          <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+            <button type="submit" className="px-4 py-2 text-white bg-orange-500 hover:bg-orange-600 rounded-md font-medium transition-colors flex items-center justify-center gap-1 h-[42px] flex-1 sm:flex-none">
+              <Search size={16} /> Lọc
+            </button>
+            {isFiltering && (
+              <button type="button" onClick={clearFilters} className="px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-md font-medium transition-colors flex items-center justify-center gap-1 h-[42px] flex-1 sm:flex-none">
+                <X size={16} /> Bỏ lọc
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {error && <div className="text-red-500 mb-4 p-3 bg-red-50 rounded-md border border-red-200">{error}</div>}
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-4">
+              <ClassTable
+                data={classes}
+                onEdit={handleEdit}
+                onDelete={handleDeleteClick}
+                onRowClick={handleViewDetail}
+                currentPage={currentPage}
+                itemsPerPage={ITEMS_PER_PAGE}
+                isLoading={isLoading}
+              />
+            </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+
+        <ClassDetailModal
+        isOpen={detailModalId !== null}
+        classId={detailModalId}
+        onClose={() => setDetailModalId(null)}
+        onRefresh={() => fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE })}
+      />
+      <ClassFormModal isOpen={isFormModalOpen} classId={formModalId} onClose={() => setFormModalOpen(false)} onSuccess={() => fetchClasses({ page: currentPage, size: ITEMS_PER_PAGE })} />
+      <ClassDeleteModal isOpen={isDeleteModalOpen} className={selectedClass?.name || ''} onClose={() => setDeleteModalOpen(false)} onConfirm={confirmDelete} />
+      <NotificationModal isOpen={notify.isOpen} type={notify.type} title={notify.title} message={notify.message} onClose={handleCloseNotification} />
+    </div>
+  );
+};
+
+export default ClassListPage;
