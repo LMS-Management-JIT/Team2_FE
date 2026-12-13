@@ -46,11 +46,11 @@ export default function LoginPage() {
         <div className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-white/80 bg-white/95 shadow-2xl shadow-orange-950/5 backdrop-blur-2xl lg:grid-cols-2">
           <div className="relative px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
             <div className="mb-12 flex items-center gap-4 animate-fade-in-up">
-              <img
-                src="/src/assets/codegym_logo.jpg"
-                alt="CodeGym Logo"
-                className="h-12 w-auto"
-              />
+              {/*<img*/}
+              {/*  src="/src/assets/codegym_logo.jpg"*/}
+              {/*  alt="CodeGym Logo"*/}
+              {/*  className="h-12 w-auto"*/}
+              {/*/>*/}
               <div>
                 <p className="text-xs font-semibold tracking-[0.125em] text-orange-600 uppercase font-inter">CODEGYM</p>
                 <p className="text-3xl font-semibold tracking-tighter text-slate-950 font-inter">Chào mừng trở lại</p>
